@@ -1,0 +1,13 @@
+.env
+*.env.local
+vendor/
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.playwright-mcp/
+.claude/settings.local.json
+.ai/STATUS.md
+# proposal memuat data pribadi tim; repo publik
+UPITS_Proposal_*.md
+.env.testing

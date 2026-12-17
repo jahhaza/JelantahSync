@@ -1,0 +1,35 @@
+{
+  "_note": "signature = hex(HMAC_SHA256(secret, raw_body)); body dikirim byte-per-byte persis seperti di sini",
+  "device_id": "JS-SWK-001",
+  "secret": "test-secret-JS-SWK-001",
+  "cases": [
+    {
+      "name": "sync_valid",
+      "method": "POST",
+      "path": "/api/v1/devices/JS-SWK-001/sync",
+      "body": "{\"fw\":\"0.1.0\",\"queue_len\":1,\"events\":[{\"seq\":1024,\"type\":\"deposit\",\"ts\":\"2026-12-20T18:21:05+07:00\",\"card_uid\":\"04A1B2C3\",\"weight_g\":1180,\"volume_ml\":1290,\"density\":0.915,\"water_detected\":false,\"accepted\":true,\"reject_reason\":null,\"level_before_cm\":32.1,\"level_after_cm\":30.9,\"device_points\":12}]}",
+      "signature": "ab066e9610a27bd7e0ca55965c3a6c65f02f4b63ba9da4ae47d605386614c6e5",
+      "expect": 200
+    },
+    {
+      "name": "sync_tampered_one_byte",
+      "method": "POST",
+      "path": "/api/v1/devices/JS-SWK-001/sync",
+      "body": "{\"fw\":\"0.1.0\",\"queue_len\":1,\"events\":[{\"seq\":1024,\"type\":\"deposit\",\"ts\":\"2026-12-20T18:21:05+07:00\",\"card_uid\":\"04A1B2C3\",\"weight_g\":1181,\"volume_ml\":1290,\"density\":0.915,\"water_detected\":false,\"accepted\":true,\"reject_reason\":null,\"level_before_cm\":32.1,\"level_after_cm\":30.9,\"device_points\":12}]}",
+      "signature": "ab066e9610a27bd7e0ca55965c3a6c65f02f4b63ba9da4ae47d605386614c6e5",
+      "expect": 401
+    },
+    {
+      "name": "config_empty_body",
+      "method": "GET",
+      "path": "/api/v1/devices/JS-SWK-001/config",
+      "body": "",
+      "signature": "2c72b4c783f646f90e4b0715074b71a89d3702b83a030973439dc3fdf4349de1",
+      "expect": 200
+    }
+  ],
+  "uid_hash_example": {
+    "uid": "04A1B2C3",
+    "uid_hash": "sha256:84610f4c410a5cbfbb8b9ceb949a42a5b9f7aa7c258e6c68d479f19660a2b014"
+  }
+}

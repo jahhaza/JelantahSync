@@ -1,0 +1,19 @@
+{
+  "_note": "Semua nilai ASUMSI sampai survei selesai (pemilik: Rafly)",
+  "liters_per_vendor_per_day": {
+    "value": 0.5,
+    "source": "ASUMSI"
+  },
+  "participation_rate": {
+    "value": 0.6,
+    "source": "ASUMSI"
+  },
+  "open_hours": {
+    "value": "16:00-23:00",
+    "source": "ASUMSI"
+  },
+  "deposits_per_vendor_per_week": {
+    "value": 3,
+    "source": "ASUMSI"
+  }
+}

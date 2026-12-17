@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: JelantahSync Device API
+  version: 1.0.0
+  description: |
+    Kontrak perangkat (simulator, Wokwi, node fisik). Sumber: PRD Bagian 7.
+    Kontrak DIBEKUKAN 2026-12-17; perubahan wajib lewat planner.
+
+    Autentikasi semua endpoint:
+      X-Device-Id  = kode perangkat, harus sama dengan {device_id} di path (beda -> 401)
+      X-Signature  = hex(HMAC_SHA256(device_secret, raw_body)); body kosong (GET) -> HMAC atas string kosong
+      X-Protocol   = esp-node-v1
+    Contoh nilai yang benar: docs/test-vectors/hmac.json.
+    card_uid: hex huruf besar tanpa pemisah (mis. 04A1B2C3). uid_hash = "sha256:" + hex(sha256(card_uid)).
+    level_cm = jarak sensor ke permukaan (makin besar = makin kosong).
+    seq naik terus per perangkat, tidak di-reset saat reboot. Maks 50 event per request.
+servers:
+  - url: /api/v1
+security:
+  - deviceHmac: []
+paths:
+  /devices/{device_id}/sync:
+    post:
+      summary: Kirim batch event dari antrean perangkat
+      parameters: [{ $ref: '#/components/parameters/DeviceId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SyncRequest' }
+      responses:
+        '200':
+          description: Diproses. Perangkat menghapus seq di ack, duplicate, dan rejected dari antrean.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncResponse' }
+        '401': { $ref: '#/components/responses/Error' }   # INVALID_SIGNATURE
+        '403': { $ref: '#/components/responses/Error' }   # DEVICE_DISABLED
+        '404': { $ref: '#/components/responses/Error' }   # UNKNOWN_DEVICE
+        '413': { $ref: '#/components/responses/Error' }   # BATCH_TOO_LARGE (> 50 event)
+        '422': { $ref: '#/components/responses/Error' }   # INVALID_PAYLOAD (bukan JSON / tanpa events)
+        '429': { $ref: '#/components/responses/Error' }   # RATE_LIMITED (60 req/menit/perangkat)
+  /devices/{device_id}/config:
+    get:
+      summary: Ambil konfigurasi, whitelist kartu, dan perintah tertunda
+      parameters: [{ $ref: '#/components/parameters/DeviceId' }]
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConfigResponse' }
+          description: OK
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /devices/{device_id}/commands/{command_id}/ack:
+    post:
+      summary: "[HW-03] Ack perintah. MVP: selalu 501"
+      parameters:
+        - { $ref: '#/components/parameters/DeviceId' }
+        - { name: command_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '501': { $ref: '#/components/responses/Error' }   # NOT_IMPLEMENTED, ref HW-03
+components:
+  securitySchemes:
+    deviceHmac: { type: apiKey, in: header, name: X-Signature }
+  parameters:
+    DeviceId: { name: device_id, in: path, required: true, schema: { type: string, example: JS-SWK-001 } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code]
+            properties:
+              code: { type: string, example: INVALID_SIGNATURE }
+              message: { type: string }
+              ref: { type: string, example: HW-03 }
+  schemas:
+    SyncRequest:
+      type: object
+      required: [fw, events]
+      properties:
+        fw: { type: string, example: 0.1.0 }
+        queue_len: { type: integer, minimum: 0 }
+        events:
+          type: array
+          maxItems: 50
+          items:
+            oneOf:
+              - { $ref: '#/components/schemas/DepositEvent' }
+              - { $ref: '#/components/schemas/DrainEvent' }
+              - { $ref: '#/components/schemas/TelemetryEvent' }
+            discriminator: { propertyName: type }
+    EventBase:
+      type: object
+      required: [seq, type, ts]
+      properties:
+        seq: { type: integer, minimum: 1 }
+        type: { type: string, enum: [deposit, drain, telemetry] }
+        ts: { type: string, format: date-time, description: Waktu RTC perangkat (ISO 8601 dengan offset) }
+    DepositEvent:
+      allOf:
+        - { $ref: '#/components/schemas/EventBase' }
+        - type: object
+          required: [card_uid, weight_g, volume_ml, accepted]
+          properties:
+            card_uid: { type: string }
+            weight_g: { type: number }
+            volume_ml: { type: number }
+            density: { type: number }
+            water_detected: { type: boolean }
+            accepted: { type: boolean }
+            reject_reason: { type: string, nullable: true, enum: [WATER, DENSITY, OVERSIZE, UNKNOWN_CARD, null] }
+            level_before_cm: { type: number }
+            level_after_cm: { type: number }
+            device_points: { type: integer, description: Hanya disimpan; poin resmi dihitung server }
+    DrainEvent:
+      allOf:
+        - { $ref: '#/components/schemas/EventBase' }
+        - type: object
+          required: [card_uid, level_before_cm, level_after_cm]
+          properties:
+            card_uid: { type: string }
+            level_before_cm: { type: number }
+            level_after_cm: { type: number }
+            button_pressed: { type: boolean }
+    TelemetryEvent:
+      allOf:
+        - { $ref: '#/components/schemas/EventBase' }
+        - type: object
+          required: [level_cm]
+          properties:
+            level_cm: { type: number }
+            rssi: { type: integer }
+            uptime_s: { type: integer }
+    SyncResponse:
+      type: object
+      required: [ack, duplicate, rejected, config_version, server_time]
+      properties:
+        ack: { type: array, items: { type: integer } }
+        duplicate: { type: array, items: { type: integer } }
+        rejected:
+          type: array
+          items:
+            type: object
+            properties:
+              seq: { type: integer }
+              code: { type: string, example: INVALID_EVENT }
+        config_version: { type: integer }
+        server_time: { type: string, format: date-time }
+    ConfigResponse:
+      type: object
+      required: [config_version, cards, thresholds, points_per_kg, commands]
+      properties:
+        config_version: { type: integer }
+        cards:
+          type: array
+          items:
+            type: object
+            properties:
+              uid_hash: { type: string, example: "sha256:9f2c..." }
+              role: { type: string, enum: [vendor, collector] }
+        thresholds:
+          type: object
+          properties:
+            density_min: { type: number, example: 0.89 }
+            density_max: { type: number, example: 0.94 }
+            max_deposit_ml: { type: integer, example: 5000 }
+        points_per_kg: { type: number, example: 10 }
+        commands:
+          type: array
+          description: "[HW-03] Selalu kosong di MVP. Format nanti: { id, type, args }"
+          items: { type: object }
