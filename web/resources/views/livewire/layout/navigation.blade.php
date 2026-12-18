@@ -33,6 +33,22 @@ new class extends Component
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @if (auth()->check() && auth()->user()->role !== 'collector')
+                        <x-nav-link :href="route('swk.index')" :active="request()->routeIs('swk.*')" wire:navigate>
+                            {{ __('SWK') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')" wire:navigate>
+                            {{ __('Mesin') }}
+                        </x-nav-link>
+                        @if (auth()->user()->isAdmin())
+                            <x-nav-link :href="route('vendors.index')" :active="request()->routeIs('vendors.*')" wire:navigate>
+                                {{ __('Pedagang') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('cards.index')" :active="request()->routeIs('cards.*')" wire:navigate>
+                                {{ __('Kartu') }}
+                            </x-nav-link>
+                        @endif
+                    @endif
                 </div>
             </div>
 
@@ -84,6 +100,22 @@ new class extends Component
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @if (auth()->check() && auth()->user()->role !== 'collector')
+                <x-responsive-nav-link :href="route('swk.index')" :active="request()->routeIs('swk.*')" wire:navigate>
+                    {{ __('SWK') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')" wire:navigate>
+                    {{ __('Mesin') }}
+                </x-responsive-nav-link>
+                @if (auth()->user()->isAdmin())
+                    <x-responsive-nav-link :href="route('vendors.index')" :active="request()->routeIs('vendors.*')" wire:navigate>
+                        {{ __('Pedagang') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('cards.index')" :active="request()->routeIs('cards.*')" wire:navigate>
+                        {{ __('Kartu') }}
+                    </x-responsive-nav-link>
+                @endif
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

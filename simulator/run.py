@@ -93,6 +93,16 @@ def pick_fraud_scenario(rng: random.Random, rate: float, event_type: str) -> str
     return None
 
 
+def compute_points(weight_g: float, per_kg: float, accepted: bool) -> int:
+    """Poin dari weight_g (setelah round 2 desimal), half-up agar sama dengan PHP round.
+
+    Contoh per_kg=10: 1050 g -> 11, 873.1 g -> 9. Tidak accepted -> 0.
+    """
+    if not accepted:
+        return 0
+    return int(weight_g * per_kg / 1000 + 0.5)
+
+
 def _tamper_body(body: bytes) -> bytes:
     """Ubah 1 byte di tengah body (signature tetap dihitung atas body asli)."""
     if len(body) < 4:
@@ -109,6 +119,12 @@ class Simulator:
         self.keys = load_keys(args.keys)
         self.swk = load_swk(args.swk_csv)
         self.survey = load_survey(args.survey_json)
+
+        per_kg_raw = self.survey.get("per_kg", 10)
+        if isinstance(per_kg_raw, dict):
+            self.per_kg = float(per_kg_raw.get("value", 10))
+        else:
+            self.per_kg = float(per_kg_raw)
 
         self.nodes: list[NodeState] = []
         n = min(args.nodes, len(self.swk))
@@ -221,12 +237,13 @@ class Simulator:
             level_after = level_before
 
         node.level_cm = level_after
-        pts = round((volume_ml / 1000.0) * 10) if accepted else 0
+        weight_g = round((volume_ml / 1000.0) * 910, 2)
+        pts = compute_points(weight_g, self.per_kg, accepted)
         ev = DepositEvent(
             seq=node.next_seq(),
             ts=sim_ts(minute),
             card_uid=uid_vendor(vendor_index),
-            weight_g=round((volume_ml / 1000.0) * 910, 1),
+            weight_g=weight_g,
             volume_ml=round(volume_ml, 1),
             density=density,
             water_detected=water,
