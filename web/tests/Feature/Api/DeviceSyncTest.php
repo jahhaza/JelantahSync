@@ -151,6 +151,65 @@ it('mendeteksi SEQ_GAP dan menutupnya otomatis saat celah terisi', function () {
     expect($gap->refresh()->status)->toBe('selesai');
 });
 
+it('tidak membuat SEQ_GAP untuk batch kontigu multi-event dan menutup celah per interval', function () {
+    $send = function (array $events) {
+        $body = jsSyncBody($events);
+
+        return $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body);
+    };
+
+    // (a) dua batch kontigu multi-event -> 0 anomali.
+    $send([jsTelemetry(1), jsTelemetry(2), jsTelemetry(3)])->assertOk();
+    $send([jsTelemetry(4), jsTelemetry(5)])->assertOk();
+
+    expect(Anomaly::query()->where('code', 'SEQ_GAP')->count())->toBe(0);
+
+    // (b) loncat dari 5 ke 8 -> satu interval 6..7.
+    $send([jsTelemetry(8)])->assertOk();
+
+    $gap = Anomaly::query()->where('code', 'SEQ_GAP')->where('status', 'terbuka')->first();
+    expect(Anomaly::query()->where('code', 'SEQ_GAP')->count())->toBe(1)
+        ->and($gap->detail['from'])->toBe(6)
+        ->and($gap->detail['to'])->toBe(7);
+
+    // (c) sebagian terisi -> tetap terbuka; lengkap -> tutup.
+    $send([jsTelemetry(6)])->assertOk();
+    expect($gap->refresh()->status)->toBe('terbuka');
+
+    $send([jsTelemetry(7)])->assertOk();
+    expect($gap->refresh()->status)->toBe('selesai');
+
+    // (d) duplikat tidak menambah anomali.
+    $send([jsTelemetry(5), jsTelemetry(6)])->assertOk()->assertJsonPath('duplicate', [5, 6]);
+
+    expect(Anomaly::query()->where('code', 'SEQ_GAP')->count())->toBe(1);
+});
+
+it('menutup celah tanpa membuat anomali baru saat batch mengisi interval yang ada', function () {
+    $send = function (array $events) {
+        $body = jsSyncBody($events);
+
+        return $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body);
+    };
+
+    $send([jsTelemetry(1), jsTelemetry(2)])->assertOk();
+    $send([jsTelemetry(9)])->assertOk();
+
+    $gap = Anomaly::query()->where('code', 'SEQ_GAP')->where('status', 'terbuka')->firstOrFail();
+    expect($gap->detail['from'])->toBe(3)
+        ->and($gap->detail['to'])->toBe(8);
+
+    // Isi sebagian celah sekaligus (batch kontigu) -> tetap terbuka, tanpa anomali baru.
+    $send([jsTelemetry(3), jsTelemetry(4), jsTelemetry(5)])->assertOk();
+
+    expect($gap->refresh()->status)->toBe('terbuka')
+        ->and(Anomaly::query()->where('code', 'SEQ_GAP')->count())->toBe(1);
+
+    $send([jsTelemetry(6), jsTelemetry(7), jsTelemetry(8)])->assertOk();
+
+    expect($gap->refresh()->status)->toBe('selesai');
+});
+
 it('membatasi 60 request per menit per device dengan Retry-After', function () {
     $body = jsSyncBody([jsTelemetry(900)]);
 

@@ -116,33 +116,79 @@ class EventIngestor
         return $rows !== [];
     }
 
+    /**
+     * Bandingkan seq yang benar-benar ada, bukan selisih max, supaya batch
+     * kontigu multi-event tidak dianggap celah (review W1.1).
+     */
     private function detectGap(Device $device, ?int $maxBefore): void
     {
+        // Batch pertama tidak boleh membuat celah 1..seq.
+        if ($maxBefore === null) {
+            return;
+        }
+
         $maxAfter = DB::table('device_events')->where('device_id', $device->id)->max('seq');
 
-        if ($maxBefore === null || $maxAfter === null || (int) $maxAfter <= $maxBefore + 1) {
+        if ($maxAfter === null || (int) $maxAfter <= $maxBefore + 1) {
             return;
         }
 
-        $from = $maxBefore + 1;
-        $to = (int) $maxAfter - 1;
+        $open = $this->openGaps($device);
 
-        $exists = $this->openGaps($device)->contains(
-            fn (Anomaly $anomaly) => ($anomaly->detail['from'] ?? null) === $from
-                && ($anomaly->detail['to'] ?? null) === $to
-        );
+        foreach ($this->missingIntervals($device, $maxBefore + 1, (int) $maxAfter) as [$from, $to]) {
+            // Dedupe: interval baru beririsan dengan anomali terbuka -> lewati.
+            $overlaps = $open->contains(function (Anomaly $anomaly) use ($from, $to) {
+                $oldFrom = $anomaly->detail['from'] ?? null;
+                $oldTo = $anomaly->detail['to'] ?? null;
 
-        if ($exists) {
-            return;
+                return is_int($oldFrom) && is_int($oldTo)
+                    && $from <= $oldTo && $to >= $oldFrom;
+            });
+
+            if ($overlaps) {
+                continue;
+            }
+
+            Anomaly::create([
+                'code' => 'SEQ_GAP',
+                'severity' => 'low',
+                'device_id' => $device->id,
+                'detail' => ['from' => $from, 'to' => $to],
+                'status' => 'terbuka',
+            ]);
+        }
+    }
+
+    /**
+     * Interval seq hilang di rentang [$from, $to]. Hanya membaca seq yang ada,
+     * jadi loncatan seq besar tidak membuat query meledak.
+     *
+     * @return list<array{0: int, 1: int}>
+     */
+    private function missingIntervals(Device $device, int $from, int $to): array
+    {
+        $present = DB::table('device_events')
+            ->where('device_id', $device->id)
+            ->whereBetween('seq', [$from, $to])
+            ->orderBy('seq')
+            ->pluck('seq')
+            ->map(fn ($seq) => (int) $seq);
+
+        $intervals = [];
+        $cursor = $from;
+
+        foreach ($present as $seq) {
+            if ($seq > $cursor) {
+                $intervals[] = [$cursor, $seq - 1];
+            }
+            $cursor = $seq + 1;
         }
 
-        Anomaly::create([
-            'code' => 'SEQ_GAP',
-            'severity' => 'low',
-            'device_id' => $device->id,
-            'detail' => ['from' => $from, 'to' => $to],
-            'status' => 'terbuka',
-        ]);
+        if ($cursor <= $to) {
+            $intervals[] = [$cursor, $to];
+        }
+
+        return $intervals;
     }
 
     private function closeFilledGaps(Device $device): void
