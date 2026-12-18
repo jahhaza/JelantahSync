@@ -91,7 +91,8 @@ class DemoSeeder extends Seeder
                 $weight = 900 + (($device->id * 13 + $day * 7) % 800);
                 $deviceTs = $now->copy()->subDays($day)
                     ->setTimezone(config('jelantahsync.timezone.display'))
-                    ->setTime(17, 0);
+                    ->setTime(17, 0)
+                    ->utc();
 
                 $eventId = DB::table('device_events')->insertGetId([
                     'device_id' => $device->id,
@@ -200,20 +201,20 @@ class DemoSeeder extends Seeder
             ]);
         }
 
-        // 1 device offline: last_seen_at basi, queue menumpuk.
+        // Semua device punya last_seen_at; hanya device terakhir yang offline.
+        foreach ($devices as $device) {
+            $device->update([
+                'last_seen_at' => $now->copy()->subMinutes($device->id % 30),
+                'last_queue_len' => 0,
+                'firmware_version' => '0.1.0',
+            ]);
+        }
+
         $offline = $devices->last();
         $offline->update([
             'last_seen_at' => $now->copy()->subHours(8),
             'last_queue_len' => 12,
         ]);
-
-        foreach ($devices->take(4) as $device) {
-            $device->update([
-                'last_seen_at' => $now->copy()->subMinutes($device->id * 3),
-                'last_queue_len' => 0,
-                'firmware_version' => '0.1.0',
-            ]);
-        }
 
         $this->command?->info(sprintf(
             'Demo seed: %d telemetri, %d setoran, %d device offline.',
