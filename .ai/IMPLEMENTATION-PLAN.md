@@ -92,7 +92,7 @@ Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtim
   - `DemoSeeder` (dipanggil terpisah, untuk UI/Playwright): telemetri & setoran 7 hari, 1 rencana angkut + stop, pickup, 1 batch, beberapa anomali terbuka, 1 device offline.
   - Perintah `devices:export-keys`.
   - DoD: `php artisan migrate:fresh --seed` dan `db:seed --class=DemoSeeder` sukses di Postgres; `php artisan test` hijau; test: unique `(device_id, seq)`, kolom geography terisi, export-keys menulis 48 baris.
-- [ ] **W1.1 Device API sync** (FR-20–24, 26)
+- [x] **W1.1 Device API sync** (FR-20–24, 26)
   - Endpoint + `DeviceAdapter`/`EspNodeAdapter`, stub `VendorRvmAdapter` [HW-07] & `MqttBridgeAdapter` [HW-10] (test skipped), `device_events` mentah, idempoten, `SEQ_GAP` (tutup otomatis bila celah terisi), urutan error di atas, `device_auth_failures`.
   - DoD: test dengan `docs/test-vectors/hmac.json` (valid 200, ubah 1 byte 401, config body kosong 200); batch dikirim ulang → semua di `duplicate`, jumlah baris tetap; 51 event 413; event salah skema → `rejected` + tersimpan; seq loncat → `SEQ_GAP`; request ke-61 dalam semenit → 429 + `Retry-After`.
 - [ ] **W1.2 Config endpoint** (FR-25, HW-03, HW-06): sesuai keputusan kontrak; ack perintah → 501 `{code: NOT_IMPLEMENTED, ref: HW-03}`.
