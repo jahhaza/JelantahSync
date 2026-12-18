@@ -85,7 +85,7 @@ Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtim
 ## Worker 1: Laravel backend
 **Path milik:** `web/app/Models`, `web/app/Domain`, `web/app/Services`, `web/app/Policies`, `web/app/Http/Controllers/Api`, `web/app/Http/Middleware`, `web/app/Http/Requests/Api`, `web/app/Jobs`, `web/app/Console`, `web/app/Providers`, `web/bootstrap/app.php`, `web/routes/api.php`, `web/routes/console.php`, `web/database/`, `web/config/`, `web/composer.json`, `web/phpunit.xml`, `web/tests/Pest.php`, `web/tests/TestCase.php`, `web/tests/Feature/Api`, `web/tests/Unit`.
 
-- [ ] **W1.0 Skema + model + seeder** (PRIORITAS: Worker 2 bergantung; commit begitu hijau dan lapor di STATUS)
+- [x] **W1.0 Skema + model + seeder** (PRIORITAS: Worker 2 bergantung; commit begitu hijau dan lapor di STATUS)
   - Migrasi semua tabel PRD Bagian 9 + kolom HW 6.3 + `points_rules`, `candidate_sites`, `recommendations`, view `swk_metrics_weekly`, `geography(Point,4326)` via `DB::statement`, `unique(device_id, seq)`, pivot `user_swk`, `users.role` (admin/operator/collector), kolom/decision Revisi 3 (`ingest_status`, `last_queue_len`, `swk.data_source`, index).
   - Model + relasi; `devices.secret_encrypted` cast `encrypted`. `config/jelantahsync.php` dengan semua ambang di atas. Daftarkan `routes/api.php` di `bootstrap/app.php`. `tests/Pest.php`: `RefreshDatabase` untuk `Feature` dan `Unit` (termasuk `Feature/Ui` milik Worker 2).
   - `DatabaseSeeder`: 48 SWK dari `docs/data/swk.csv`, 1 device per SWK (`JS-SWK-001`.., source `simulator`, protocol `esp-node-v1`), akun demo, `points_rules` 10/kg, 1 offtaker, pedagang + kartu contoh per SWK.
@@ -110,10 +110,10 @@ Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtim
 ## Worker 2: analitik + simulator, lalu UI
 **Path milik:** `analytics/`, `simulator/`; mulai W2.4: `web/app/Livewire`, `web/app/View`, `web/app/Http/Controllers/Auth`, `web/resources/`, `web/routes/web.php`, `web/routes/auth.php`, `web/tests/Feature/Ui`, `web/tests/Feature/Auth`, `web/package.json`, `web/vite.config.js`, `web/tailwind.config.js`, `web/postcss.config.js`.
 
-- [ ] **W2.1 FastAPI prediksi + stub DSS** (PRD 8.1, 8.3)
+- [x] **W2.1 FastAPI prediksi + stub DSS** (PRD 8.1, 8.3)
   - `POST /predict/fill`: menerima series yang sudah difilter W1.4 (titik sesudah drain terakhir; analytics tidak memfilter drain), resample per jam, Holt atas `level_pct` (≥ 24 titik) atau regresi linear (< 24, `method: "linear"`); `rate_l_per_h = laju_pct/100 × capacity_l`; `full_at = null` bila laju ≤ 0 atau melewati `horizon_hours`; bila sudah ≥ 100% → `full_at` = ts terakhir; < 2 titik → `full_at null`, `method: "insufficient"`. `GET /health`. Stub `/dss/*` → 501 `{code, ref}`, file `analytics/app/dss.py` dengan komentar `TODO(DSS-xx)` + test skip `DSS-xx: menunggu data pilot`.
   - DoD: pytest: seri naik 10%/hari dari 50% dengan `horizon_hours=168` → `full_at` 5 hari ± 2 jam; < 24 titik → `linear`; laju turun → `null`; < 2 titik → `insufficient` + `full_at null`; stub 501. Jalan via `uvicorn app.main:app --port 8102`.
-- [ ] **W2.2 Optimasi rute** (PRD 8.2)
+- [x] **W2.2 Optimasi rute** (PRD 8.2)
   - Default depot `-7.2575, 112.7521`, kapasitas 200 L. CVRP OR-Tools dengan jumlah trip = ceil(total muatan / kapasitas); respons menambah `trips: [{id, stops: [id..]}]` dan `unassigned: [id..]` (stop dengan muatan > kapasitas); `order` = gabungan trip. Batas waktu solver 3 s.
   - Matriks: OSRM publik `/table/v1/driving/...?annotations=distance`, timeout 5 s; sel `null` diganti haversine × 1,3; `matrix_source`: `osrm` / `haversine` / `mixed`. Baseline = urutan stop seperti dikirim; `saving_pct = 0` bila baseline 0.
   - DoD: pytest solver dengan OSRM di-mock (termasuk gagal → `haversine`, sel null → `mixed`); 48 titik selesai < 10 s dengan matriks mock; test jaringan OSRM nyata ditandai `@pytest.mark.network` (opsional).
