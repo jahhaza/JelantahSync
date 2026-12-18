@@ -486,9 +486,6 @@ class Simulator:
                         if len(node.queue) < BATCH_LIMIT:
                             break
 
-        if self.client is not None:
-            self.client.close()
-
         # Flush antrean semua node non-stopped sampai kosong (T-01: 0 hilang).
         for node in self.nodes:
             if node.stopped:
@@ -501,6 +498,9 @@ class Simulator:
                 self._attempt_sync(node, minute)
                 if len(node.queue) >= before:
                     break  # tidak ada kemajuan (server menolak/retry)
+
+        if self.client is not None:
+            self.client.close()
 
         self.summary["generated"] = len(self.events_jsonl)
         self.manifest["generated"] = len(self.events_jsonl)
