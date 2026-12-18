@@ -8,7 +8,7 @@ from pathlib import Path
 
 from client import SyncResult
 from model import NodeState
-from run import Simulator, UID_COLLECTOR, cm_from_liters, uid_vendor
+from run import Simulator, UID_COLLECTOR, cm_from_liters, compute_points, uid_vendor
 
 KEYS = "/home/frank/jelantahsync-keys/w2.csv"
 
@@ -182,6 +182,20 @@ def test_uid_match_seeder():
     assert uid_vendor(0) == "04A10001"
     assert uid_vendor(47) == "04A10030"
     assert UID_COLLECTOR == "04FF0011"
+
+
+def test_points_dihitung_dari_weight_g_half_up():
+    # Sama dengan PHP round(per_kg * weight_g / 1000), half-up.
+    assert compute_points(1050.0, 10, True) == 11      # 10.5 -> 11
+    assert compute_points(873.1, 10, True) == 9         # 8.731 -> 9
+    assert compute_points(100.0, 10, True) == 1         # 1.0 -> 1
+    assert compute_points(99.9, 10, True) == 1          # 0.999 -> 1
+    assert compute_points(0.0, 10, True) == 0           # 0.0 -> 0
+    # per_kg lain
+    assert compute_points(1000.0, 5, True) == 5         # 5.0 -> 5
+    # Tidak accepted -> 0
+    assert compute_points(1050.0, 10, False) == 0
+    assert compute_points(9999.0, 10, False) == 0
 
 
 def test_overlimit_deposit_accepted_outlier():
