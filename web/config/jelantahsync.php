@@ -70,7 +70,7 @@ return [
 
     // Layanan analitik internal (PRD 8).
     'analytics' => [
-        'base_url' => env('ANALYTICS_URL', 'http://127.0.0.1:8102'),
+        'base_url' => env('ANALYTICS_URL', 'http://127.0.0.1:8100'),
         'timeout' => 10,
         'horizon_hours' => 168,
         'series_days' => 14,
