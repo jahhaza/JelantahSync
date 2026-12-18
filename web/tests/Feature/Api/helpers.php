@@ -5,6 +5,8 @@
 */
 
 use App\Models\Device;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 function jsSign(string $body, string $secret = 'test-secret-JS-SWK-001'): string
 {
@@ -75,4 +77,22 @@ function jsDrain(int $seq, array $override = []): array
 function jsDevice(): Device
 {
     return Device::query()->where('code', 'JS-SWK-001')->firstOrFail();
+}
+
+/** @param list<array{0: string, 1: float}> $points */
+/** @param list<array{0: string, 1: float}> $points */
+function jsTelemetryRows(Device $device, array $points): void
+{
+    foreach ($points as [$ts, $levelPct]) {
+        DB::table('telemetry')->insert([
+            'device_id' => $device->id,
+            'device_ts' => Carbon::parse($ts),
+            'level_cm' => round(60 * (1 - $levelPct / 100), 2),
+            'level_pct' => $levelPct,
+            'rssi' => -70,
+            'door_open' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
 }

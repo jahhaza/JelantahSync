@@ -14,6 +14,7 @@ use App\Models\PointsRule;
 use App\Models\Telemetry;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\PickupService;
 
 /**
  * Menulis tabel domain (FR-50–52) untuk event accepted yang BARU tersimpan.
@@ -21,7 +22,10 @@ use App\Models\Vendor;
  */
 class EventRecorder
 {
-    public function __construct(private readonly AnomalyService $anomalies) {}
+    public function __construct(
+        private readonly AnomalyService $anomalies,
+        private readonly PickupService $pickups,
+    ) {}
 
     public function record(Device $device, int $eventId, DeviceEventData $event): void
     {
@@ -144,16 +148,20 @@ class EventRecorder
         // Drain tanpa penurunan level >= ambang = indikasi drain palsu.
         $this->anomalies->drainNoLevelDrop($device, $before, $after);
 
+        // FR-62: cocokkan dengan stop rencana pada hari yang sama (WIB).
+        $stop = $this->pickups->matchRouteStop($device, $event->deviceTs);
+
         Pickup::create([
             'event_id' => $eventId,
             'device_id' => $device->id,
             'collector_id' => $collector?->id,
-            // Pencocokan route_stop + MANUAL_DRAIN dikerjakan di W1.5.
-            'route_stop_id' => null,
+            'route_stop_id' => $stop?->id,
             'drained_at' => $event->deviceTs,
             'volume_l' => round(max(0, $before - $after) / 100 * (float) $device->tank_capacity_l, 2),
             'confirmed_by' => 'device',
         ]);
+
+        $stop?->update(['status' => 'picked_up']);
     }
 
     private function card(string $uid): ?Card

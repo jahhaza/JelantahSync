@@ -14,23 +14,6 @@ beforeEach(function () {
     $this->seed();
 });
 
-/** @param list<array{0: string, 1: float}> $points */
-function jsTelemetryRows(Device $device, array $points): void
-{
-    foreach ($points as [$ts, $levelPct]) {
-        DB::table('telemetry')->insert([
-            'device_id' => $device->id,
-            'device_ts' => Carbon::parse($ts),
-            'level_cm' => round(60 * (1 - $levelPct / 100), 2),
-            'level_pct' => $levelPct,
-            'rssi' => -70,
-            'door_open' => false,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    }
-}
-
 it('mengirim series sesudah drain terakhir ke analytics dan menyimpan prediksi', function () {
     $device = jsDevice();
     $drainAt = Carbon::now()->subDays(2);
