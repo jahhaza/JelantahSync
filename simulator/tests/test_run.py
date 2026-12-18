@@ -73,6 +73,61 @@ def test_fraud_scenarios_have_device_and_seq(tmp_path):
         assert s["device"].startswith("JS-SWK-")
 
 
+def test_dry_run_queue_clean_and_complete(tmp_path):
+    d = str(tmp_path / "r")
+    a = _args(42, d, fraud_rate=0.05, offline_rate=0.2, nodes=5, days=3)
+    sa = Simulator(a)
+    sa.run()
+    assert sa.summary["queue_left"] == 0, f"antrean tidak kosong: {sa.summary['queue_left']}"
+    assert sa.summary["generated"] == sa.summary["ack"], (
+        f"T-01 gagal: generated {sa.summary['generated']} != ack {sa.summary['ack']}"
+    )
+
+
+def test_401_not_repeated_and_tampered_recorded(tmp_path):
+    d = str(tmp_path / "r")
+    a = _args(42, d, fraud_rate=0.05, offline_rate=0.2, nodes=5, days=3)
+    sa = Simulator(a)
+    sa.run()
+    tampered = [s for s in sa.manifest["fraud_scenarios"] if s["scenario"] == "tampered_payload"]
+    assert sa.summary["http_401"] <= len(tampered) * 2, (
+        f"401 berulang: {sa.summary['http_401']} vs tampered {len(tampered)}"
+    )
+    assert len(tampered) > 0
+    for s in tampered:
+        assert s["device"].startswith("JS-SWK-") and "seq" in s and "ts" in s
+
+
+def test_offline_repeatable(tmp_path):
+    d = str(tmp_path / "r")
+    a = _args(42, d, offline_rate=1.0, nodes=1, days=2)
+    sa = Simulator(a)
+    node = sa.nodes[0]
+    # Paksa offline berulang: setelah pertama kedaluwarsa, boleh offline lagi
+    node.offline_until_minute = None
+    for minute in range(0, 60, 5):
+        if node.offline_until_minute is None and sa.rng.random() < 1.0:
+            node.offline_until_minute = minute + 360
+        if minute >= node.offline_until_minute:
+            node.offline_until_minute = None
+    # Setelah simulasi, node harus bisa reconnect dan mengosongkan antrean
+    sa.client = _FakeClient([(200, {"ack": [1, 2], "duplicate": [], "rejected": [], "config_version": 1})])
+    node.queue = [{"seq": 1, "type": "deposit"}, {"seq": 2, "type": "drain"}]
+    node.last_sync_minute = -999
+    sa._attempt_sync(node, 0)
+    assert node.queue == [], "antrean harus terosong setelah reconnect"
+
+
+def test_fraud_rate_zero(tmp_path):
+    d = str(tmp_path / "r")
+    a = _args(42, d, fraud_rate=0.0, offline_rate=0.2, nodes=5, days=3)
+    sa = Simulator(a)
+    sa.run()
+    assert len(sa.manifest["fraud_scenarios"]) == 0
+    assert sa.summary["http_401"] == 0
+    assert sa.summary["queue_left"] == 0
+
+
 class _Resp:
     def __init__(self, status, content):
         self.status_code = status

@@ -78,6 +78,21 @@ def uid_collector() -> str:
     return UID_COLLECTOR
 
 
+# Skenario fraud yang valid per tipe event (tidak mencampur tipe).
+FRAUD_BY_TYPE = {
+    "deposit": ["water_deposit", "overlimit_deposit", "tampered_payload"],
+    "drain": ["fake_drain", "tampered_payload"],
+}
+
+
+def pick_fraud_scenario(rng: random.Random, rate: float, event_type: str) -> str | None:
+    if rate <= 0.0:
+        return None
+    if rng.random() < rate:
+        return rng.choice(FRAUD_BY_TYPE.get(event_type, []))
+    return None
+
+
 def _tamper_body(body: bytes) -> bytes:
     """Ubah 1 byte di tengah body (signature tetap dihitung atas body asli)."""
     if len(body) < 4:
@@ -138,6 +153,8 @@ class Simulator:
             "http_401": 0,
             "stopped_nodes": [],
             "fraud_scenarios": [],
+            "tampered_events": [],
+            "queue_left": 0,
         }
 
         self.client: SyncClient | None = None
@@ -182,7 +199,7 @@ class Simulator:
         elif volume_ml > MAX_DEPOSIT_ML:
             reject_reason = "OVERSIZE"
 
-        scenario = choose_fraud(self.rng, self.args.fraud_rate) if self.args.fraud_rate > 0 else None
+        scenario = pick_fraud_scenario(self.rng, self.args.fraud_rate, "deposit")
         # Skenario hanya berlaku untuk tipe event deposit
         if scenario == "water_deposit":
             water = True
@@ -227,7 +244,7 @@ class Simulator:
 
     def _drain(self, node: NodeState, minute: int):
         level_before = node.level_cm
-        scenario = choose_fraud(self.rng, self.args.fraud_rate) if self.args.fraud_rate > 0 else None
+        scenario = pick_fraud_scenario(self.rng, self.args.fraud_rate, "drain")
         # Skenario hanya berlaku untuk tipe event drain
         fake = scenario == "fake_drain"
         if fake:
@@ -273,7 +290,7 @@ class Simulator:
             events.append(self._deposit(node, minute, vendor_index))
         if node.level_pct() >= 70.0:
             events.append(self._drain(node, minute))
-        if self.rng.random() < 0.02:
+        if self.args.fraud_rate > 0 and self.rng.random() < 0.02:
             # Wild take: telemetri turun tanpa event drain
             drop = self.rng.uniform(2.0, 10.0)
             node.level_cm = max(0.0, node.level_cm - drop)
@@ -317,12 +334,18 @@ class Simulator:
         result = self._send_with_tampered(node, batch, tampered)
         self._process_sync_result(node, batch, result, minute)
 
+    @staticmethod
+    def _wire_events(batch: list[dict]) -> list[dict]:
+        """Buang penanda internal `_tampered` sebelum dikirim (server tak mengenalnya)."""
+        return [{k: v for k, v in e.items() if k != "_tampered"} for e in batch]
+
     def _send_with_tampered(self, node: NodeState, batch: list[dict], tampered: bool):
         """Kirim batch. Jika tampered: kirim body diubah 1 byte + signature asli -> 401,
         lalu kirim batch asli dengan signature benar."""
         import httpx
 
-        body = build_sync_body(batch)
+        wire = self._wire_events(batch)
+        body = build_sync_body(wire)
         headers = sync_headers(node.device_id, node.secret, body)
         url = f"{self.base_url()}/api/v1/devices/{node.device_id}/sync"
 
@@ -334,11 +357,24 @@ class Simulator:
                 resp = None
             if resp is not None and resp.status_code == 401:
                 self.summary["http_401"] += 1
-            # Percobaan 2: batch asli, signature benar -> proses normal
-            return self.client.sync(node.device_id, node.secret, batch)
+            for e in batch:
+                if e.get("_tampered"):
+                    rec = {
+                        "device": node.device_id,
+                        "seq": e["seq"],
+                        "scenario": "tampered_payload",
+                        "ts": e.get("ts") or sim_ts(0),
+                    }
+                    self.manifest["fraud_scenarios"].append(rec)
+                    self.manifest["tampered_events"].append(rec)
+            # Percobaan 2: batch asli, signature benar -> proses normal (node tidak berhenti)
+            try:
+                return self.client.sync(node.device_id, node.secret, wire)
+            except httpx.RequestError:
+                return SyncResult(0, [], [], [], None, False)
 
         try:
-            return self.client.sync(node.device_id, node.secret, batch)
+            return self.client.sync(node.device_id, node.secret, wire)
         except httpx.RequestError:
             return SyncResult(0, [], [], [], None, False)
 
@@ -348,23 +384,34 @@ class Simulator:
     def _attempt_sync_dry(self, node: NodeState, batch: list[dict], tampered: bool, minute: int):
         batch_seqs = {e["seq"] for e in batch}
         if tampered:
+            # Satu percobaan 401 per batch tampered, lalu batch asli di-ack SEMUA
+            # (termasuk event tampered) sehingga queue bersih dan tidak ada 401 berulang.
             self.summary["http_401"] += 1
-            # batch asli diterima normal (tidak berhenti)
-            ack = [e["seq"] for e in batch if not e.get("_tampered")]
+            for e in batch:
+                if e.get("_tampered"):
+                    rec = {
+                        "device": node.device_id,
+                        "seq": e["seq"],
+                        "scenario": "tampered_payload",
+                        "ts": e.get("ts") or sim_ts(minute),
+                    }
+                    self.manifest["fraud_scenarios"].append(rec)
+                    self.manifest["tampered_events"].append(rec)
+            ack = [e["seq"] for e in batch]
             node.queue = [e for e in node.queue if e["seq"] not in set(ack)]
             node.last_sync_minute = minute
             node.next_retry_minute = None
             self._reset_backoff(node)
-            self.summary["sent"] += len(ack)
-            self.summary["ack"] += len(ack)
+            self.summary["sent"] += len(batch)
+            self.summary["ack"] += len(batch)
             return
         ack = [e["seq"] for e in batch]
         node.queue = [e for e in node.queue if e["seq"] not in set(ack)]
         node.last_sync_minute = minute
         node.next_retry_minute = None
         self._reset_backoff(node)
-        self.summary["sent"] += len(ack)
-        self.summary["ack"] += len(ack)
+        self.summary["sent"] += len(batch)
+        self.summary["ack"] += len(batch)
 
     def _process_sync_result(self, node: NodeState, batch: list[dict], result, minute: int):
         # Urutan error: 401/403/404/422 -> hentikan node; 429/5xx/network -> retry
@@ -382,11 +429,11 @@ class Simulator:
             # retry dengan backoff exponential
             node.next_retry_minute = minute + self._backoff_minutes(node)
             return
-        # Sukses 200
+        # Sukses 200: `sent` = jumlah event yang dikirim (ack + duplicate + rejected)
         node.queue = self._apply_sync_result(node.queue, result)
         node.last_sync_minute = minute
         self._reset_backoff(node)
-        self.summary["sent"] += len(result.ack)
+        self.summary["sent"] += len(result.ack) + len(result.duplicate) + len(result.rejected)
         self.summary["ack"] += len(result.ack)
         self.summary["duplicate"] += len(result.duplicate)
         self.summary["rejected"] += len(result.rejected)
@@ -407,6 +454,8 @@ class Simulator:
                 if node.stopped:
                     continue
                 # Offline acak: event tetap dibuat dan masuk antrean, hanya sync dilewati
+                if node.offline_until_minute is not None and minute >= node.offline_until_minute:
+                    node.offline_until_minute = None  # reconnect
                 if node.offline_until_minute is None and self.rng.random() < self.args.offline_rate:
                     node.offline_until_minute = minute + self.rng.randint(360, 2160)
 
@@ -440,6 +489,19 @@ class Simulator:
         if self.client is not None:
             self.client.close()
 
+        # Flush antrean semua node non-stopped sampai kosong (T-01: 0 hilang).
+        for node in self.nodes:
+            if node.stopped:
+                continue
+            # Batas iterasi agar retry 429/5xx di mode nyata tidak menggantung.
+            for _ in range(1000):
+                if not node.queue or node.stopped:
+                    break
+                before = len(node.queue)
+                self._attempt_sync(node, minute)
+                if len(node.queue) >= before:
+                    break  # tidak ada kemajuan (server menolak/retry)
+
         self.summary["generated"] = len(self.events_jsonl)
         self.manifest["generated"] = len(self.events_jsonl)
         self.manifest["sent"] = self.summary["sent"]
@@ -447,6 +509,8 @@ class Simulator:
         self.manifest["duplicate"] = self.summary["duplicate"]
         self.manifest["rejected"] = self.summary["rejected"]
         self.manifest["http_401"] = self.summary["http_401"]
+        self.manifest["queue_left"] = sum(len(n.queue) for n in self.nodes if not n.stopped)
+        self.summary["queue_left"] = self.manifest["queue_left"]
         dt = time.time() - t0
         print(
             f"Selesai {dt:.1f}s: {self.summary['generated']} event, "
