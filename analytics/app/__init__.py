@@ -1,0 +1,1 @@
+"""JelantahSync layanan analitik (FastAPI)."""

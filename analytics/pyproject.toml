@@ -1,0 +1,10 @@
+[project]
+name = "jelantahsync-analytics"
+version = "1.0.0"
+
+[tool.pytest.ini_options]
+markers = [
+    "network: panggilan jaringan OSRM nyata (opsional)",
+]
+testpaths = ["tests"]
+addopts = '-m "not network"'
