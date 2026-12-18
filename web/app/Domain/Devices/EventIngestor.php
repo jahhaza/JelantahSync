@@ -1,0 +1,181 @@
+<?php
+
+namespace App\Domain\Devices;
+
+use App\Domain\Devices\Contracts\DeviceAdapter;
+use App\Domain\Devices\Data\IngestResult;
+use App\Models\Anomaly;
+use App\Models\Device;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Pipeline ingestion (FR-24): validasi skema -> simpan event mentah (idempoten)
+ * -> deteksi/tutup SEQ_GAP -> update status device. Handler domain (deposit/
+ * drain/telemetry) menyusul di W1.3.
+ */
+class EventIngestor
+{
+    public function __construct(private readonly EventSchemaValidator $validator) {}
+
+    public function ingest(
+        Device $device,
+        DeviceAdapter $adapter,
+        array $payload,
+        string $ip,
+        ?string $firmware = null,
+        ?int $queueLen = null,
+    ): IngestResult {
+        $result = new IngestResult;
+        $source = $adapter->source($device);
+        $isSimulated = $source !== 'physical';
+        $receivedAt = Carbon::now();
+
+        $maxBefore = DB::table('device_events')->where('device_id', $device->id)->max('seq');
+        $maxBefore = $maxBefore === null ? null : (int) $maxBefore;
+
+        $rssiLast = null;
+
+        foreach ($adapter->toEvents($device, $payload) as $event) {
+            if ($event->seq === null || $event->seq < 1) {
+                // Tidak ada seq: tidak bisa disimpan idempoten.
+                $result->addRejected(null);
+                continue;
+            }
+
+            $valid = $this->validator->passes($event);
+            // shortcut: event rejected tanpa ts valid memakai received_at,
+            // cukup untuk audit; perbaiki bila firmware mulai kirim ts rusak.
+            $deviceTs = $event->deviceTs ?? $receivedAt->copy();
+            $json = json_encode($event->raw, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
+
+            $inserted = $this->insertEvent(
+                $device,
+                $event->seq,
+                (string) ($event->type ?? 'unknown'),
+                $deviceTs,
+                $receivedAt,
+                $json,
+                $source,
+                $isSimulated,
+                $valid ? 'accepted' : 'rejected',
+            );
+
+            if (! $valid) {
+                $result->addRejected($event->seq);
+                continue;
+            }
+
+            if (! $inserted) {
+                $result->addDuplicate($event->seq);
+                continue;
+            }
+
+            $result->addAck($event->seq);
+
+            if ($event->type === 'telemetry' && isset($event->raw['rssi'])) {
+                $rssiLast = (int) $event->raw['rssi'];
+            }
+        }
+
+        $this->detectGap($device, $maxBefore);
+        $this->closeFilledGaps($device);
+
+        $device->forceFill([
+            'last_seen_at' => $receivedAt,
+            'last_ip' => $ip,
+            'last_queue_len' => $queueLen,
+            'firmware_version' => $firmware ?? $device->firmware_version,
+            'rssi_last' => $rssiLast ?? $device->rssi_last,
+        ])->save();
+
+        return $result;
+    }
+
+    private function insertEvent(
+        Device $device,
+        int $seq,
+        string $type,
+        CarbonInterface $deviceTs,
+        CarbonInterface $receivedAt,
+        string $json,
+        string $source,
+        bool $isSimulated,
+        string $status,
+    ): bool {
+        $rows = DB::select(
+            'INSERT INTO device_events
+                (device_id, seq, type, device_ts, received_at, payload, source, is_simulated, ingest_status, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?)
+             ON CONFLICT (device_id, seq) DO NOTHING
+             RETURNING seq',
+            [$device->id, $seq, $type, $deviceTs, $receivedAt, $json, $source, $isSimulated, $status, $receivedAt, $receivedAt],
+        );
+
+        return $rows !== [];
+    }
+
+    private function detectGap(Device $device, ?int $maxBefore): void
+    {
+        $maxAfter = DB::table('device_events')->where('device_id', $device->id)->max('seq');
+
+        if ($maxBefore === null || $maxAfter === null || (int) $maxAfter <= $maxBefore + 1) {
+            return;
+        }
+
+        $from = $maxBefore + 1;
+        $to = (int) $maxAfter - 1;
+
+        $exists = $this->openGaps($device)->contains(
+            fn (Anomaly $anomaly) => ($anomaly->detail['from'] ?? null) === $from
+                && ($anomaly->detail['to'] ?? null) === $to
+        );
+
+        if ($exists) {
+            return;
+        }
+
+        Anomaly::create([
+            'code' => 'SEQ_GAP',
+            'severity' => 'low',
+            'device_id' => $device->id,
+            'detail' => ['from' => $from, 'to' => $to],
+            'status' => 'terbuka',
+        ]);
+    }
+
+    private function closeFilledGaps(Device $device): void
+    {
+        foreach ($this->openGaps($device) as $anomaly) {
+            $from = $anomaly->detail['from'] ?? null;
+            $to = $anomaly->detail['to'] ?? null;
+
+            if (! is_int($from) || ! is_int($to)) {
+                continue;
+            }
+
+            $present = DB::table('device_events')
+                ->where('device_id', $device->id)
+                ->whereBetween('seq', [$from, $to])
+                ->count();
+
+            if ($present >= ($to - $from + 1)) {
+                $anomaly->update([
+                    'status' => 'selesai',
+                    'notes' => 'Otomatis: semua seq pada celah sudah terisi.',
+                ]);
+            }
+        }
+    }
+
+    /** @return \Illuminate\Support\Collection<int, Anomaly> */
+    private function openGaps(Device $device)
+    {
+        return Anomaly::query()
+            ->where('device_id', $device->id)
+            ->where('code', 'SEQ_GAP')
+            ->where('status', 'terbuka')
+            ->get();
+    }
+}

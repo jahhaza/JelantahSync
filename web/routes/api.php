@@ -1,12 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\DeviceConfigController;
+use App\Http\Controllers\Api\DeviceSyncController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Device API v1 (kontrak: docs/device-api-v1.yaml, BEKU)
 |--------------------------------------------------------------------------
 |
-| Prefix /api/v1 didaftarkan di bootstrap/app.php. Endpoint sync/config/ack
-| diisi di W1.1–W1.2; file ini sengaja kosong agar routing api aktif lebih
-| dulu supaya Worker 2 dan test tidak menebak konfigurasi.
+| Prefix /api/v1 didaftarkan di bootstrap/app.php. Semua endpoint memakai
+| middleware device.auth: 404 -> 401 -> 403, lalu aturan body/rate limit.
 |
 */
+
+Route::prefix('devices/{device_id}')->middleware('device.auth')->group(function () {
+    Route::post('sync', DeviceSyncController::class);
+    Route::get('config', DeviceConfigController::class);
+});

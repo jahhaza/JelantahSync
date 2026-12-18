@@ -1,0 +1,257 @@
+<?php
+
+use App\Models\Anomaly;
+use App\Models\Device;
+use App\Models\DeviceAuthFailure;
+use Illuminate\Support\Facades\DB;
+
+function jsSign(string $body, string $secret = 'test-secret-JS-SWK-001'): string
+{
+    return hash_hmac('sha256', $body, $secret);
+}
+
+/** @param array<string, string> $override */
+function jsHeaders(string $body, array $override = []): array
+{
+    return array_merge([
+        'HTTP_ACCEPT' => 'application/json',
+        'HTTP_X_DEVICE_ID' => 'JS-SWK-001',
+        'HTTP_X_SIGNATURE' => jsSign($body),
+        'HTTP_X_PROTOCOL' => 'esp-node-v1',
+    ], $override);
+}
+
+/** @param array<int, array<string, mixed>> $events */
+function jsSyncBody(array $events, array $extra = []): string
+{
+    return json_encode(array_merge(['fw' => '0.1.0', 'queue_len' => count($events), 'events' => $events], $extra));
+}
+
+/** @return array<string, mixed> */
+function jsTelemetry(int $seq, array $override = []): array
+{
+    return array_merge([
+        'seq' => $seq,
+        'type' => 'telemetry',
+        'ts' => '2026-12-20T21:05:00+07:00',
+        'level_cm' => 58.4,
+        'rssi' => -82,
+        'uptime_s' => 86400,
+    ], $override);
+}
+
+function jsDevice(): Device
+{
+    return Device::query()->where('code', 'JS-SWK-001')->firstOrFail();
+}
+
+beforeEach(function () {
+    $this->seed();
+});
+
+it('lolos test vector HMAC, menolak 1 byte diubah, dan config body kosong 200', function () {
+    $vectors = json_decode(file_get_contents(base_path('../docs/test-vectors/hmac.json')), true);
+
+    $valid = $vectors['cases'][0];
+    $this->call('POST', $valid['path'], [], [], [], jsHeaders($valid['body'], [
+        'HTTP_X_SIGNATURE' => $valid['signature'],
+    ]), $valid['body'])
+        ->assertOk()
+        ->assertJsonPath('ack', [1024]);
+
+    $tampered = $vectors['cases'][1];
+    $this->call('POST', $tampered['path'], [], [], [], jsHeaders($tampered['body'], [
+        'HTTP_X_SIGNATURE' => $tampered['signature'],
+    ]), $tampered['body'])
+        ->assertStatus(401)
+        ->assertJsonPath('code', 'INVALID_SIGNATURE');
+
+    expect(DeviceAuthFailure::query()->where('reason', 'BAD_SIGNATURE')->count())->toBe(1);
+
+    $config = $vectors['cases'][2];
+    $this->call('GET', $config['path'], [], [], [], jsHeaders($config['body'], [
+        'HTTP_X_SIGNATURE' => $config['signature'],
+    ]), $config['body'])
+        ->assertOk()
+        ->assertJsonStructure(['config_version', 'cards', 'thresholds', 'points_per_kg', 'commands']);
+});
+
+it('idempoten: kiriman ulang semua duplicate dan jumlah baris tetap', function () {
+    $body = jsSyncBody([jsTelemetry(7)]);
+    $device = jsDevice();
+
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertOk()
+        ->assertJsonPath('ack', [7]);
+
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertOk()
+        ->assertJsonPath('ack', [])
+        ->assertJsonPath('duplicate', [7]);
+
+    expect(DB::table('device_events')->where('device_id', $device->id)->count())->toBe(1);
+});
+
+it('menolak 51 event dengan 413 tanpa menyimpan apa pun', function () {
+    $events = [];
+    for ($i = 0; $i < 51; $i++) {
+        $events[] = jsTelemetry(100 + $i);
+    }
+    $body = jsSyncBody($events);
+
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertStatus(413)
+        ->assertJsonPath('code', 'BATCH_TOO_LARGE');
+
+    expect(DB::table('device_events')->count())->toBe(0);
+});
+
+it('menyimpan event skema salah sebagai rejected INVALID_EVENT', function () {
+    $invalid = [
+        'seq' => 500,
+        'type' => 'deposit',
+        'ts' => '2026-12-20T18:21:05+07:00',
+        'card_uid' => '04A1B2C3', // weight_g/volume_ml/accepted sengaja hilang
+    ];
+    $body = jsSyncBody([$invalid]);
+
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertOk()
+        ->assertJsonPath('ack', [])
+        ->assertJsonPath('rejected', [['seq' => 500, 'code' => 'INVALID_EVENT']]);
+
+    $event = DB::table('device_events')->where('seq', 500)->first();
+    expect($event)->not->toBeNull()
+        ->and($event->ingest_status)->toBe('rejected');
+});
+
+it('mendeteksi SEQ_GAP dan menutupnya otomatis saat celah terisi', function () {
+    $send = function (array $events) {
+        $body = jsSyncBody($events);
+
+        return $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body);
+    };
+
+    $send([jsTelemetry(1)])->assertOk();
+
+    // Loncat 2..4 -> satu anomali interval.
+    $send([jsTelemetry(5)])->assertOk();
+
+    $gap = Anomaly::query()->where('code', 'SEQ_GAP')->where('status', 'terbuka')->first();
+    expect($gap)->not->toBeNull()
+        ->and($gap->detail['from'])->toBe(2)
+        ->and($gap->detail['to'])->toBe(4);
+
+    // Kirim ulang seq 5 (duplikat) tidak menambah anomali.
+    $send([jsTelemetry(5)])->assertOk()->assertJsonPath('duplicate', [5]);
+    expect(Anomaly::query()->where('code', 'SEQ_GAP')->count())->toBe(1);
+
+    $send([jsTelemetry(2), jsTelemetry(3), jsTelemetry(4)])->assertOk();
+
+    expect($gap->refresh()->status)->toBe('selesai');
+});
+
+it('membatasi 60 request per menit per device dengan Retry-After', function () {
+    $body = jsSyncBody([jsTelemetry(900)]);
+
+    for ($i = 0; $i < 60; $i++) {
+        $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+            ->assertOk();
+    }
+
+    $response = $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertStatus(429)
+        ->assertJsonPath('code', 'RATE_LIMITED');
+
+    expect((int) $response->headers->get('Retry-After'))->toBeGreaterThan(0);
+});
+
+it('menegakkan urutan 404 -> 401 -> 403 -> 422', function () {
+    // 404 device tidak dikenal, tanpa header.
+    $this->call('POST', '/api/v1/devices/JS-NOPE/sync', [], [], [], [], '{}')
+        ->assertStatus(404)
+        ->assertJsonPath('code', 'UNKNOWN_DEVICE');
+
+    $body = jsSyncBody([jsTelemetry(1)]);
+
+    // 401: X-Device-Id beda dengan path.
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body, [
+        'HTTP_X_DEVICE_ID' => 'JS-SWK-002',
+    ]), $body)->assertStatus(401);
+
+    // 401: X-Protocol beda.
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body, [
+        'HTTP_X_PROTOCOL' => 'vendor-x',
+    ]), $body)->assertStatus(401);
+
+    // 401: signature salah, walau device nonaktif (401 didahulukan).
+    jsDevice()->update(['status' => 'disabled']);
+
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body, [
+        'HTTP_X_SIGNATURE' => str_repeat('0', 64),
+    ]), $body)->assertStatus(401);
+
+    // 403: device nonaktif dengan signature benar.
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertStatus(403)
+        ->assertJsonPath('code', 'DEVICE_DISABLED');
+
+    // 422: body bukan JSON / tanpa events.
+    jsDevice()->update(['status' => 'active']);
+
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders('{'), '{')
+        ->assertStatus(422);
+
+    $noEvents = '{"fw":"0.1.0"}';
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($noEvents), $noEvents)
+        ->assertStatus(422);
+
+    expect(DeviceAuthFailure::query()->where('reason', 'DEVICE_ID_MISMATCH')->count())->toBe(1)
+        ->and(DeviceAuthFailure::query()->where('reason', 'PROTOCOL_MISMATCH')->count())->toBe(1)
+        ->and(DeviceAuthFailure::query()->where('reason', 'BAD_SIGNATURE')->count())->toBe(1);
+});
+
+it('memperbarui status device dari sync sukses', function () {
+    $body = jsSyncBody([
+        jsTelemetry(1, ['rssi' => -77]),
+        jsTelemetry(2, ['type' => 'deposit', 'seq' => 2, 'card_uid' => '04A1B2C3']),
+    ], ['fw' => '0.2.0', 'queue_len' => 4]);
+
+    // Event deposit tanpa field wajib -> rejected, telemetry tetap ack.
+    $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body)
+        ->assertOk();
+
+    $device = jsDevice()->refresh();
+
+    expect($device->last_seen_at)->not->toBeNull()
+        ->and($device->last_ip)->not->toBeNull()
+        ->and($device->firmware_version)->toBe('0.2.0')
+        ->and($device->last_queue_len)->toBe(4)
+        ->and($device->rssi_last)->toBe(-77);
+});
+
+it('membuat anomali AUTH_FAIL pada kegagalan ke-5 dalam 60 menit', function () {
+    $body = jsSyncBody([jsTelemetry(1)]);
+    $headers = jsHeaders($body, ['HTTP_X_SIGNATURE' => str_repeat('1', 64)]);
+
+    for ($i = 0; $i < 5; $i++) {
+        $this->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], $headers, $body)
+            ->assertStatus(401);
+    }
+
+    $anomaly = Anomaly::query()->where('code', 'AUTH_FAIL')->first();
+
+    expect($anomaly)->not->toBeNull()
+        ->and($anomaly->status)->toBe('terbuka')
+        ->and($anomaly->detail['count'])->toBe(5);
+});
+
+it('menolak rate limit pada config juga (semua endpoint device)', function () {
+    for ($i = 0; $i < 60; $i++) {
+        $this->call('GET', '/api/v1/devices/JS-SWK-001/config', [], [], [], jsHeaders(''), '')
+            ->assertOk();
+    }
+
+    $this->call('GET', '/api/v1/devices/JS-SWK-001/config', [], [], [], jsHeaders(''), '')
+        ->assertStatus(429);
+});
