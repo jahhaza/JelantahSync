@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use App\Models\Swk;
+use App\Models\Telemetry;
+use Illuminate\Support\Facades\DB;
+use Livewire\Component;
+
+class Dashboard extends Component
+{
+    public bool $includeSimulation = true;
+
+    /** SWK + device terbaru (array polos), difilter per peran dan opsi simulasi. */
+    public function swks(): array
+    {
+        abort_unless(auth()->check(), 403);
+
+        $query = Swk::withCoordinates()->where('is_active', true)->orderBy('code');
+        if (! auth()->user()->isAdmin()) {
+            $query->whereIn('swk.id', auth()->user()->swks->pluck('id'));
+        }
+        if (! $this->includeSimulation) {
+            $query->where('data_source', '!=', 'simulator');
+        }
+        $swks = $query->get();
+
+        $deviceIds = $swks->flatMap->devices->pluck('id')->unique()->values()->all();
+        $latest = $this->latestTelemetry($deviceIds);
+
+        $out = [];
+        foreach ($swks as $swk) {
+            foreach ($swk->devices as $device) {
+                $telemetry = $latest[$device->id] ?? null;
+                $offline = $this->isOffline($device);
+                $out[] = [
+                    'swk' => [
+                        'id' => $swk->id,
+                        'code' => $swk->code,
+                        'name' => $swk->name,
+                        'lat' => $swk->lat,
+                        'lng' => $swk->lng,
+                    ],
+                    'device' => [
+                        'id' => $device->id,
+                        'code' => $device->code,
+                        'lat' => $device->lat,
+                        'lng' => $device->lng,
+                    ],
+                    'level_pct' => $telemetry?->level_pct,
+                    'status' => $this->status($device, $telemetry, $offline),
+                    'offline' => $offline,
+                ];
+            }
+        }
+
+        return $out;
+    }
+
+    protected function latestTelemetry(array $deviceIds): array
+    {
+        if (empty($deviceIds)) {
+            return [];
+        }
+        $sub = Telemetry::whereIn('device_id', $deviceIds)
+            ->selectRaw('device_id, MAX(device_ts) as max_ts')
+            ->groupBy('device_id');
+
+        return Telemetry::whereIn('telemetry.device_id', $deviceIds)
+            ->joinSub($sub, 'm', function ($join) {
+                $join->on('telemetry.device_id', '=', 'm.device_id')
+                    ->on('telemetry.device_ts', '=', 'm.max_ts');
+            })
+            ->get()
+            ->keyBy('device_id')
+            ->all();
+    }
+
+    protected function isOffline($device): bool
+    {
+        if (! $device->last_seen_at) {
+            return true;
+        }
+        $offlineHours = (int) config('jelantahsync.thresholds.offline_hours', 6);
+        return $device->last_seen_at->diffInHours() > $offlineHours;
+    }
+
+    public function status($device, $telemetry, bool $offline): string
+    {
+        if ($offline) {
+            return 'offline';
+        }
+        $pct = $telemetry?->level_pct ?? 0;
+        if ($pct <= (int) config('jelantahsync.thresholds.green_max', 50)) {
+            return 'green';
+        }
+        if ($pct <= (int) config('jelantahsync.thresholds.yellow_max', 80)) {
+            return 'yellow';
+        }
+        return 'red';
+    }
+
+    public function summary(): array
+    {
+        $rows = $this->swks();
+        $counts = ['green' => 0, 'yellow' => 0, 'red' => 0, 'offline' => 0];
+        foreach ($rows as $row) {
+            $counts[$row['status']] = ($counts[$row['status']] ?? 0) + 1;
+        }
+        return $counts;
+    }
+
+    public function render()
+    {
+        if (auth()->user()->role === 'collector') {
+            return view('livewire.pages.collector.placeholder');
+        }
+        return view('livewire.pages.dashboard', [
+            'rows' => $this->swks(),
+            'summary' => $this->summary(),
+        ]);
+    }
+}

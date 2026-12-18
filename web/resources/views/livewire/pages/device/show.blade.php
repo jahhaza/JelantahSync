@@ -1,0 +1,115 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Detail Mesin') }}: {{ $device->code }}
+        </h2>
+    </x-slot>
+
+    <div class="py-6">
+        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+            <a href="{{ route('devices.index') }}" class="text-sm text-indigo-600 hover:underline mb-4 inline-block">
+                &larr; {{ __('Kembali ke daftar mesin') }}
+            </a>
+
+            <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
+                <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-start sm:flex-row flex-col gap-3">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900">{{ $device->code }}</h3>
+                        <p class="text-sm text-gray-500">{{ $device->swk->code }} - {{ $device->swk->name }}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $this->statusColor() }}">{{ $device->status }}</span>
+                </div>
+                <div class="px-6 py-4 grid grid-cols-1 gap-4 sm:grid-cols-4 border-t border-gray-200">
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">{{ __('Sumber data') }}</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $this->sourceLabel() }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">{{ __('Terakhir dilihat') }}</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $this->lastSeenWib() ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">{{ __('Firmware') }}</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $device->firmware_version ?? '-' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase">{{ __('RSSI / Antrian') }}</p>
+                        <p class="text-sm font-medium text-gray-900">{{ $device->rssi_last ?? '-' }} / {{ $device->last_queue_len ?? '-' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 7 hari -->
+            <div class="bg-white shadow sm:rounded-lg overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">{{ __('Level Tangki 7 Hari') }}</h3>
+                    <p class="text-sm text-gray-500">
+                        {{ __('Persentase isi tangki dari telemetri per hari. Badge: ') }}
+                        <span class="font-semibold">{{ $this->sourceLabel() }}</span>
+                    </p>
+                </div>
+                <div class="px-6 py-4">
+                    <canvas id="levelChart" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabs: Kalibrasi & perintah (nonaktif) -->
+            <div class="bg-white shadow sm:rounded-lg overflow-hidden mt-6">
+                <div class="px-6 py-4 border-b border-gray-200 flex gap-4 border-b">
+                    <button wire:click="setTab('detail')" class="{{ $activeTab === 'detail' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'border-b-2 border-transparent text-gray-500' }} pb-4 text-sm font-medium">
+                        {{ __('Detail') }}
+                    </button>
+                    <button wire:click="setTab('kalibrasi')" disabled class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed">
+                        {{ __('Kalibrasi') }}
+                    </button>
+                    <button wire:click="setTab('perintah')" disabled class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed">
+                        {{ __('Perintah') }}
+                    </button>
+                </div>
+                <div class="px-6 py-6">
+                    @if ($activeTab === 'detail')
+                        <p class="text-sm text-gray-500">{{ __('Tampilkan detail telemetri dan riwayat setoran di sini (integrasi fase berikutnya).') }}</p>
+                    @elseif ($activeTab === 'kalibrasi')
+                        <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
+                            <p class="text-sm text-yellow-800">{{ __('Kalibrasi belum tersedia. ') }}<strong>{{ __('Menunggu integrasi perangkat fisik') }}</strong>.</p>
+                            <p class="text-xs text-yellow-600 mt-2">{{ __('Flag: ') }} <code>{{ config('jelantahsync.hardware.calibration_enabled') ? 'on' : 'off' }}</code></p>
+                        </div>
+                    @else
+                        <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
+                            <p class="text-sm text-yellow-800">{{ __('Tombol perintah belum tersedia. ') }}<strong>{{ __('Menunggu integrasi perangkat fisik') }}</strong>.</p>
+                            <p class="text-xs text-yellow-600 mt-2">{{ __('Flag: ') }} <code>{{ config('jelantahsync.hardware.commands_enabled') ? 'on' : 'off' }}</code></p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    <script>
+        const ctx = document.getElementById('levelChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: @js($chartLabels),
+                datasets: [{
+                    label: '{{ __('Level %') }}',
+                    data: @js($chartData),
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 3,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { min: 0, max: 100, title: { display: true, text: 'Level %' } },
+                    x: { title: { display: true, text: 'Tanggal' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+</x-app-layout>
