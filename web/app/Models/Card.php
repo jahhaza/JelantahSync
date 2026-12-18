@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Observers\ConfigVersionObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy([ConfigVersionObserver::class])]
 class Card extends Model
 {
     protected $guarded = [];

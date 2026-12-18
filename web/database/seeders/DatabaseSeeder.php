@@ -63,13 +63,14 @@ class DatabaseSeeder extends Seeder
             ]);
 
             $uid = sprintf('04A1%04X', $number);
-            Card::create([
+            // Seed tidak perlu menaikkan config_version semua device.
+            Card::withoutEvents(fn () => Card::create([
                 'uid' => $uid,
                 'uid_hash' => Card::hashUid($uid),
                 'holder_type' => 'vendor',
                 'holder_id' => $vendor->id,
                 'is_active' => true,
-            ]);
+            ]));
         }
 
         $admin = User::create([
@@ -96,20 +97,20 @@ class DatabaseSeeder extends Seeder
         // Operator ditugaskan ke SWK-001..005 (PRD FR-02).
         $operator->swks()->sync($swks->take(5)->pluck('id')->all());
 
-        Card::create([
+        Card::withoutEvents(fn () => Card::create([
             'uid' => '04FF0011',
             'uid_hash' => Card::hashUid('04FF0011'),
             'holder_type' => 'collector',
             'holder_id' => $collector->id,
             'is_active' => true,
-        ]);
+        ]));
 
-        PointsRule::create([
+        PointsRule::withoutEvents(fn () => PointsRule::create([
             'per_kg' => config('jelantahsync.points.per_kg'),
             'valid_from' => now()->subYear(),
             'valid_to' => null,
             'notes' => 'ASUMSI: nilai final menunggu DISKOP',
-        ]);
+        ]));
 
         Offtaker::create([
             'name' => 'PT Bioenergi Contoh',

@@ -1,49 +1,11 @@
 <?php
 
 use App\Models\Anomaly;
-use App\Models\Device;
 use App\Models\DeviceAuthFailure;
 use Illuminate\Support\Facades\DB;
 
-function jsSign(string $body, string $secret = 'test-secret-JS-SWK-001'): string
-{
-    return hash_hmac('sha256', $body, $secret);
-}
+require_once __DIR__.'/helpers.php';
 
-/** @param array<string, string> $override */
-function jsHeaders(string $body, array $override = []): array
-{
-    return array_merge([
-        'HTTP_ACCEPT' => 'application/json',
-        'HTTP_X_DEVICE_ID' => 'JS-SWK-001',
-        'HTTP_X_SIGNATURE' => jsSign($body),
-        'HTTP_X_PROTOCOL' => 'esp-node-v1',
-    ], $override);
-}
-
-/** @param array<int, array<string, mixed>> $events */
-function jsSyncBody(array $events, array $extra = []): string
-{
-    return json_encode(array_merge(['fw' => '0.1.0', 'queue_len' => count($events), 'events' => $events], $extra));
-}
-
-/** @return array<string, mixed> */
-function jsTelemetry(int $seq, array $override = []): array
-{
-    return array_merge([
-        'seq' => $seq,
-        'type' => 'telemetry',
-        'ts' => '2026-12-20T21:05:00+07:00',
-        'level_cm' => 58.4,
-        'rssi' => -82,
-        'uptime_s' => 86400,
-    ], $override);
-}
-
-function jsDevice(): Device
-{
-    return Device::query()->where('code', 'JS-SWK-001')->firstOrFail();
-}
 
 beforeEach(function () {
     $this->seed();

@@ -17,4 +17,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('devices/{device_id}')->middleware('device.auth')->group(function () {
     Route::post('sync', DeviceSyncController::class);
     Route::get('config', DeviceConfigController::class);
+
+    // [HW-03] ack perintah: kontrak sudah ada, antrean perintah belum.
+    Route::post('commands/{command_id}/ack', fn () => response()->json([
+        'code' => 'NOT_IMPLEMENTED',
+        'ref' => 'HW-03',
+    ], 501));
 });

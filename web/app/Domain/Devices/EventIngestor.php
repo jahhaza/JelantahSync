@@ -17,7 +17,10 @@ use Illuminate\Support\Facades\DB;
  */
 class EventIngestor
 {
-    public function __construct(private readonly EventSchemaValidator $validator) {}
+    public function __construct(
+        private readonly EventSchemaValidator $validator,
+        private readonly EventRecorder $recorder,
+    ) {}
 
     public function ingest(
         Device $device,
@@ -50,7 +53,7 @@ class EventIngestor
             $deviceTs = $event->deviceTs ?? $receivedAt->copy();
             $json = json_encode($event->raw, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
 
-            $inserted = $this->insertEvent(
+            $eventId = $this->insertEvent(
                 $device,
                 $event->seq,
                 (string) ($event->type ?? 'unknown'),
@@ -67,12 +70,13 @@ class EventIngestor
                 continue;
             }
 
-            if (! $inserted) {
+            if ($eventId === null) {
                 $result->addDuplicate($event->seq);
                 continue;
             }
 
             $result->addAck($event->seq);
+            $this->recorder->record($device, $eventId, $event);
 
             if ($event->type === 'telemetry' && isset($event->raw['rssi'])) {
                 $rssiLast = (int) $event->raw['rssi'];
@@ -103,17 +107,17 @@ class EventIngestor
         string $source,
         bool $isSimulated,
         string $status,
-    ): bool {
+    ): ?int {
         $rows = DB::select(
             'INSERT INTO device_events
                 (device_id, seq, type, device_ts, received_at, payload, source, is_simulated, ingest_status, created_at, updated_at)
              VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?)
              ON CONFLICT (device_id, seq) DO NOTHING
-             RETURNING seq',
+             RETURNING id',
             [$device->id, $seq, $type, $deviceTs, $receivedAt, $json, $source, $isSimulated, $status, $receivedAt, $receivedAt],
         );
 
-        return $rows !== [];
+        return $rows === [] ? null : (int) $rows[0]->id;
     }
 
     /**
