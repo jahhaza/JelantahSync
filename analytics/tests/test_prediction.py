@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
+import pytest
+
 from app.main import app
 
 client = TestClient(app)
@@ -89,3 +91,23 @@ def test_health():
     resp = client.get("/health")
     assert resp.status_code == 200
     assert resp.json()["status"] == "ok"
+
+
+@pytest.mark.skip(reason="DSS-01: menunggu data pilot")
+def test_dss_placement_placeholder():
+    pass
+
+
+@pytest.mark.skip(reason="DSS-02: menunggu data pilot")
+def test_dss_swk_priority_placeholder():
+    pass
+
+
+@pytest.mark.skip(reason="DSS-03: menunggu data pilot")
+def test_dss_incentive_sim_placeholder():
+    pass
+
+
+@pytest.mark.skip(reason="DSS-04: menunggu data pilot")
+def test_dss_quality_grade_placeholder():
+    pass

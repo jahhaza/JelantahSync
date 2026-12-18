@@ -19,6 +19,11 @@ def _not_implemented(ref: str):
     return JSONResponse(status_code=501, content={"code": "NOT_IMPLEMENTED", "ref": ref})
 
 
+# TODO(DSS-01): implementasi penempatan mesin (MCLP) di Fase 3
+# TODO(DSS-02): implementasi skor prioritas SWK di Fase 3
+# TODO(DSS-03): implementasi simulasi insentif poin di Fase 3
+# TODO(DSS-04): implementasi penilaian mutu jelantah multi-sensor di Fase 3
+
 for _path, _ref in _STUBS.items():
 
     @router.post(f"/dss/{_path}")
