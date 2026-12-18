@@ -117,7 +117,7 @@ Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtim
   - Default depot `-7.2575, 112.7521`, kapasitas 200 L. CVRP OR-Tools dengan jumlah trip = ceil(total muatan / kapasitas); respons menambah `trips: [{id, stops: [id..]}]` dan `unassigned: [id..]` (stop dengan muatan > kapasitas); `order` = gabungan trip. Batas waktu solver 3 s.
   - Matriks: OSRM publik `/table/v1/driving/...?annotations=distance`, timeout 5 s; sel `null` diganti haversine × 1,3; `matrix_source`: `osrm` / `haversine` / `mixed`. Baseline = urutan stop seperti dikirim; `saving_pct = 0` bila baseline 0.
   - DoD: pytest solver dengan OSRM di-mock (termasuk gagal → `haversine`, sel null → `mixed`); 48 titik selesai < 10 s dengan matriks mock; test jaringan OSRM nyata ditandai `@pytest.mark.network` (opsional).
-- [ ] **W2.3 Simulator** (FR-100–105)
+- [x] **W2.3 Simulator** (FR-100–105)
   - CLI sesuai FR-100: `--nodes`, `--days`, `--offline-rate`, `--fraud-rate`, `--base-url`, `--seed`, plus `--keys <csv>`, `--report-dir <dir>`, `--dry-run` (tulis event ke JSONL tanpa HTTP). Baca `docs/data/*`. Per node: model level tangki, antrean lokal, seq, HMAC (sesuai test vector), batch ≤ 50, sync tiap 60 s waktu simulasi + segera setelah setoran.
   - Waktu: jam simulasi maju per tick 5 menit tanpa `sleep`; target 48 node × 14 hari < 15 menit ke server lokal.
   - Klien: hapus antrean hanya untuk `ack`/`duplicate`/`rejected`; error jaringan/429/5xx → kirim ulang batch yang sama dengan backoff; 401/403/404/422 → hentikan node itu dan catat. Offline acak sesuai `--offline-rate`.
