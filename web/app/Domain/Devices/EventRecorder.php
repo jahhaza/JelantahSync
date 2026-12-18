@@ -2,6 +2,7 @@
 
 namespace App\Domain\Devices;
 
+use App\Domain\Anomalies\AnomalyService;
 use App\Domain\Devices\Data\DeviceEventData;
 use App\Models\Anomaly;
 use App\Models\Card;
@@ -13,6 +14,7 @@ use App\Models\PointsRule;
 use App\Models\Telemetry;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\PickupService;
 
 /**
  * Menulis tabel domain (FR-50–52) untuk event accepted yang BARU tersimpan.
@@ -20,6 +22,11 @@ use App\Models\Vendor;
  */
 class EventRecorder
 {
+    public function __construct(
+        private readonly AnomalyService $anomalies,
+        private readonly PickupService $pickups,
+    ) {}
+
     public function record(Device $device, int $eventId, DeviceEventData $event): void
     {
         match ($event->type) {
@@ -33,17 +40,34 @@ class EventRecorder
     private function telemetry(Device $device, int $eventId, DeviceEventData $event): void
     {
         $levelCm = (float) $event->raw['level_cm'];
+        $levelPct = $this->levelPct($device, $levelCm);
+
+        $previous = Telemetry::query()
+            ->where('device_id', $device->id)
+            ->where('device_ts', '<', $event->deviceTs)
+            ->orderByDesc('device_ts')
+            ->first();
 
         Telemetry::create([
             'event_id' => $eventId,
             'device_id' => $device->id,
             'device_ts' => $event->deviceTs,
             'level_cm' => round($levelCm, 2),
-            'level_pct' => $this->levelPct($device, $levelCm),
+            'level_pct' => $levelPct,
             'rssi' => isset($event->raw['rssi']) && is_numeric($event->raw['rssi'])
                 ? (int) $event->raw['rssi']
                 : null,
         ]);
+
+        if ($previous) {
+            $this->anomalies->levelDropNoDrain(
+                $device,
+                (float) $previous->level_pct,
+                $levelPct,
+                $previous->device_ts,
+                $event->deviceTs,
+            );
+        }
     }
 
     private function deposit(Device $device, int $eventId, DeviceEventData $event): void
@@ -61,7 +85,7 @@ class EventRecorder
         // Poin server otoritatif; device_points hanya pembanding (FR-51).
         $points = $accepted ? (int) round(PointsRule::perKgAt($event->deviceTs) * $weight / 1000) : 0;
 
-        Deposit::create([
+        $deposit = Deposit::create([
             'event_id' => $eventId,
             'device_id' => $device->id,
             'vendor_id' => $vendor?->id,
@@ -77,8 +101,14 @@ class EventRecorder
         ]);
 
         if (! $accepted) {
+            if ($deposit->reject_reason === 'WATER') {
+                $this->anomalies->waterRejectRepeat($device, $vendor);
+            }
+
             return;
         }
+
+        $this->anomalies->depositOutlier($device, $vendor, $deposit);
 
         if ($vendor) {
             PointsLedger::create([
@@ -115,16 +145,23 @@ class EventRecorder
         $card = $this->card((string) ($raw['card_uid'] ?? ''));
         $collector = $card?->holder_type === 'collector' ? User::find($card->holder_id) : null;
 
+        // Drain tanpa penurunan level >= ambang = indikasi drain palsu.
+        $this->anomalies->drainNoLevelDrop($device, $before, $after);
+
+        // FR-62: cocokkan dengan stop rencana pada hari yang sama (WIB).
+        $stop = $this->pickups->matchRouteStop($device, $event->deviceTs);
+
         Pickup::create([
             'event_id' => $eventId,
             'device_id' => $device->id,
             'collector_id' => $collector?->id,
-            // Pencocokan route_stop + MANUAL_DRAIN dikerjakan di W1.5.
-            'route_stop_id' => null,
+            'route_stop_id' => $stop?->id,
             'drained_at' => $event->deviceTs,
             'volume_l' => round(max(0, $before - $after) / 100 * (float) $device->tank_capacity_l, 2),
             'confirmed_by' => 'device',
         ]);
+
+        $stop?->update(['status' => 'picked_up']);
     }
 
     private function card(string $uid): ?Card
