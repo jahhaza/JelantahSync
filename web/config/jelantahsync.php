@@ -68,6 +68,11 @@ return [
         'pickup_threshold_pct' => 70,
     ],
 
+    // Laporan bulanan (FR-90). Harga acuan ASUMSI sampai harga offtaker tetap.
+    'report' => [
+        'price_per_l' => (float) env('JS_REPORT_PRICE_PER_L', 6000),
+    ],
+
     // Layanan analitik internal (PRD 8).
     'analytics' => [
         'base_url' => env('ANALYTICS_URL', 'http://127.0.0.1:8100'),

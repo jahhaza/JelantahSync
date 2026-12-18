@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'device.auth' => \App\Http\Middleware\AuthenticateDevice::class,
         ]);
+
+        // FR-03: percobaan 403 oleh pengguna login dicatat ke audit_logs.
+        $middleware->web(append: [\App\Http\Middleware\LogForbiddenAttempts::class]);
     })
     ->withSchedule(function (Schedule $schedule): void {
         // PRD 5.9 + FR-41: evaluasi offline & prediksi penuh tiap jam.
