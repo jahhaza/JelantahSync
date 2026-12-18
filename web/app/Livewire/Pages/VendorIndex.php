@@ -4,7 +4,9 @@ namespace App\Livewire\Pages;
 
 use App\Models\Vendor;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class VendorIndex extends Component
 {
     public array $vendors = [];

@@ -6,7 +6,9 @@ use App\Models\Card;
 use App\Models\Vendor;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class CardForm extends Component
 {
     public ?Card $card = null;

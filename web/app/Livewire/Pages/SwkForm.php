@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class SwkForm extends Component
 {
     public ?Swk $swk = null;

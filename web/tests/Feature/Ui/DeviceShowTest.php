@@ -45,3 +45,22 @@ it('tab perintah menampilkan pesan menunggu integrasi dan aksi nonaktif', functi
         ->assertSee('Menunggu integrasi perangkat fisik')
         ->assertSee('disabled');
 });
+
+it('memberi label Simulasi untuk semua sumber selain physical', function () {
+    $user = User::where('email', 'admin@jelantahsync.test')->first();
+    $user->update(['email_verified_at' => now()]);
+    $device = Device::first();
+
+    foreach (['simulator', 'wokwi'] as $source) {
+        $device->update(['source' => $source]);
+        Livewire::actingAs($user)
+            ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
+            ->assertSee('Simulasi');
+    }
+
+    $device->update(['source' => 'physical']);
+    Livewire::actingAs($user)
+        ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
+        ->assertSee('Fisik')
+        ->assertDontSee('Simulasi');
+});

@@ -5,7 +5,9 @@ namespace App\Livewire\Pages;
 use App\Models\Device;
 use App\Models\Swk;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class DeviceIndex extends Component
 {
     public array $devices = [];

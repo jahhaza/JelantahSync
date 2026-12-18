@@ -6,7 +6,9 @@ use App\Models\Device;
 use App\Models\Swk;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class DeviceForm extends Component
 {
     public ?Device $device = null;

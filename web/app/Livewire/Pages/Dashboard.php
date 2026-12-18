@@ -6,7 +6,9 @@ use App\Models\Swk;
 use App\Models\Telemetry;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class Dashboard extends Component
 {
     public bool $includeSimulation = true;

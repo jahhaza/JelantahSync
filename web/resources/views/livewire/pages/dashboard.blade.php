@@ -1,16 +1,14 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
-        </h2>
-    </x-slot>
+<div>
+<h2 class="font-semibold text-xl text-gray-800 leading-tight mb-6">
+    {{ __('Dashboard') }}
+</h2>
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>
-        #map { height: 520px; width: 100%; border: 1px solid #ddd; border-radius: 8px; }
-    </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map { height: 520px; width: 100%; border: 1px solid #ddd; border-radius: 8px; }
+</style>
 
-    <div class="py-6" wire:poll.30s>
+<div class="py-6" wire:poll.30s>
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <!-- Ringkasan status -->
             <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
@@ -155,4 +153,5 @@
             });
         })();
     </script>
-</x-app-layout>
+</div>
+</div>

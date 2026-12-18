@@ -5,7 +5,9 @@ namespace App\Livewire\Pages;
 use App\Models\Vendor;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class VendorForm extends Component
 {
     public ?Vendor $vendor = null;

@@ -6,7 +6,9 @@ use App\Models\Device;
 use App\Models\Telemetry;
 use Carbon\Carbon;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class DeviceShow extends Component
 {
     public $device;
@@ -54,7 +56,7 @@ class DeviceShow extends Component
 
     public function sourceLabel(): string
     {
-        return $this->device->source === 'simulator' ? __('Simulasi') : __('Fisik');
+        return $this->device->source === 'physical' ? __('Fisik') : __('Simulasi');
     }
 
     public function setTab(string $tab): void

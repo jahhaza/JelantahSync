@@ -4,7 +4,9 @@ namespace App\Livewire\Pages;
 
 use App\Models\Card;
 use Livewire\Component;
+use Livewire\Attributes\Layout;
 
+#[Layout('layouts.app')]
 class CardIndex extends Component
 {
     public array $cards = [];
