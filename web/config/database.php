@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Jangan ikut di-drop oleh migrate:fresh (objek milik PostGIS).
+            'dont_drop' => ['spatial_ref_sys'],
         ],
 
         'sqlsrv' => [
