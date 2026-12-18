@@ -66,7 +66,7 @@
                     </span>
                 </div>
                 <div class="px-6 py-4">
-                    <div id="map"></div>
+                    <div id="map" wire:ignore></div>
                     <div id="dashboard-rows" class="hidden"
                          data-rows="{{ json_encode($rows, JSON_HEX_APOS | JSON_HEX_QUOT) }}"></div>
                 </div>
@@ -146,11 +146,14 @@
             renderMarkers(currentRows());
 
             // Setelah tiap morph Livewire (poll 30s / filter), gambar ulang marker.
-            document.addEventListener('livewire:init', function () {
+            function bootLivewire() {
                 Livewire.hook('morph.updated', function () {
                     renderMarkers(currentRows());
                 });
-            });
+            }
+            // Skrip ini bisa dieksekusi setelah Livewire selesai init, jadi cek dulu.
+            if (window.Livewire) bootLivewire();
+            else document.addEventListener('livewire:init', bootLivewire);
         })();
     </script>
 </div>
