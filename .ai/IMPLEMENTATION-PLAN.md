@@ -95,9 +95,9 @@ Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtim
 - [x] **W1.1 Device API sync** (FR-20–24, 26)
   - Endpoint + `DeviceAdapter`/`EspNodeAdapter`, stub `VendorRvmAdapter` [HW-07] & `MqttBridgeAdapter` [HW-10] (test skipped), `device_events` mentah, idempoten, `SEQ_GAP` (tutup otomatis bila celah terisi), urutan error di atas, `device_auth_failures`.
   - DoD: test dengan `docs/test-vectors/hmac.json` (valid 200, ubah 1 byte 401, config body kosong 200); batch dikirim ulang → semua di `duplicate`, jumlah baris tetap; 51 event 413; event salah skema → `rejected` + tersimpan; seq loncat → `SEQ_GAP`; request ke-61 dalam semenit → 429 + `Retry-After`.
-- [ ] **W1.2 Config endpoint** (FR-25, HW-03, HW-06): sesuai keputusan kontrak; ack perintah → 501 `{code: NOT_IMPLEMENTED, ref: HW-03}`.
+- [x] **W1.2 Config endpoint** (FR-25, HW-03, HW-06): sesuai keputusan kontrak; ack perintah → 501 `{code: NOT_IMPLEMENTED, ref: HW-03}`.
   - DoD: kartu dinonaktifkan hilang dari config dan `config_version` naik; kartu pedagang SWK lain tidak ikut.
-- [ ] **W1.3 Handler domain + poin** (FR-50–52): deposit/drain/telemetry → tabel domain, `level_pct`, poin dari `points_rules` yang berlaku pada `device_ts`, ledger, `POINT_MISMATCH`.
+- [x] **W1.3 Handler domain + poin** (FR-50–52): deposit/drain/telemetry → tabel domain, `level_pct`, poin dari `points_rules` yang berlaku pada `device_ts`, ledger, `POINT_MISMATCH`.
   - DoD: test poin server vs perangkat, ledger, `level_pct` (termasuk clamp 0/100), volume drain.
 - [ ] **W1.4 Anomali + prediksi terjadwal** (5.9, FR-41, FR-80 logika): semua aturan tabel 5.9 memakai ambang config; job per jam → `POST {ANALYTICS_URL}/predict/fill` (timeout 10 s) → `predictions`, fallback linear lokal.
   - DoD: satu test per aturan (positif + negatif, `DEVICE_OFFLINE` di luar jam operasional tidak memicu); test fallback dengan `Http::fake` gagal.
