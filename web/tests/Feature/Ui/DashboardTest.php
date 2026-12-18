@@ -1,6 +1,12 @@
 <?php
 
+use App\Models\Card;
+use App\Models\Device;
+use App\Models\DeviceEvent;
+use App\Models\Swk;
+use App\Models\Telemetry;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 
@@ -53,10 +59,58 @@ it('menu ditampilkan untuk admin', function () {
         ->assertSee('Kartu');
 });
 
-it('filter simulasi dapat diubah melalui Livewire', function () {
-    Livewire::actingAs(verifiedUser('admin@jelantahsync.test'))
+it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', function () {
+    $user = verifiedUser('admin@jelantahsync.test');
+    $swk = Swk::first();
+
+    $livewireOn = Livewire::actingAs($user)
+        ->test(\App\Livewire\Pages\Dashboard::class);
+    $rowsOn = $livewireOn->instance()->swks();
+    expect(count($rowsOn))->toBeGreaterThan(0);
+
+    // Tambahkan satu device fisik + telemetry event fisik (non-simulasi).
+    $physical = Device::create([
+        'code' => 'JS-PHYS-TEST',
+        'swk_id' => $swk->id,
+        'source' => 'physical',
+        'protocol' => 'esp-node-v1',
+        'tank_capacity_l' => config('jelantahsync.tank.capacity_l'),
+        'tank_height_cm' => config('jelantahsync.tank.height_cm'),
+        'secret_encrypted' => 'test-secret-JS-PHYS-TEST',
+        'status' => 'active',
+        'config_version' => 1,
+    ]);
+    $event = DeviceEvent::create([
+        'device_id' => $physical->id,
+        'seq' => 1,
+        'type' => 'telemetry',
+        'device_ts' => now(),
+        'received_at' => now(),
+        'payload' => [],
+        'source' => 'physical',
+        'is_simulated' => false,
+    ]);
+    Telemetry::create([
+        'event_id' => $event->id,
+        'device_id' => $physical->id,
+        'device_ts' => now(),
+        'level_pct' => 50,
+        'level_cm' => 100,
+    ]);
+
+    $livewireOff = Livewire::actingAs($user)
         ->test(\App\Livewire\Pages\Dashboard::class)
-        ->assertSet('includeSimulation', true)
-        ->set('includeSimulation', false)
-        ->assertSet('includeSimulation', false);
+        ->set('includeSimulation', false);
+    $rowsOff = $livewireOff->instance()->swks();
+
+    // Simulasi menyeluruh (seed) disembunyikan; hanya fisik yang tersisa.
+    expect(count($rowsOff))->toBe(1);
+    expect(count($rowsOn))->toBeGreaterThan(count($rowsOff));
+    $fisik = $rowsOff[0];
+    expect($fisik['device']['code'])->toBe('JS-PHYS-TEST');
+    expect($fisik['simulasi'])->toBe(false);
+
+    // Summary ikut berubah (offline karena last_seen_at device belum diupdate).
+    $summaryOff = $livewireOff->instance()->summary($rowsOff);
+    expect($summaryOff['offline'])->toBe(1);
 });

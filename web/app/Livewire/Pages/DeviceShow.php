@@ -57,6 +57,11 @@ class DeviceShow extends Component
         return $this->device->source === 'simulator' ? __('Simulasi') : __('Fisik');
     }
 
+    public function setTab(string $tab): void
+    {
+        $this->activeTab = $tab;
+    }
+
     public function lastSeenWib(): ?string
     {
         if (! $this->device->last_seen_at) {

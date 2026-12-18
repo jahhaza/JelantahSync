@@ -20,9 +20,6 @@ class Dashboard extends Component
         if (! auth()->user()->isAdmin()) {
             $query->whereIn('swk.id', auth()->user()->swks->pluck('id'));
         }
-        if (! $this->includeSimulation) {
-            $query->where('data_source', '!=', 'simulator');
-        }
         $swks = $query->get();
 
         $deviceIds = $swks->flatMap->devices->pluck('id')->unique()->values()->all();
@@ -32,24 +29,31 @@ class Dashboard extends Component
         foreach ($swks as $swk) {
             foreach ($swk->devices as $device) {
                 $telemetry = $latest[$device->id] ?? null;
+                // FR-26: simulasi ditandai dari device.source / event is_simulated,
+                // bukan dari swk.data_source (CSV ASUMSI untuk semua SWK).
+                $simulasi = $telemetry?->is_simulated ?? ($device->source !== 'physical');
+                if (! $this->includeSimulation && $simulasi) {
+                    continue;
+                }
                 $offline = $this->isOffline($device);
                 $out[] = [
                     'swk' => [
                         'id' => $swk->id,
-                        'code' => $swk->code,
-                        'name' => $swk->name,
+                        'code' => e($swk->code),
+                        'name' => e($swk->name),
                         'lat' => $swk->lat,
                         'lng' => $swk->lng,
                     ],
                     'device' => [
                         'id' => $device->id,
-                        'code' => $device->code,
+                        'code' => e($device->code),
                         'lat' => $device->lat,
                         'lng' => $device->lng,
                     ],
                     'level_pct' => $telemetry?->level_pct,
-                    'status' => $this->status($device, $telemetry, $offline),
+                    'status' => e($this->status($device, $telemetry, $offline)),
                     'offline' => $offline,
+                    'simulasi' => $simulasi,
                 ];
             }
         }
@@ -71,6 +75,8 @@ class Dashboard extends Component
                 $join->on('telemetry.device_id', '=', 'm.device_id')
                     ->on('telemetry.device_ts', '=', 'm.max_ts');
             })
+            ->leftJoin('device_events as e', 'telemetry.event_id', '=', 'e.id')
+            ->select('telemetry.*', 'e.is_simulated')
             ->get()
             ->keyBy('device_id')
             ->all();
@@ -100,9 +106,9 @@ class Dashboard extends Component
         return 'red';
     }
 
-    public function summary(): array
+    public function summary(?array $rows = null): array
     {
-        $rows = $this->swks();
+        $rows = $rows ?? $this->swks();
         $counts = ['green' => 0, 'yellow' => 0, 'red' => 0, 'offline' => 0];
         foreach ($rows as $row) {
             $counts[$row['status']] = ($counts[$row['status']] ?? 0) + 1;
@@ -115,9 +121,10 @@ class Dashboard extends Component
         if (auth()->user()->role === 'collector') {
             return view('livewire.pages.collector.placeholder');
         }
+        $rows = $this->swks();
         return view('livewire.pages.dashboard', [
-            'rows' => $this->swks(),
-            'summary' => $this->summary(),
+            'rows' => $rows,
+            'summary' => $this->summary($rows),
         ]);
     }
 }

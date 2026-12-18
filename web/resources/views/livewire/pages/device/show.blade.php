@@ -59,10 +59,10 @@
                     <button wire:click="setTab('detail')" class="{{ $activeTab === 'detail' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'border-b-2 border-transparent text-gray-500' }} pb-4 text-sm font-medium">
                         {{ __('Detail') }}
                     </button>
-                    <button wire:click="setTab('kalibrasi')" disabled class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed">
+                    <button wire:click="setTab('kalibrasi')" class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed hover:cursor-not-allowed">
                         {{ __('Kalibrasi') }}
                     </button>
-                    <button wire:click="setTab('perintah')" disabled class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed">
+                    <button wire:click="setTab('perintah')" class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed hover:cursor-not-allowed">
                         {{ __('Perintah') }}
                     </button>
                 </div>
@@ -73,11 +73,17 @@
                         <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
                             <p class="text-sm text-yellow-800">{{ __('Kalibrasi belum tersedia. ') }}<strong>{{ __('Menunggu integrasi perangkat fisik') }}</strong>.</p>
                             <p class="text-xs text-yellow-600 mt-2">{{ __('Flag: ') }} <code>{{ config('jelantahsync.hardware.calibration_enabled') ? 'on' : 'off' }}</code></p>
+                            <button disabled class="mt-3 px-3 py-1 text-xs border border-gray-300 rounded text-gray-500 cursor-not-allowed">
+                                {{ __('Mulai Kalibrasi') }}
+                            </button>
                         </div>
                     @else
                         <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
                             <p class="text-sm text-yellow-800">{{ __('Tombol perintah belum tersedia. ') }}<strong>{{ __('Menunggu integrasi perangkat fisik') }}</strong>.</p>
                             <p class="text-xs text-yellow-600 mt-2">{{ __('Flag: ') }} <code>{{ config('jelantahsync.hardware.commands_enabled') ? 'on' : 'off' }}</code></p>
+                            <button disabled class="mt-3 px-3 py-1 text-xs border border-gray-300 rounded text-gray-500 cursor-not-allowed">
+                                {{ __('Kirim Perintah') }}
+                            </button>
                         </div>
                     @endif
                 </div>

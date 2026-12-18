@@ -37,6 +37,7 @@ class SwkIndex extends Component
     public function load(): void
     {
         $this->swks = $this->accessibleQuery()
+            ->withCoordinates()
             ->orderBy('code')
             ->get()
             ->map(fn ($s) => [
