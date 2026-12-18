@@ -121,6 +121,7 @@ class NodeState:
     stop_reason: str | None = None
     offline_until_minute: int | None = None
     uptime_s: int = 0
+    backoff_attempt: int = 0
 
     def level_pct(self) -> float:
         return level_pct_from_cm(self.level_cm, self.tank_height_cm)

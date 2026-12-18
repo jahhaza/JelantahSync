@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from client import SyncClient
+from client import SyncClient, SyncResult
 from fraud import choose_fraud, SCENARIOS
 from model import (
     DepositEvent,
@@ -31,6 +31,7 @@ from model import (
     level_pct_from_cm,
     sim_ts,
 )
+from protocol import PROTOCOL, build_sync_body, sign, sync_headers
 from report import write_report
 
 DEFAULT_SWK_CSV = "docs/data/swk.csv"
@@ -41,6 +42,11 @@ OFFLINE_RATE_DEFAULT = 0.0
 FRAUD_RATE_DEFAULT = 0.0
 DENSITY_MIN, DENSITY_MAX = 0.89, 0.94
 MAX_DEPOSIT_ML = 5000
+BACKOFF_SECONDS = [1, 2, 4, 8, 15]  # menit, cap 15
+MAX_BATCH_PER_ATTEMPT = 20
+
+UID_PREFIX_VENDOR = "04A1"   # DatabaseSeeder W1: sprintf("04A1%04X", vendor_index+1)
+UID_COLLECTOR = "04FF0011"
 
 
 def load_keys(path: str) -> dict[str, str]:
@@ -64,12 +70,21 @@ def load_survey(path: str) -> dict:
         return json.load(f)
 
 
-def uid_for(vendor_index: int) -> str:
-    return f"04{(vendor_index + 1):06X}"  # hex uppercase tanpa pemisah
+def uid_vendor(index: int) -> str:
+    return f"{UID_PREFIX_VENDOR}{(index + 1):04X}"
 
 
-def collector_uid() -> str:
-    return "04FF0000"
+def uid_collector() -> str:
+    return UID_COLLECTOR
+
+
+def _tamper_body(body: bytes) -> bytes:
+    """Ubah 1 byte di tengah body (signature tetap dihitung atas body asli)."""
+    if len(body) < 4:
+        return body
+    b = bytearray(body)
+    b[len(b) // 2] ^= 0x01
+    return bytes(b)
 
 
 class Simulator:
@@ -104,7 +119,7 @@ class Simulator:
             "nodes": len(self.nodes),
             "days": args.days,
             "generated": 0,
-            "sent": 0,
+            "sent": 0,      # jumlah EVENT terkirim (seq dalam batch yang ack)
             "ack": 0,
             "duplicate": 0,
             "rejected": 0,
@@ -132,6 +147,15 @@ class Simulator:
     def total_ticks(self) -> int:
         return int(self.args.days * 24 * 60 / TICK_MINUTES)
 
+    # ---- backoff exponential ----
+    def _backoff_minutes(self, node: NodeState) -> int:
+        node.backoff_attempt = min(node.backoff_attempt + 1, len(BACKOFF_SECONDS))
+        return BACKOFF_SECONDS[min(node.backoff_attempt - 1, len(BACKOFF_SECONDS) - 1)]
+
+    def _reset_backoff(self, node: NodeState):
+        node.backoff_attempt = 0
+        node.next_retry_minute = None
+
     # ---- pembangkit event ----
     def _telemetry(self, node: NodeState, minute: int) -> TelemetryEvent:
         level = node.level_cm + self.rng.uniform(-0.5, 0.5)
@@ -158,15 +182,20 @@ class Simulator:
         elif volume_ml > MAX_DEPOSIT_ML:
             reject_reason = "OVERSIZE"
 
-        scenario = choose_fraud(self.rng, self.args.fraud_rate)
+        scenario = choose_fraud(self.rng, self.args.fraud_rate) if self.args.fraud_rate > 0 else None
+        # Skenario hanya berlaku untuk tipe event deposit
         if scenario == "water_deposit":
             water = True
             accepted = False
             reject_reason = "WATER"
         elif scenario == "overlimit_deposit":
-            volume_ml = MAX_DEPOSIT_ML + self.rng.uniform(500, 2000)
-            accepted = False
-            reject_reason = "OVERSIZE"
+            # accepted=true, volume > normal tapi < max_deposit_ml agar server memicu DEPOSIT_OUTLIER
+            volume_ml = round(self.rng.uniform(3000, 4500), 1)
+            accepted = True
+            reject_reason = None
+        elif scenario == "tampered_payload":
+            # ditandai untuk diubah 1 byte saat kirim; accepted normal
+            pass
 
         if accepted:
             drop_cm = cm_from_liters(volume_ml / 1000.0)
@@ -179,7 +208,7 @@ class Simulator:
         ev = DepositEvent(
             seq=node.next_seq(),
             ts=sim_ts(minute),
-            card_uid=uid_for(vendor_index),
+            card_uid=uid_vendor(vendor_index),
             weight_g=round((volume_ml / 1000.0) * 910, 1),
             volume_ml=round(volume_ml, 1),
             density=density,
@@ -190,12 +219,16 @@ class Simulator:
             level_after_cm=round(level_after, 2),
             device_points=pts,
         )
-        self._record_fraud(node, ev.to_dict(), scenario, minute)
-        return ev
+        d = ev.to_dict()
+        if scenario == "tampered_payload":
+            d["_tampered"] = True
+        self._record_fraud(node, d, scenario, minute)
+        return d
 
     def _drain(self, node: NodeState, minute: int):
         level_before = node.level_cm
-        scenario = choose_fraud(self.rng, self.args.fraud_rate)
+        scenario = choose_fraud(self.rng, self.args.fraud_rate) if self.args.fraud_rate > 0 else None
+        # Skenario hanya berlaku untuk tipe event drain
         fake = scenario == "fake_drain"
         if fake:
             level_after = level_before
@@ -206,15 +239,22 @@ class Simulator:
         ev = DrainEvent(
             seq=node.next_seq(),
             ts=sim_ts(minute),
-            card_uid=collector_uid(),
+            card_uid=uid_collector(),
             level_before_cm=round(level_before, 2),
             level_after_cm=round(level_after, 2),
             button_pressed=True,
         )
-        self._record_fraud(node, ev.to_dict(), scenario, minute)
-        return ev
+        d = ev.to_dict()
+        if scenario == "tampered_payload":
+            d["_tampered"] = True
+        self._record_fraud(node, d, scenario, minute)
+        return d
 
     def _record_fraud(self, node: NodeState, event: dict, scenario: str | None, minute: int):
+        # Hanya catat skenario yang benar-benar berdampak pada event yang dikirim
+        if scenario in ("tampered_payload",):
+            # tampered_payload dicatat saat mencoba kirim (lihat _attempt_sync), bukan di sini
+            return
         if scenario:
             self.manifest["fraud_scenarios"].append(
                 {
@@ -230,10 +270,11 @@ class Simulator:
         if minute % 6 == 0:
             events.append(self._telemetry(node, minute).to_dict())
         if self.rng.random() < 0.08:
-            events.append(self._deposit(node, minute, vendor_index).to_dict())
+            events.append(self._deposit(node, minute, vendor_index))
         if node.level_pct() >= 70.0:
-            events.append(self._drain(node, minute).to_dict())
+            events.append(self._drain(node, minute))
         if self.rng.random() < 0.02:
+            # Wild take: telemetri turun tanpa event drain
             drop = self.rng.uniform(2.0, 10.0)
             node.level_cm = max(0.0, node.level_cm - drop)
             scenario = "wild_take"
@@ -257,59 +298,76 @@ class Simulator:
         return events
 
     # ---- sinkronisasi ----
-    def _simulate_sync_response(self, node: NodeState, batch: list[dict]) -> dict:
-        """Dry-run: server terima semua (200), kecuali tampered_payload -> 401."""
-        batch_seqs = {e["seq"] for e in batch}
-        tampered = any(
-            s["scenario"] == "tampered_payload"
-            and s["device"] == node.device_id
-            and s["seq"] in batch_seqs
-            for s in self.manifest["fraud_scenarios"]
-        )
-        if tampered:
-            # Payload diubah ditandatangani -> server 401; batch asli dikirim ulang
-            # dan diterima (tidak hilang). Hanya hitung 401, jangan hentikan node.
-            self.summary["http_401"] += 1
-            ack = [e["seq"] for e in batch]
-            return {"status_code": 401, "tampered": True, "ack": ack,
-                    "duplicate": [], "rejected": [], "config_version": 1}
-        ack = [e["seq"] for e in batch]
-        return {
-            "status_code": 200,
-            "ack": ack,
-            "duplicate": [],
-            "rejected": [],
-            "config_version": 1,
-        }
+    def _build_batch(self, queue: list[dict]) -> tuple[list[dict], bool]:
+        """Ambil batch pertama (≤BATCH_LIMIT); deteksi apakah ada _tampered."""
+        batch = queue[:BATCH_LIMIT]
+        tampered = any(e.get("_tampered") for e in batch)
+        return batch, tampered
 
     def _attempt_sync(self, node: NodeState, minute: int):
         if not node.queue:
             return
-        batch = node.queue[:BATCH_LIMIT]
+        batch, tampered = self._build_batch(node.queue)
+
         if self.args.dry_run:
-            resp = self._simulate_sync_response(node, batch)
-            if resp["status_code"] == 401 and not resp.get("tampered"):
-                node.stopped = True
-                node.stop_reason = "401 INVALID_SIGNATURE"
-                self.manifest["stopped_nodes"].append(node.device_id)
-                self.summary["stopped_nodes_count"] += 1
-                return
-            ack_seqs = set(resp.get("ack", []))
-            node.queue = [e for e in node.queue if e["seq"] not in ack_seqs]
-            node.last_sync_minute = minute
-            node.next_retry_minute = None
-            self.summary["sent"] += 1
-            self.summary["ack"] += len(resp.get("ack", []))
-            self.summary["duplicate"] += len(resp.get("duplicate", []))
-            self.summary["rejected"] += len(resp.get("rejected", []))
+            self._attempt_sync_dry(node, batch, tampered, minute)
             return
 
         assert self.client is not None
-        result = self.client.sync(node.device_id, node.secret, batch)
-        if not result.ok or result.status_code in (429, 500, 502, 503, 504):
-            # backoff: coba lagi setelah 5 menit (waktu simulasi)
-            node.next_retry_minute = minute + 5
+        result = self._send_with_tampered(node, batch, tampered)
+        self._process_sync_result(node, batch, result, minute)
+
+    def _send_with_tampered(self, node: NodeState, batch: list[dict], tampered: bool):
+        """Kirim batch. Jika tampered: kirim body diubah 1 byte + signature asli -> 401,
+        lalu kirim batch asli dengan signature benar."""
+        import httpx
+
+        body = build_sync_body(batch)
+        headers = sync_headers(node.device_id, node.secret, body)
+        url = f"{self.base_url()}/api/v1/devices/{node.device_id}/sync"
+
+        if tampered:
+            # Percobaan 1: body diubah 1 byte, signature body asli -> harapan 401
+            try:
+                resp = self.client._client.post(url, content=_tamper_body(body), headers=headers)
+            except httpx.RequestError:
+                resp = None
+            if resp is not None and resp.status_code == 401:
+                self.summary["http_401"] += 1
+            # Percobaan 2: batch asli, signature benar -> proses normal
+            return self.client.sync(node.device_id, node.secret, batch)
+
+        try:
+            return self.client.sync(node.device_id, node.secret, batch)
+        except httpx.RequestError:
+            return SyncResult(0, [], [], [], None, False)
+
+    def base_url(self) -> str:
+        return self.args.base_url
+
+    def _attempt_sync_dry(self, node: NodeState, batch: list[dict], tampered: bool, minute: int):
+        batch_seqs = {e["seq"] for e in batch}
+        if tampered:
+            self.summary["http_401"] += 1
+            # batch asli diterima normal (tidak berhenti)
+            ack = [e["seq"] for e in batch if not e.get("_tampered")]
+            node.queue = [e for e in node.queue if e["seq"] not in set(ack)]
+            node.last_sync_minute = minute
+            node.next_retry_minute = None
+            self._reset_backoff(node)
+            self.summary["sent"] += len(ack)
+            self.summary["ack"] += len(ack)
             return
+        ack = [e["seq"] for e in batch]
+        node.queue = [e for e in node.queue if e["seq"] not in set(ack)]
+        node.last_sync_minute = minute
+        node.next_retry_minute = None
+        self._reset_backoff(node)
+        self.summary["sent"] += len(ack)
+        self.summary["ack"] += len(ack)
+
+    def _process_sync_result(self, node: NodeState, batch: list[dict], result, minute: int):
+        # Urutan error: 401/403/404/422 -> hentikan node; 429/5xx/network -> retry
         if result.status_code in (401, 403, 404, 422):
             node.stopped = True
             node.stop_reason = str(result.status_code)
@@ -317,11 +375,18 @@ class Simulator:
             self.summary["stopped_nodes_count"] += 1
             if result.status_code == 401:
                 self.summary["http_401"] += 1
+            # Hapus batch dari antrean (periksa sudah diproses server walaupun error klien?)
+            # 401/403/404/422: tidak dihapus dari antrean, node berhenti
             return
+        if not result.ok or result.status_code in (429, 500, 502, 503, 504):
+            # retry dengan backoff exponential
+            node.next_retry_minute = minute + self._backoff_minutes(node)
+            return
+        # Sukses 200
         node.queue = self._apply_sync_result(node.queue, result)
         node.last_sync_minute = minute
-        node.next_retry_minute = None
-        self.summary["sent"] += 1
+        self._reset_backoff(node)
+        self.summary["sent"] += len(result.ack)
         self.summary["ack"] += len(result.ack)
         self.summary["duplicate"] += len(result.duplicate)
         self.summary["rejected"] += len(result.rejected)
@@ -341,8 +406,7 @@ class Simulator:
             for idx, node in enumerate(self.nodes):
                 if node.stopped:
                     continue
-                if node.offline_until_minute is not None and minute < node.offline_until_minute:
-                    continue
+                # Offline acak: event tetap dibuat dan masuk antrean, hanya sync dilewati
                 if node.offline_until_minute is None and self.rng.random() < self.args.offline_rate:
                     node.offline_until_minute = minute + self.rng.randint(360, 2160)
 
@@ -352,12 +416,26 @@ class Simulator:
                     self.events_jsonl.append({"device_id": node.device_id, "event": ev})
                     self.summary["generated"] += 1
 
-                due = (minute - node.last_sync_minute) >= SYNC_INTERVAL_MIN
-                urgent = any(e["type"] == "deposit" for e in events)
-                if node.next_retry_minute is not None and minute >= node.next_retry_minute:
+                is_offline = (
+                    node.offline_until_minute is not None and minute < node.offline_until_minute
+                )
+                is_retry_due = (
+                    node.next_retry_minute is not None and minute >= node.next_retry_minute
+                )
+                due = (not is_offline) and (minute - node.last_sync_minute) >= SYNC_INTERVAL_MIN
+                urgent = (not is_offline) and any(e["type"] == "deposit" for e in events)
+                if is_retry_due:
                     due = True
-                if due or urgent:
-                    self._attempt_sync(node, minute)
+                if not is_offline and (due or urgent):
+                    # Flush beberapa batch per attempt (max MAX_BATCH_PER_ATTEMPT)
+                    for _ in range(MAX_BATCH_PER_ATTEMPT):
+                        if not node.queue:
+                            break
+                        self._attempt_sync(node, minute)
+                        if node.stopped:
+                            break
+                        if len(node.queue) < BATCH_LIMIT:
+                            break
 
         if self.client is not None:
             self.client.close()
@@ -372,22 +450,23 @@ class Simulator:
         dt = time.time() - t0
         print(
             f"Selesai {dt:.1f}s: {self.summary['generated']} event, "
-            f"{self.summary['ack']} ack, {self.summary['duplicate']} duplikat, "
-            f"{self.summary['rejected']} ditolak, {self.summary['http_401']} 401"
+            f"{self.summary['sent']} event terkirim, {self.summary['ack']} ack, "
+            f"{self.summary['duplicate']} duplikat, {self.summary['rejected']} ditolak, "
+            f"{self.summary['http_401']} 401, {self.summary['stopped_nodes_count']} node berhenti"
         )
         self._write_outputs()
 
     def _write_outputs(self):
-        if not self.args.dry_run:
-            return
         out = Path(self.args.report_dir)
         out.mkdir(parents=True, exist_ok=True)
-        jsonl_path = out / "events.jsonl"
-        with open(jsonl_path, "w", encoding="utf-8") as f:
-            for rec in self.events_jsonl:
-                f.write(json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + "\n")
+        # events.jsonl hanya dry-run
+        if self.args.dry_run:
+            jsonl_path = out / "events.jsonl"
+            with open(jsonl_path, "w", encoding="utf-8") as f:
+                for rec in self.events_jsonl:
+                    f.write(json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + "\n")
         write_report(self.args.report_dir, self.summary, self.manifest)
-        print(f"Laporan ditulis ke {self.args.report_dir}/report.md + manifest.json (+ {jsonl_path.name})")
+        print(f"Laporan ditulis ke {self.args.report_dir}/report.md + manifest.json")
 
 
 def main(argv: list[str] | None = None) -> int:

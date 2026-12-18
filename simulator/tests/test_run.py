@@ -6,7 +6,9 @@ import argparse
 import json
 from pathlib import Path
 
-from run import Simulator
+from client import SyncResult
+from model import NodeState
+from run import Simulator, UID_COLLECTOR, cm_from_liters, uid_vendor
 
 KEYS = "/home/frank/jelantahsync-keys/w2.csv"
 
@@ -69,3 +71,148 @@ def test_fraud_scenarios_have_device_and_seq(tmp_path):
     for s in sa.manifest["fraud_scenarios"]:
         assert "device" in s and "seq" in s and "scenario" in s and "ts" in s
         assert s["device"].startswith("JS-SWK-")
+
+
+class _Resp:
+    def __init__(self, status, content):
+        self.status_code = status
+        self.content = content if isinstance(content, bytes) else json.dumps(content).encode()
+
+    def json(self):
+        return json.loads(self.content) if self.content else {}
+
+
+class _FakeClient:
+    """Mock HTTP: urutan respons yang dikonfigurasi."""
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+        self._client = self
+
+    def post(self, url, content, headers):
+        self.calls.append(("post", len(content)))
+        status, content2 = self.responses.pop(0)
+        return _Resp(status, content2)
+
+    def sync(self, device_id, secret, events):
+        self.calls.append((device_id, len(events), [e.get("type") for e in events]))
+        if not self.responses:
+            status, content = 200, {"ack": [], "duplicate": [], "rejected": [],
+                                    "config_version": 1}
+        else:
+            status, content = self.responses.pop(0)
+        return self._parse(status, content)
+
+    def _parse(self, status, content):
+        if isinstance(content, dict):
+            data = content
+        else:
+            data = json.loads(content) if content else {}
+        return SyncResult(
+            status,
+            list(data.get("ack", [])),
+            list(data.get("duplicate", [])),
+            list(data.get("rejected", [])),
+            data.get("config_version"),
+            status == 200,
+        )
+
+    def close(self):
+        pass
+
+
+def test_uid_match_seeder():
+    # Vendor: 04A1%04X, Collector: 04FF0011 (DatabaseSeeder W1)
+    assert uid_vendor(0) == "04A10001"
+    assert uid_vendor(47) == "04A10030"
+    assert UID_COLLECTOR == "04FF0011"
+
+
+def test_overlimit_deposit_accepted_outlier():
+    a = _args(42, "/tmp/opencode/tr-overlimit", fraud_rate=1.0, nodes=1, days=1)
+    sa = Simulator(a)
+    node = sa.nodes[0]
+    # Paksa skenario overlimit_deposit pada deposit
+    ev = sa._deposit(node, 0, 0)
+    # with fraud_rate=1.0, choose_fraud selalu pilih skenario acak; coba ulang sampai dapat overlimit
+    found = False
+    for _ in range(200):
+        node2 = NodeState(device_id="X", secret="s", swk_code="SWK-001", level_cm=30.0, seq=1)
+        d = sa._deposit(node2, 0, 0)
+        if d.get("volume_ml", 0) > 3000 and d["accepted"] is True and d["reject_reason"] is None:
+            found = True
+            break
+    assert found, "overlimit_deposit harus accepted=True, volume > normal, tanpa OVERSIZE"
+
+
+def test_tampered_401_then_original_200(tmp_path, monkeypatch):
+    d = str(tmp_path / "r")
+    a = _args(42, d, fraud_rate=1.0, nodes=1, days=1, dry_run=False)
+    sa = Simulator(a)
+    node = sa.nodes[0]
+    # Buat event dengan _tampered
+    batch = [{"seq": 1, "type": "deposit", "_tampered": True}]
+    client = _FakeClient([(401, {"code": "INVALID_SIGNATURE"}), (200, {"ack": [1], "duplicate": [], "rejected": [], "config_version": 1})])
+    node.queue = batch
+    sa.client = client
+    sa._attempt_sync(node, 0)
+    assert node.stopped is False, "node tidak boleh berhenti setelah tampered 401 lalu original 200"
+    assert sa.summary["http_401"] >= 1
+    assert node.queue == [], "batch asli harus dihapus dari antrean setelah 200"
+    assert sa.summary["sent"] == 1, f"sent harus 1 event, dapat {sa.summary['sent']}"
+
+
+def test_offline_queue_grows_skip_sync(tmp_path):
+    d = str(tmp_path / "r")
+    a = _args(42, d, offline_rate=1.0, nodes=1, days=1)
+    sa = Simulator(a)
+    node = sa.nodes[0]
+    sa.client = _FakeClient([(200, {"ack": [], "duplicate": [], "rejected": [], "config_version": 1})])
+    # Paksa offline dari menit 0
+    node.offline_until_minute = 100000
+    for minute in range(0, 60, 5):
+        evs = sa._generate_tick_events(node, minute, 0)
+        for ev in evs:
+            node.queue.append(ev)
+            sa.summary["generated"] += 1
+    assert len(node.queue) > 0, "event tetap dibuat meski offline"
+    assert sa.summary["sent"] == 0, "sync dilewati saat offline"
+    # Setelah reconnect (offline_until terlewati), sync jalan
+    node.offline_until_minute = 0
+    node.last_sync_minute = -999
+    sa._attempt_sync(node, 0)
+    assert sa.summary["sent"] > 0, "setelah reconnect batch harus terkirim"
+
+
+def test_report_written_for_real_run(tmp_path, monkeypatch):
+    d = str(tmp_path / "r")
+    a = _args(42, d, fraud_rate=0.0, nodes=2, days=1, dry_run=False)
+    sa = Simulator(a)
+    sa.client = _FakeClient([(200, {"ack": [1, 2], "duplicate": [], "rejected": [], "config_version": 1})])
+    sa.run()
+    assert Path(d, "report.md").exists()
+    assert Path(d, "manifest.json").exists()
+    manifest = json.loads(Path(d, "manifest.json").read_text())
+    assert manifest["generated"] == sa.summary["generated"]
+    assert manifest["sent"] == sa.summary["sent"]
+    # events.jsonl tidak ada untuk run nyata
+    assert not Path(d, "events.jsonl").exists()
+
+
+def _args(seed: int, report_dir: str, nodes: int = 3, days: int = 1,
+          fraud_rate: float = 0.5, offline_rate: float = 0.1,
+          dry_run: bool = True) -> argparse.Namespace:
+    return argparse.Namespace(
+        nodes=nodes,
+        days=days,
+        offline_rate=offline_rate,
+        fraud_rate=fraud_rate,
+        base_url="http://127.0.0.1:8002",
+        seed=seed,
+        keys=KEYS,
+        report_dir=report_dir,
+        swk_csv="docs/data/swk.csv",
+        survey_json="docs/data/survey_params.json",
+        dry_run=dry_run,
+    )

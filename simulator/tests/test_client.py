@@ -67,6 +67,69 @@ def test_client_network_error():
     assert result.status_code == 0
 
 
+from model import NodeState
+from run import Simulator
+
+
+def _node(device_id="JS-SWK-001", secret="s"):
+    return NodeState(device_id=device_id, secret=secret, swk_code="SWK-001")
+
+
+def test_process_sync_result_401_stops_node():
+    sim = Simulator.__new__(Simulator)
+    sim.summary = {"sent": 0, "ack": 0, "duplicate": 0, "rejected": 0,
+                   "http_401": 0, "stopped_nodes_count": 0}
+    sim.manifest = {"stopped_nodes": []}
+    node = _node()
+    class R:
+        status_code = 401
+        ok = False
+        ack = []
+        duplicate = []
+        rejected = []
+    sim._process_sync_result(node, [], R(), minute=100)
+    assert node.stopped is True
+    assert node.stop_reason == "401"
+
+
+def test_process_sync_result_429_retry():
+    sim = Simulator.__new__(Simulator)
+    sim.summary = {"sent": 0, "ack": 0, "duplicate": 0, "rejected": 0,
+                   "http_401": 0, "stopped_nodes_count": 0}
+    node = _node()
+    class R:
+        status_code = 429
+        ok = False
+        ack = []
+        duplicate = []
+        rejected = []
+    sim._process_sync_result(node, [], R(), minute=100)
+    assert node.stopped is False
+    assert node.next_retry_minute is not None
+    assert node.next_retry_minute > 100
+
+
+def test_process_sync_result_200_resets_backoff():
+    sim = Simulator.__new__(Simulator)
+    sim.summary = {"sent": 0, "ack": 0, "duplicate": 0, "rejected": 0,
+                   "http_401": 0, "stopped_nodes_count": 0}
+    sim.manifest = {"stopped_nodes": []}
+    node = _node()
+    node.backoff_attempt = 3
+    node.next_retry_minute = 999
+    class R:
+        status_code = 200
+        ok = True
+        ack = [1, 2]
+        duplicate = [3]
+        rejected = [{"seq": 4, "code": "INVALID_EVENT"}]
+    sim._process_sync_result(node, [], R(), minute=100)
+    assert node.stopped is False
+    assert node.backoff_attempt == 0
+    assert node.next_retry_minute is None
+    assert node.last_sync_minute == 100
+
+
 def test_apply_sync_result_removes_ack_duplicate_rejected():
     queue = [
         {"seq": 1, "type": "telemetry"},
