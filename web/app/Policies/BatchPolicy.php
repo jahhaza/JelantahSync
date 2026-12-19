@@ -32,4 +32,10 @@ class BatchPolicy
     {
         return $user->isAdmin();
     }
+
+    /** FR-72: pencatatan penjualan batch oleh admin. */
+    public function sell(User $user, Batch $batch): bool
+    {
+        return $user->isAdmin();
+    }
 }

@@ -33,4 +33,11 @@ class VendorPolicy
     {
         return $user->isAdmin();
     }
+
+    /** FR-53: penukaran poin oleh operator pada pedagang SWK miliknya. */
+    public function redeem(User $user, Vendor $vendor): bool
+    {
+        return $user->isAdmin()
+            || ($user->role === 'operator' && $user->swks()->whereKey($vendor->swk_id)->exists());
+    }
 }

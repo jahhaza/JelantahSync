@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
 /** FR-70/FR-71: batch pengangkutan + rantai batch -> pickup -> setoran -> pedagang. */
 class BatchService
 {
+    public function __construct(private readonly AuditLogService $audit) {}
+
     public function createFromUnbatched(?string $code = null): Batch
     {
         $pickups = Pickup::query()
@@ -26,6 +28,13 @@ class BatchService
         ]);
 
         $batch->pickups()->attach($pickups->pluck('id')->all());
+
+        $this->audit->record(auth()->user(), 'batch.created', $batch, [
+            'code' => $batch->code,
+            'volume_l' => (float) $batch->volume_l,
+            'pickups_count' => $pickups->count(),
+            'pickup_ids' => $pickups->pluck('id')->values()->all(),
+        ]);
 
         return $batch->refresh();
     }
