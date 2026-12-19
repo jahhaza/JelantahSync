@@ -53,6 +53,6 @@ class VendorIndex extends Component
 
     public function render()
     {
-        return view('livewire.pages.vendor.index', ['vendors' => $this->vendors]);
+        return view('livewire.pages.vendors.index', ['vendors' => $this->vendors]);
     }
 }

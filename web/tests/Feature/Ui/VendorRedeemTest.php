@@ -51,3 +51,12 @@ it('operator tidak bisa tukar poin pedagang SWK lain; collector 403', function (
     actingAs($op)->get('/vendors/'.$other->id)->assertStatus(404);
     actingAs(p1User('collector@jelantahsync.test'))->get('/vendors/'.Vendor::firstOrFail()->id)->assertStatus(403);
 });
+
+it('halaman daftar dan form pedagang dirender (view vendors/) untuk admin', function () {
+    $admin = p1User('admin@jelantahsync.test');
+    $vendor = Vendor::firstOrFail();
+
+    actingAs($admin)->get('/vendors')->assertStatus(200)->assertSee($vendor->code);
+    actingAs($admin)->get('/vendors/create')->assertStatus(200);
+    actingAs($admin)->get('/vendors/'.$vendor->id.'/edit')->assertStatus(200);
+});

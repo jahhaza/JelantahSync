@@ -106,7 +106,7 @@ class VendorForm extends Component
 
     public function render()
     {
-        return view('livewire.pages.vendor.form', [
+        return view('livewire.pages.vendors.form', [
             'vendor' => $this->vendor,
             'swks' => $this->swks,
             'isEdit' => $this->mode === 'edit',
