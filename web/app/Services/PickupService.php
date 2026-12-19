@@ -14,7 +14,10 @@ use Illuminate\Support\Carbon;
 /** FR-62/FR-63: pencocokan drain ke stop rencana + konfirmasi manual. */
 class PickupService
 {
-    public function __construct(private readonly AnomalyService $anomalies) {}
+    public function __construct(
+        private readonly AnomalyService $anomalies,
+        private readonly AuditLogService $audit,
+    ) {}
 
     /** Stop "planned" device pada route tanggal yang sama (WIB). */
     public function matchRouteStop(Device $device, CarbonInterface $drainedAt): ?RouteStop
@@ -59,6 +62,14 @@ class PickupService
         $this->anomalies->open('MANUAL_DRAIN', 'low', $device->id, null, [
             'pickup_id' => $pickup->id,
             'volume_l' => $pickup->volume_l,
+        ]);
+
+        $this->audit->record(auth()->user() ?? $collector, 'pickup.confirmed_manual', $pickup, [
+            'device_id' => $device->id,
+            'device_code' => $device->code,
+            'collector_id' => $collector?->id,
+            'route_stop_id' => $stop?->id,
+            'volume_l' => (float) $pickup->volume_l,
         ]);
 
         return $pickup;

@@ -19,6 +19,7 @@ class Device extends Model
             'config_version' => 'integer',
             'last_seen_at' => 'datetime',
             'last_queue_len' => 'integer',
+            'duplicate_events' => 'integer',
             'rssi_last' => 'integer',
             'calibration' => 'array',
         ];

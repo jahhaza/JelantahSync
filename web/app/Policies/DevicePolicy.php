@@ -33,4 +33,10 @@ class DevicePolicy
     {
         return $user->isAdmin();
     }
+
+    /** FR-27: halaman Log Sync mengikuti scope SWK operator. */
+    public function viewLog(User $user, Device $device): bool
+    {
+        return $this->view($user, $device);
+    }
 }

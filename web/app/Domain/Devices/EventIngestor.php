@@ -94,6 +94,14 @@ class EventIngestor
             'rssi_last' => $rssiLast ?? $device->rssi_last,
         ])->save();
 
+        // FR-27: duplikat tidak disimpan sebagai device_events (unique seq),
+        // jadi jumlahnya diakumulasi per device untuk halaman Log Sync.
+        if ($result->duplicate !== []) {
+            DB::table('devices')
+                ->where('id', $device->id)
+                ->increment('duplicate_events', count($result->duplicate));
+        }
+
         return $result;
     }
 
