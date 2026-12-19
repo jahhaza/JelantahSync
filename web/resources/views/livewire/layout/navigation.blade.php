@@ -43,7 +43,7 @@ new class extends Component
                         <x-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')" wire:navigate>
                             {{ __('Anomali') }}
                         </x-nav-link>
-                        @if (auth()->user()->isAdmin())
+                        @if (auth()->user()->isAdmin() || auth()->user()->role === 'operator')
                             <x-nav-link :href="route('vendors.index')" :active="request()->routeIs('vendors.*')" wire:navigate>
                                 {{ __('Pedagang') }}
                             </x-nav-link>
@@ -138,7 +138,7 @@ new class extends Component
                 <x-responsive-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')" wire:navigate>
                     {{ __('Anomali') }}
                 </x-responsive-nav-link>
-                @if (auth()->user()->isAdmin())
+                @if (auth()->user()->isAdmin() || auth()->user()->role === 'operator')
                     <x-responsive-nav-link :href="route('vendors.index')" :active="request()->routeIs('vendors.*')" wire:navigate>
                         {{ __('Pedagang') }}
                     </x-responsive-nav-link>

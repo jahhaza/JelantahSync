@@ -86,3 +86,45 @@ it('menu navigasi disembunyikan sesuai peran', function () {
         ->assertDontSee('Batch')
         ->assertDontSee('Metrik SWK');
 });
+
+it('operator dapat mendaftar dan mengubah pedagang serta kartu pada SWK miliknya', function () {
+    $op = scopeUser('operator@jelantahsync.test');
+    $ownSwk = $op->swks->firstOrFail();
+    $otherSwk = Swk::whereNotIn('id', $op->swks->pluck('id'))->firstOrFail();
+
+    actingAs($op)->get('/dashboard')->assertSee('Pedagang')->assertSee('Kartu');
+    actingAs($op)->get('/vendors/create')->assertStatus(200);
+    actingAs($op)->get('/cards/create')->assertStatus(200);
+
+    \Livewire\Livewire::actingAs($op)
+        ->test(\App\Livewire\Pages\VendorForm::class)
+        ->set('swk_id', (string) $ownSwk->id)
+        ->set('code', 'V-OP-001')
+        ->call('save')
+        ->assertHasNoErrors();
+    expect(Vendor::where('code', 'V-OP-001')->where('swk_id', $ownSwk->id)->exists())->toBeTrue();
+
+    \Livewire\Livewire::actingAs($op)
+        ->test(\App\Livewire\Pages\VendorForm::class)
+        ->set('swk_id', (string) $otherSwk->id)
+        ->set('code', 'V-OP-002')
+        ->call('save')
+        ->assertHasErrors('swk_id');
+
+    $vendor = Vendor::where('code', 'V-OP-001')->firstOrFail();
+    \Livewire\Livewire::actingAs($op)
+        ->test(\App\Livewire\Pages\CardForm::class)
+        ->set('vendor_id', (string) $vendor->id)
+        ->set('uid', '04A1ABCD')
+        ->call('save')
+        ->assertHasNoErrors();
+    expect(Card::where('uid', '04A1ABCD')->exists())->toBeTrue();
+
+    $otherVendor = Vendor::where('swk_id', $otherSwk->id)->firstOrFail();
+    \Livewire\Livewire::actingAs($op)
+        ->test(\App\Livewire\Pages\CardForm::class)
+        ->set('vendor_id', (string) $otherVendor->id)
+        ->set('uid', '04A1DCBA')
+        ->call('save')
+        ->assertHasErrors('vendor_id');
+});

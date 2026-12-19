@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\Vendor;
 
-/** FR-14: operator read-only pada pedagang di SWK miliknya; admin CRUD. */
+/** FR-14: admin CRUD; operator boleh mendaftar & mengubah pedagang di SWK miliknya (PRD peran), hapus hanya admin. */
 class VendorPolicy
 {
     public function viewAny(User $user): bool
@@ -21,12 +21,13 @@ class VendorPolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() || $user->role === 'operator';
     }
 
     public function update(User $user, Vendor $vendor): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin()
+            || ($user->role === 'operator' && $user->swks()->whereKey($vendor->swk_id)->exists());
     }
 
     public function delete(User $user, Vendor $vendor): bool
