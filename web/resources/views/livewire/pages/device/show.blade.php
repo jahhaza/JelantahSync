@@ -52,14 +52,18 @@
             </div>
         </div>
 
-        @if (auth()->user()->isAdmin())
-            <div class="mb-6">
+        <div class="mb-6 flex flex-wrap items-center gap-3">
+            <a href="{{ route('devices.sync-log', $device->id) }}" wire:navigate
+               class="px-3 py-2 border border-indigo-300 text-indigo-700 rounded text-xs font-semibold hover:bg-indigo-50">
+                {{ __('Log Sync') }}
+            </a>
+            @if (auth()->user()->isAdmin())
                 <button wire:click="rotateKey" wire:confirm="{{ __('Rotasi kunci perangkat? Kunci lama langsung tidak berlaku.') }}"
                         class="px-3 py-2 border border-red-300 text-red-700 rounded text-xs font-semibold hover:bg-red-50">
                     {{ __('Rotasi Kunci Perangkat') }}
                 </button>
-            </div>
-        @endif
+            @endif
+        </div>
 
         <!-- Chart 7 hari -->
         <div class="bg-white shadow sm:rounded-lg overflow-hidden">

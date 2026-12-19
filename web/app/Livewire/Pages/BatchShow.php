@@ -3,6 +3,9 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Batch;
+use App\Models\Offtaker;
+use App\Models\Sale;
+use App\Services\BatchSaleService;
 use App\Services\BatchService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -13,6 +16,13 @@ class BatchShow extends Component
 {
     public $batch;
     public array $chain = [];
+    public ?array $sale = null;
+    public array $offtakers = [];
+
+    public string $offtakerId = '';
+    public string $pricePerL = '';
+    public string $soldAt = '';
+    public string $docNo = '';
 
     public function mount($batch, BatchService $service): void
     {
@@ -20,6 +30,50 @@ class BatchShow extends Component
         $this->batch = Batch::findOrFail($batch);
         $this->authorize('view', $this->batch);
         $this->chain = $service->chain($this->batch);
+        $this->loadSale();
+        if (auth()->user()->can('sell', $this->batch)) {
+            $this->offtakers = Offtaker::query()->orderBy('name')->get(['id', 'name', 'price_per_l'])
+                ->map(fn (Offtaker $o) => ['id' => $o->id, 'name' => $o->name, 'price_per_l' => $o->price_per_l])->toArray();
+        }
+    }
+
+    public function loadSale(): void
+    {
+        $sale = Sale::with('offtaker')->where('batch_id', $this->batch->id)->latest('id')->first();
+        $tz = config('jelantahsync.timezone.display');
+        $this->sale = $sale ? [
+            'offtaker' => $sale->offtaker?->name,
+            'price_per_l' => $sale->price_per_l,
+            'sold_at' => $sale->sold_at?->copy()->timezone($tz)->format('d M Y H:i'),
+            'doc_no' => $sale->doc_no,
+            'total' => round($sale->price_per_l * (float) $this->batch->volume_l, 2),
+        ] : null;
+    }
+
+    public function sell(BatchSaleService $saleService): void
+    {
+        $this->authorize('sell', $this->batch);
+
+        $validated = $this->validate([
+            'offtakerId' => ['required', 'integer', 'exists:offtakers,id'],
+            'pricePerL' => ['required', 'numeric', 'min:0.01'],
+            'soldAt' => ['nullable', 'date'],
+            'docNo' => ['nullable', 'string', 'max:64'],
+        ]);
+
+        $saleService->sell(
+            $this->batch,
+            Offtaker::findOrFail($validated['offtakerId']),
+            (float) $validated['pricePerL'],
+            $validated['soldAt'] ? \Illuminate\Support\Carbon::parse($validated['soldAt'], config('jelantahsync.timezone.display')) : null,
+            $validated['docNo'] ?? null,
+            auth()->user(),
+        );
+
+        $this->batch->refresh();
+        $this->reset(['offtakerId', 'pricePerL', 'soldAt', 'docNo']);
+        $this->loadSale();
+        $this->dispatch('batch-sold');
     }
 
     public function render()
@@ -27,6 +81,9 @@ class BatchShow extends Component
         return view('livewire.pages.batches.show', [
             'batch' => $this->batch,
             'chain' => $this->chain,
+            'sale' => $this->sale,
+            'offtakers' => $this->offtakers,
+            'canSell' => auth()->user()->can('sell', $this->batch),
         ]);
     }
 }

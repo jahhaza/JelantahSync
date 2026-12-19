@@ -51,6 +51,10 @@
                 </div>
             </div>
 
+        <div class="mb-4 flex justify-end">
+            <a href="{{ route('exports', ['dataset' => 'deposits']) }}" class="px-3 py-2 border border-gray-300 rounded text-xs font-semibold text-gray-700 hover:bg-gray-50">{{ __('Ekspor Setoran (CSV)') }}</a>
+        </div>
+
         <!-- Rekomendasi Hari Ini (FR-110) -->
         <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6" id="recommendations">
             <div class="px-6 py-4 border-b border-gray-200">
