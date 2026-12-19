@@ -81,4 +81,12 @@ class Device extends Model
     {
         return isset($this->attributes['lng']) ? (float) $this->attributes['lng'] : null;
     }
+
+    /** FR-02: operator hanya mesin pada SWK yang ditugaskan. */
+    public function scopeVisibleTo($query, User $user)
+    {
+        return $user->isAdmin()
+            ? $query
+            : $query->whereIn('devices.swk_id', $user->swks()->select('swk_id'));
+    }
 }

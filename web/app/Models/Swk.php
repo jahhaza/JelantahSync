@@ -54,4 +54,12 @@ class Swk extends Model
     {
         return isset($this->attributes['lng']) ? (float) $this->attributes['lng'] : null;
     }
+
+    /** FR-02: operator hanya SWK yang ditugaskan; admin semua. */
+    public function scopeVisibleTo($query, User $user)
+    {
+        return $user->isAdmin()
+            ? $query
+            : $query->whereIn('id', $user->swks()->select('swk_id'));
+    }
 }
