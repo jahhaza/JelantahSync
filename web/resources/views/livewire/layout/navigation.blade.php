@@ -60,6 +60,14 @@ new class extends Component
                         <x-nav-link :href="route('recommendations.index')" :active="request()->routeIs('recommendations.*')" wire:navigate>
                             {{ __('Rekomendasi Kebijakan') }}
                         </x-nav-link>
+                        @if (auth()->user()->isAdmin())
+                            <x-nav-link :href="route('offtakers.index')" :active="request()->routeIs('offtakers.*')" wire:navigate>
+                                {{ __('Offtaker') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')" wire:navigate>
+                                {{ __('Audit Log') }}
+                            </x-nav-link>
+                        @endif
                     @endif
                     <x-nav-link :href="route('routes.index')" :active="request()->routeIs('routes.*')" wire:navigate>
                         {{ __('Rencana Angkut') }}
@@ -147,6 +155,14 @@ new class extends Component
                 <x-responsive-nav-link :href="route('recommendations.index')" :active="request()->routeIs('recommendations.*')" wire:navigate>
                     {{ __('Rekomendasi Kebijakan') }}
                 </x-responsive-nav-link>
+                @if (auth()->user()->isAdmin())
+                    <x-responsive-nav-link :href="route('offtakers.index')" :active="request()->routeIs('offtakers.*')" wire:navigate>
+                        {{ __('Offtaker') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')" wire:navigate>
+                        {{ __('Audit Log') }}
+                    </x-responsive-nav-link>
+                @endif
             @endif
             <x-responsive-nav-link :href="route('routes.index')" :active="request()->routeIs('routes.*')" wire:navigate>
                 {{ __('Rencana Angkut') }}

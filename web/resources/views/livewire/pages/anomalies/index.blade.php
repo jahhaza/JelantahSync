@@ -2,6 +2,8 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="flex items-center justify-between gap-4 mb-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Daftar Anomali') }}</h2>
+            <a href="{{ route('exports', array_filter(['dataset' => 'anomalies', 'status' => $status, 'severity' => $severity])) }}"
+               class="px-3 py-2 bg-gray-800 text-white rounded text-xs font-semibold">CSV</a>
         </div>
 
         <div class="bg-white shadow sm:rounded-lg overflow-hidden">

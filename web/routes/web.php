@@ -37,6 +37,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('reports/monthly', \App\Livewire\Pages\MonthlyReport::class)->name('reports.monthly');
     Route::livewire('metrics', \App\Livewire\Pages\SwkMetrics::class)->name('metrics.index');
     Route::livewire('recommendations', \App\Livewire\Pages\Recommendations::class)->name('recommendations.index');
+
+    // W1.7 P1: audit log, log sync per mesin, tukar poin, offtaker.
+    Route::livewire('audit-logs', \App\Livewire\Pages\AuditLogIndex::class)->name('audit-logs.index');
+    Route::livewire('devices/{device}/sync-log', \App\Livewire\Pages\SyncLog::class)->name('devices.sync-log');
+    Route::livewire('vendors/{vendor}', \App\Livewire\Pages\VendorShow::class)->name('vendors.show');
+    Route::livewire('offtakers', \App\Livewire\Pages\OfftakerIndex::class)->name('offtakers.index');
+
+    // FR-91: ekspor CSV untuk admin/operator (collector 403 tercatat middleware).
+    Route::get('exports/{dataset}', \App\Http\Controllers\Web\ExportController::class)
+        ->middleware('can:viewAny,App\Models\Swk')
+        ->name('exports');
 });
 
 Route::view('profile', 'profile')->middleware(['auth'])->name('profile');
