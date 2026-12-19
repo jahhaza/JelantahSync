@@ -58,9 +58,8 @@ class CardForm extends Component
     {
         $q = Card::where('holder_type', 'vendor');
         if (! auth()->user()->isAdmin()) {
-            $q->whereHas('holder', function ($q) {
-                $q->whereIn('swk_id', auth()->user()->swks->pluck('id'));
-            });
+            // holder() bukan relasi Eloquent → filter lewat id pedagang di SWK yang ditugaskan.
+            $q->whereIn('holder_id', Vendor::whereIn('swk_id', auth()->user()->swks->pluck('id'))->select('id'));
         }
         return $q;
     }

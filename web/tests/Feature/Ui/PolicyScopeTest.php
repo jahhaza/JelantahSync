@@ -128,3 +128,19 @@ it('operator dapat mendaftar dan mengubah pedagang serta kartu pada SWK miliknya
         ->call('save')
         ->assertHasErrors('vendor_id');
 });
+
+it('operator hanya melihat kartu pedagang SWK miliknya di /cards', function () {
+    $op = scopeUser('operator@jelantahsync.test');
+    $own = Card::where('holder_type', 'vendor')->whereIn('holder_id', Vendor::whereIn('swk_id', $op->swks->pluck('id'))->select('id'))->first();
+    if ($own === null) {
+        $vendor = Vendor::whereIn('swk_id', $op->swks->pluck('id'))->firstOrFail();
+        $own = Card::create(['uid' => '04A1EE01', 'uid_hash' => \App\Models\Card::hashUid('04A1EE01'), 'holder_type' => 'vendor', 'holder_id' => $vendor->id, 'is_active' => true]);
+    }
+    $other = Card::where('holder_type', 'vendor')->whereNotIn('holder_id', Vendor::whereIn('swk_id', $op->swks->pluck('id'))->select('id'))->first();
+
+    actingAs($op)->get('/cards')->assertStatus(200)->assertSee($own->uid);
+    if ($other) {
+        actingAs($op)->get('/cards')->assertDontSee($other->uid);
+    }
+    actingAs($op)->get('/cards/'.$own->id.'/edit')->assertStatus(200);
+});
