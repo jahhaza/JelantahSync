@@ -4,6 +4,7 @@ namespace App\Livewire\Pages;
 
 use App\Models\Device;
 use App\Models\Swk;
+use App\Services\DeviceKeyService;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -27,7 +28,7 @@ class DeviceForm extends Component
 
     public function mount(?Device $device = null): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
+        $this->authorize($device ? 'update' : 'create', $device ?? Device::class);
         $this->device = $device;
         $this->mode = $this->device ? 'edit' : 'create';
         $this->loadSwks();
@@ -91,9 +92,9 @@ class DeviceForm extends Component
         ];
     }
 
-    public function save(): void
+    public function save(DeviceKeyService $keys): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
+        $this->authorize($this->device ? 'update' : 'create', $this->device ?? Device::class);
         $validated = $this->validate();
 
         $data = [
@@ -110,7 +111,12 @@ class DeviceForm extends Component
         if ($this->device) {
             $this->accessibleDeviceQuery()->findOrFail($this->device->id)->update($data);
         } else {
-            Device::create($data);
+            $device = new Device($data);
+            session()->flash('device_key', $keys->create($device));
+            $this->dispatch('device-saved');
+            $this->redirect(route('devices.show', $device->id), navigate: true);
+
+            return;
         }
 
         $this->dispatch('device-saved');

@@ -1,0 +1,88 @@
+<?php
+
+use App\Models\Card;
+use App\Models\Device;
+use App\Models\Swk;
+use App\Models\User;
+use App\Models\Vendor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\actingAs;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+});
+
+function scopeUser(string $email): User
+{
+    $user = User::where('email', $email)->first();
+    $user->update(['email_verified_at' => now()]);
+
+    return $user;
+}
+
+it('operator hanya melihat mesin dan pedagang pada SWK miliknya', function () {
+    $op = scopeUser('operator@jelantahsync.test');
+    $own = Device::query()->visibleTo($op)->firstOrFail();
+    $other = Device::whereNotIn('swk_id', $op->swks->pluck('id'))->firstOrFail();
+    $ownVendor = Vendor::whereIn('swk_id', $op->swks->pluck('id'))->firstOrFail();
+
+    actingAs($op)->get('/devices')->assertStatus(200)->assertSee($own->code)->assertDontSee($other->code);
+    actingAs($op)->get('/vendors')->assertStatus(200)->assertSee($ownVendor->code);
+});
+
+it('collector ditolak 403 dari master data dan tercatat di audit log', function () {
+    $collector = scopeUser('collector@jelantahsync.test');
+
+    foreach (['/swk', '/devices', '/vendors', '/cards'] as $path) {
+        actingAs($collector)->get($path)->assertStatus(403);
+    }
+
+    expect(\App\Models\AuditLog::where('action', 'access.denied')->where('user_id', $collector->id)->count())->toBe(4);
+});
+
+it('operator tidak bisa menghapus master data milik SWK-nya sendiri', function () {
+    $op = scopeUser('operator@jelantahsync.test');
+    $device = Device::query()->visibleTo($op)->firstOrFail();
+    $vendor = Vendor::whereIn('swk_id', $op->swks->pluck('id'))->firstOrFail();
+
+    \Livewire\Livewire::actingAs($op)
+        ->test(\App\Livewire\Pages\DeviceIndex::class)
+        ->call('destroy', $device->id)
+        ->assertForbidden();
+
+    \Livewire\Livewire::actingAs($op)
+        ->test(\App\Livewire\Pages\VendorIndex::class)
+        ->call('destroy', $vendor->id)
+        ->assertForbidden();
+
+    expect(Device::find($device->id))->not->toBeNull();
+    expect(Vendor::find($vendor->id))->not->toBeNull();
+});
+
+it('admin tetap bisa melihat semua master data', function () {
+    $admin = scopeUser('admin@jelantahsync.test');
+
+    actingAs($admin)->get('/swk')->assertStatus(200)->assertSee(Swk::firstOrFail()->code);
+    actingAs($admin)->get('/devices')->assertStatus(200)->assertSee(Device::firstOrFail()->code);
+    actingAs($admin)->get('/cards')->assertStatus(200)->assertSee(Card::firstOrFail()->uid);
+});
+
+it('menu navigasi disembunyikan sesuai peran', function () {
+    $admin = scopeUser('admin@jelantahsync.test');
+    $collector = scopeUser('collector@jelantahsync.test');
+
+    actingAs($admin)->get('/dashboard')
+        ->assertSee('Anomali')
+        ->assertSee('Batch')
+        ->assertSee('Metrik SWK')
+        ->assertSee('Rekomendasi Kebijakan');
+
+    actingAs($collector)->get('/dashboard')
+        ->assertSee('Rencana Angkut')
+        ->assertDontSee('Anomali')
+        ->assertDontSee('Batch')
+        ->assertDontSee('Metrik SWK');
+});

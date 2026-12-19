@@ -22,8 +22,8 @@ class CardForm extends Component
 
     public function mount($card = null): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
         $this->card = $card instanceof Card ? $card : ($card ? Card::find($card) : null);
+        $this->authorize($this->card ? 'update' : 'create', $this->card ?? Card::class);
         $this->mode = $this->card ? 'edit' : 'create';
         $this->loadVendors();
 
@@ -89,7 +89,7 @@ class CardForm extends Component
 
     public function save(): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
+        $this->authorize($this->card ? 'update' : 'create', $this->card ?? Card::class);
         $validated = $this->validate();
 
         $normalized = Card::normalizeUid($validated['uid']);

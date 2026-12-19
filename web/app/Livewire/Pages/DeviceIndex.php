@@ -15,17 +15,13 @@ class DeviceIndex extends Component
 
     public function mount(): void
     {
-        abort_if(auth()->user()->role === 'collector', 403);
+        $this->authorize('viewAny', Device::class);
         $this->load();
     }
 
     protected function swkQuery()
     {
-        $q = Swk::query();
-        if (! auth()->user()->isAdmin()) {
-            $q->whereIn('id', auth()->user()->swks->pluck('id'));
-        }
-        return $q;
+        return Swk::query()->visibleTo(auth()->user());
     }
 
     public function load(): void
@@ -34,11 +30,7 @@ class DeviceIndex extends Component
             'id' => $s->id, 'code' => $s->code, 'name' => $s->name,
         ])->toArray();
 
-        $deviceQ = Device::with('swk');
-        if (! auth()->user()->isAdmin()) {
-            $deviceQ->whereIn('swk_id', auth()->user()->swks->pluck('id'));
-        }
-        $this->devices = $deviceQ->orderBy('code')->get()->map(fn ($d) => [
+        $this->devices = Device::with('swk')->visibleTo(auth()->user())->orderBy('code')->get()->map(fn ($d) => [
             'id' => $d->id,
             'code' => $d->code,
             'swk_id' => $d->swk_id,
@@ -58,12 +50,9 @@ class DeviceIndex extends Component
 
     public function destroy(int $id): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
-        $q = Device::query();
-        if (! auth()->user()->isAdmin()) {
-            $q->whereIn('swk_id', auth()->user()->swks->pluck('id'));
-        }
-        $q->findOrFail($id)->delete();
+        $device = Device::query()->findOrFail($id);
+        $this->authorize('delete', $device);
+        $device->delete();
         $this->load();
         $this->dispatch('device-deleted');
     }

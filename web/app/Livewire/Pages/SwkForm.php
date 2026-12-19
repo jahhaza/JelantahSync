@@ -29,7 +29,7 @@ class SwkForm extends Component
 
     public function mount(?Swk $swk = null): void
     {
-        $this->authorizeAdmin();
+        $this->authorize($swk ? 'update' : 'create', $swk ?? Swk::class);
         // Muat ulang dengan scope koordinat agar lat/lng tersedia untuk peta.
         $this->swk = $swk ? Swk::withCoordinates()->find($swk->id) : null;
         $this->mode = $this->swk ? 'edit' : 'create';
@@ -48,23 +48,9 @@ class SwkForm extends Component
         }
     }
 
-    protected function authorizeAdmin(): void
-    {
-        abort_if(! auth()->user()->isAdmin(), 403);
-    }
-
-    protected function authorizeMaster(): void
-    {
-        abort_if(auth()->user()->role === 'collector', 403);
-    }
-
     protected function accessibleQuery()
     {
-        $q = Swk::query();
-        if (! auth()->user()->isAdmin()) {
-            $q->whereIn('id', auth()->user()->swks->pluck('id'));
-        }
-        return $q;
+        return Swk::query()->visibleTo(auth()->user());
     }
 
     public function rules(): array
@@ -86,7 +72,7 @@ class SwkForm extends Component
 
     public function save(): void
     {
-        $this->authorizeMaster();
+        $this->authorize($this->swk ? 'update' : 'create', $this->swk ?? Swk::class);
         $validated = $this->validate();
 
         $data = [

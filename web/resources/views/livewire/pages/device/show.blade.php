@@ -7,6 +7,19 @@
                 {{ __('Detail Mesin') }}: {{ $device->code }}
             </h2>
         </div>
+        @if ($shownKey)
+            <div class="bg-yellow-50 border border-yellow-300 sm:rounded-lg p-4 mb-6" role="alert">
+                <p class="text-sm font-semibold text-yellow-900">{{ __('Kunci perangkat (hanya ditampilkan sekali)') }}</p>
+                <p class="text-xs text-yellow-800 mt-1">{{ __('Salin dan simpan sekarang. Setelah halaman dimuat ulang kunci tidak dapat dilihat lagi.') }}</p>
+                <div class="mt-3 flex gap-2">
+                    <code id="device-key" class="flex-1 break-all px-3 py-2 bg-white border border-yellow-300 rounded text-sm">{{ $shownKey }}</code>
+                    <button type="button" class="px-3 py-2 bg-gray-800 text-white rounded text-xs font-semibold"
+                            onclick="navigator.clipboard?.writeText(document.getElementById('device-key').textContent)">
+                        {{ __('Salin') }}
+                    </button>
+                </div>
+            </div>
+        @endif
         <a href="{{ route('devices.index') }}" class="text-sm text-indigo-600 hover:underline mb-4 inline-block">
             &larr; {{ __('Kembali ke daftar mesin') }}
         </a>
@@ -38,6 +51,15 @@
                 </div>
             </div>
         </div>
+
+        @if (auth()->user()->isAdmin())
+            <div class="mb-6">
+                <button wire:click="rotateKey" wire:confirm="{{ __('Rotasi kunci perangkat? Kunci lama langsung tidak berlaku.') }}"
+                        class="px-3 py-2 border border-red-300 text-red-700 rounded text-xs font-semibold hover:bg-red-50">
+                    {{ __('Rotasi Kunci Perangkat') }}
+                </button>
+            </div>
+        @endif
 
         <!-- Chart 7 hari -->
         <div class="bg-white shadow sm:rounded-lg overflow-hidden">
