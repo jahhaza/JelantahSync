@@ -13,7 +13,7 @@ class VendorIndex extends Component
 
     public function mount(): void
     {
-        abort_if(auth()->user()->role === 'collector', 403);
+        $this->authorize('viewAny', Vendor::class);
         $this->load();
     }
 
@@ -44,8 +44,9 @@ class VendorIndex extends Component
 
     public function destroy(int $id): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
-        $this->accessibleQuery()->findOrFail($id)->delete();
+        $vendor = $this->accessibleQuery()->findOrFail($id);
+        $this->authorize('delete', $vendor);
+        $vendor->delete();
         $this->load();
         $this->dispatch('vendor-deleted');
     }

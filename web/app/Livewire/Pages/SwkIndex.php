@@ -13,27 +13,13 @@ class SwkIndex extends Component
 
     public function mount(): void
     {
-        $this->authorizeMaster();
+        $this->authorize('viewAny', Swk::class);
         $this->load();
-    }
-
-    protected function authorizeMaster(): void
-    {
-        abort_if(auth()->user()->role === 'collector', 403);
-    }
-
-    protected function authorizeAdmin(): void
-    {
-        abort_if(! auth()->user()->isAdmin(), 403);
     }
 
     protected function accessibleQuery()
     {
-        $q = Swk::query();
-        if (! auth()->user()->isAdmin()) {
-            $q->whereIn('id', auth()->user()->swks->pluck('id'));
-        }
-        return $q;
+        return Swk::query()->visibleTo(auth()->user());
     }
 
     public function load(): void
@@ -59,8 +45,8 @@ class SwkIndex extends Component
 
     public function destroy(int $id): void
     {
-        $this->authorizeAdmin();
         $swk = $this->accessibleQuery()->findOrFail($id);
+        $this->authorize('delete', $swk);
         $swk->delete();
         $this->load();
         $this->dispatch('swk-deleted');

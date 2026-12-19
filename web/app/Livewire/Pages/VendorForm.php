@@ -23,8 +23,8 @@ class VendorForm extends Component
 
     public function mount($vendor = null): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
         $this->vendor = $vendor instanceof Vendor ? $vendor : ($vendor ? Vendor::find($vendor) : null);
+        $this->authorize($this->vendor ? 'update' : 'create', $this->vendor ?? Vendor::class);
         $this->mode = $this->vendor ? 'edit' : 'create';
         $this->loadSwks();
 
@@ -83,7 +83,7 @@ class VendorForm extends Component
 
     public function save(): void
     {
-        abort_if(! auth()->user()->isAdmin(), 403);
+        $this->authorize($this->vendor ? 'update' : 'create', $this->vendor ?? Vendor::class);
         $validated = $this->validate();
 
         $data = [

@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Pages;
 
+use App\Models\Device;
 use App\Models\Swk;
 use App\Models\Telemetry;
+use App\Services\RecommendationService;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -118,6 +120,25 @@ class Dashboard extends Component
         return $counts;
     }
 
+    /** FR-110 dibatasi ke mesin yang terlihat oleh peran (operator = SWK sendiri). */
+    protected function recommendations(): array
+    {
+        $daily = app(RecommendationService::class)->daily();
+        if (auth()->user()->isAdmin()) {
+            return $daily;
+        }
+
+        $devices = Device::query()->visibleTo(auth()->user())->get(['id', 'code']);
+        $ids = $devices->pluck('id')->all();
+        $codes = $devices->pluck('code')->all();
+
+        return [
+            'pickup_today' => array_values(array_filter($daily['pickup_today'], fn ($r) => in_array($r['device_id'], $ids, true))),
+            'high_anomalies' => array_values(array_filter($daily['high_anomalies'], fn ($r) => in_array($r['device_code'], $codes, true))),
+            'full_in_24h' => array_values(array_filter($daily['full_in_24h'], fn ($r) => in_array($r['device_id'], $ids, true))),
+        ];
+    }
+
     public function render()
     {
         if (auth()->user()->role === 'collector') {
@@ -127,6 +148,7 @@ class Dashboard extends Component
         return view('livewire.pages.dashboard', [
             'rows' => $rows,
             'summary' => $this->summary($rows),
+            'recommendations' => $this->recommendations(),
         ]);
     }
 }

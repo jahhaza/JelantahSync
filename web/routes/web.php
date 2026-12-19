@@ -25,6 +25,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('cards', \App\Livewire\Pages\CardIndex::class)->name('cards.index');
     Route::livewire('cards/create', \App\Livewire\Pages\CardForm::class)->name('cards.create');
     Route::livewire('cards/{card}/edit', \App\Livewire\Pages\CardForm::class)->name('cards.edit');
+
+    Route::livewire('anomalies', \App\Livewire\Pages\AnomalyIndex::class)->name('anomalies.index');
+
+    Route::livewire('routes', \App\Livewire\Pages\RouteIndex::class)->name('routes.index');
+    Route::livewire('routes/{route}', \App\Livewire\Pages\RouteShow::class)->name('routes.show');
+
+    Route::livewire('batches', \App\Livewire\Pages\BatchIndex::class)->name('batches.index');
+    Route::livewire('batches/{batch}', \App\Livewire\Pages\BatchShow::class)->name('batches.show');
+
+    Route::livewire('reports/monthly', \App\Livewire\Pages\MonthlyReport::class)->name('reports.monthly');
+    Route::livewire('metrics', \App\Livewire\Pages\SwkMetrics::class)->name('metrics.index');
+    Route::livewire('recommendations', \App\Livewire\Pages\Recommendations::class)->name('recommendations.index');
 });
 
 Route::view('profile', 'profile')->middleware(['auth'])->name('profile');

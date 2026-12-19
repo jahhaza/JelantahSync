@@ -4,6 +4,7 @@ namespace App\Livewire\Pages;
 
 use App\Models\Device;
 use App\Models\Telemetry;
+use App\Services\DeviceKeyService;
 use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -15,15 +16,15 @@ class DeviceShow extends Component
     public array $chartLabels = [];
     public array $chartData = [];
     public $activeTab = 'detail';
+    /** Plaintext kunci hanya hidup di memori request ini (FR-13: tampil sekali). */
+    public ?string $shownKey = null;
 
     public function mount($device): void
     {
-        abort_if(auth()->user()->role === 'collector', 403);
-        $q = Device::query();
-        if (! auth()->user()->isAdmin()) {
-            $q->whereIn('swk_id', auth()->user()->swks->pluck('id'));
-        }
-        $this->device = $q->findOrFail($device);
+        $this->authorize('viewAny', Device::class);
+        $this->device = Device::query()->visibleTo(auth()->user())->findOrFail($device);
+        $this->authorize('view', $this->device);
+        $this->shownKey = session()->pull('device_key');
         $this->loadChart();
     }
 
@@ -59,6 +60,13 @@ class DeviceShow extends Component
         return $this->device->source === 'physical' ? __('Fisik') : __('Simulasi');
     }
 
+    public function rotateKey(DeviceKeyService $service): void
+    {
+        $this->authorize('update', $this->device);
+        $this->shownKey = $service->rotate($this->device);
+        $this->device->refresh();
+    }
+
     public function setTab(string $tab): void
     {
         $this->activeTab = $tab;
@@ -89,6 +97,7 @@ class DeviceShow extends Component
             'device' => $this->device,
             'chartLabels' => $this->chartLabels,
             'chartData' => $this->chartData,
+            'shownKey' => $this->shownKey,
         ]);
     }
 }

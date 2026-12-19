@@ -51,6 +51,45 @@
                 </div>
             </div>
 
+        <!-- Rekomendasi Hari Ini (FR-110) -->
+        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6" id="recommendations">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">{{ __('Rekomendasi Hari Ini') }}</h3>
+            </div>
+            <div class="px-6 py-4 grid grid-cols-1 gap-6 md:grid-cols-3">
+                <div>
+                    <p class="text-xs uppercase text-gray-500 mb-2">{{ __('Perlu diangkut hari ini') }}</p>
+                    @forelse ($recommendations['pickup_today'] as $item)
+                        <a href="{{ $item['url'] }}" wire:navigate class="block text-sm text-indigo-600 hover:underline">
+                            {{ $item['device_code'] }} · {{ $item['level_pct'] }}% · {{ $item['load_l'] }} L
+                        </a>
+                    @empty
+                        <p class="text-sm text-gray-500">{{ __('Tidak ada mesin yang memenuhi ambang angkut.') }}</p>
+                    @endforelse
+                </div>
+                <div>
+                    <p class="text-xs uppercase text-gray-500 mb-2">{{ __('Anomali prioritas tinggi') }}</p>
+                    @forelse ($recommendations['high_anomalies'] as $item)
+                        <a href="{{ $item['url'] }}" wire:navigate class="block text-sm text-red-600 hover:underline">
+                            {{ $item['code'] }} · {{ $item['device_code'] ?? '-' }}
+                        </a>
+                    @empty
+                        <p class="text-sm text-gray-500">{{ __('Tidak ada anomali prioritas tinggi.') }}</p>
+                    @endforelse
+                </div>
+                <div>
+                    <p class="text-xs uppercase text-gray-500 mb-2">{{ __('Penuh dalam 24 jam') }}</p>
+                    @forelse ($recommendations['full_in_24h'] as $item)
+                        <a href="{{ $item['url'] }}" wire:navigate class="block text-sm text-yellow-700 hover:underline">
+                            {{ $item['device_code'] }} · {{ $item['level_pct'] }}%
+                        </a>
+                    @empty
+                        <p class="text-sm text-gray-500">{{ __('Belum ada prediksi penuh dalam 24 jam.') }}</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
             <!-- Filter + peta -->
             <div class="bg-white shadow sm:rounded-lg overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 flex items-center gap-4 sm:justify-between">

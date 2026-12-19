@@ -1,0 +1,102 @@
+<?php
+
+use App\Models\Anomaly;
+use App\Models\Device;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+
+use function Pest\Laravel\actingAs;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+});
+
+function anomalyUser(string $email): User
+{
+    $user = User::where('email', $email)->first();
+    $user->update(['email_verified_at' => now()]);
+
+    return $user;
+}
+
+function anomalyFor(User $user, string $code = 'DEPOSIT_OUTLIER'): Anomaly
+{
+    $device = Device::query()->visibleTo($user)->firstOrFail();
+
+    return Anomaly::create([
+        'code' => $code,
+        'severity' => 'medium',
+        'device_id' => $device->id,
+        'detail' => ['uji' => true],
+        'status' => 'terbuka',
+    ]);
+}
+
+it('menampilkan daftar anomali untuk admin', function () {
+    $admin = anomalyUser('admin@jelantahsync.test');
+    anomalyFor($admin);
+
+    actingAs($admin)->get('/anomalies')
+        ->assertStatus(200)
+        ->assertSee('Daftar Anomali')
+        ->assertSee('DEPOSIT_OUTLIER');
+});
+
+it('operator hanya melihat anomali pada SWK miliknya', function () {
+    $op = anomalyUser('operator@jelantahsync.test');
+    $own = anomalyFor($op, 'SEQ_GAP');
+
+    $other = Device::whereNotIn('swk_id', $op->swks->pluck('id'))->firstOrFail();
+    Anomaly::create([
+        'code' => 'DEVICE_OFFLINE', 'severity' => 'low', 'device_id' => $other->id, 'status' => 'terbuka',
+    ]);
+
+    actingAs($op)->get('/anomalies')
+        ->assertStatus(200)
+        ->assertSee('SEQ_GAP')
+        ->assertDontSee('DEVICE_OFFLINE');
+
+    expect($own->fresh()->status)->toBe('terbuka');
+});
+
+it('collector ditolak dari halaman anomali (403 tercatat)', function () {
+    $collector = anomalyUser('collector@jelantahsync.test');
+
+    actingAs($collector)->get('/anomalies')->assertStatus(403);
+
+    expect(\App\Models\AuditLog::where('action', 'access.denied')->where('user_id', $collector->id)->count())->toBe(1);
+});
+
+it('admin mengubah status anomali dan menyimpan catatan', function () {
+    $admin = anomalyUser('admin@jelantahsync.test');
+    $anomaly = anomalyFor($admin);
+
+    Livewire::actingAs($admin)
+        ->test(\App\Livewire\Pages\AnomalyIndex::class)
+        ->call('edit', $anomaly->id)
+        ->set('newStatus', 'selesai')
+        ->set('notes', 'Sudah diperiksa petugas.')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $anomaly->refresh();
+    expect($anomaly->status)->toBe('selesai');
+    expect($anomaly->notes)->toBe('Sudah diperiksa petugas.');
+    expect($anomaly->reviewed_by)->toBe($admin->id);
+    expect($anomaly->reviewed_at)->not->toBeNull();
+});
+
+it('menolak status anomali di luar daftar', function () {
+    $admin = anomalyUser('admin@jelantahsync.test');
+    $anomaly = anomalyFor($admin);
+
+    Livewire::actingAs($admin)
+        ->test(\App\Livewire\Pages\AnomalyIndex::class)
+        ->call('edit', $anomaly->id)
+        ->set('newStatus', 'entah')
+        ->call('save')
+        ->assertHasErrors('newStatus');
+});
