@@ -44,6 +44,7 @@ class PickupService
             $levelPct = (float) (Telemetry::query()
                 ->where('device_id', $device->id)
                 ->orderByDesc('device_ts')
+                ->orderByDesc('id')
                 ->value('level_pct') ?? 0);
             $volumeL = $levelPct / 100 * (float) $device->tank_capacity_l;
         }

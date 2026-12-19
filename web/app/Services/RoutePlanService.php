@@ -37,6 +37,7 @@ class RoutePlanService
             $level = (float) (Telemetry::query()
                 ->where('device_id', $device->id)
                 ->orderByDesc('device_ts')
+                ->orderByDesc('id')
                 ->value('level_pct') ?? 0);
 
             $fullAt = Prediction::query()

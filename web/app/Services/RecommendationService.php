@@ -48,6 +48,7 @@ class RecommendationService
             ->selectRaw('DISTINCT ON (device_id) device_id, level_pct')
             ->orderBy('device_id')
             ->orderByDesc('device_ts')
+            ->orderByDesc('id')
             ->get()
             ->keyBy('device_id');
 
