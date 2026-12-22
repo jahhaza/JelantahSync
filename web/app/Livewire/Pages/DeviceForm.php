@@ -83,7 +83,7 @@ class DeviceForm extends Component
                 }
             }],
             'code' => ['required', 'string', 'max:32', Rule::unique('devices', 'code')->ignore($this->device?->id)],
-            'source' => ['required', 'string', 'max:16'],
+            'source' => ['required', 'in:'.implode(',', array_keys(\App\Models\Device::SOURCES))],
             'protocol' => ['required', 'string', 'max:32'],
             'tank_capacity_l' => ['required', 'numeric', 'min:0'],
             'tank_height_cm' => ['required', 'numeric', 'min:0'],

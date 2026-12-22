@@ -35,7 +35,7 @@ class Dashboard extends Component
                 $telemetry = $latest[$device->id] ?? null;
                 // FR-26: simulasi ditandai dari device.source / event is_simulated,
                 // bukan dari swk.data_source (CSV ASUMSI untuk semua SWK).
-                $simulasi = $telemetry?->is_simulated ?? ($device->source !== 'physical');
+                $simulasi = $telemetry?->is_simulated ?? in_array($device->source, ['simulator', 'wokwi'], true);
                 if (! $this->includeSimulation && $simulasi) {
                     continue;
                 }

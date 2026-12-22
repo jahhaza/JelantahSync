@@ -57,7 +57,7 @@ class DeviceShow extends Component
 
     public function sourceLabel(): string
     {
-        return $this->device->source === 'physical' ? __('Fisik') : __('Simulasi');
+        return \App\Models\Device::SOURCES[$this->device->source] ?? strtoupper((string) $this->device->source);
     }
 
     public function rotateKey(DeviceKeyService $service): void

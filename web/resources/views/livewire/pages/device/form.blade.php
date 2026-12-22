@@ -26,7 +26,11 @@
                     </div>
                     <div>
                         <x-input-label for="source" :value="__('Sumber Data').' *'" />
-                        <x-text-input wire:model="source" id="source" class="block mt-1 w-full" />
+                        <select wire:model="source" id="source" class="block mt-1 w-full border-gray-300 rounded-md">
+                            @foreach (\App\Models\Device::SOURCES as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
                         <x-input-error :messages="$errors->get('source')" class="mt-2" />
                     </div>
                     <div>

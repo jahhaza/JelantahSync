@@ -20,7 +20,7 @@ it('menampilkan detail mesin dengan chart dan badge sumber', function () {
     actingAs($user)->get('/devices/' . $device->id)
         ->assertStatus(200)
         ->assertSee($device->code)
-        ->assertSee('Simulasi')
+        ->assertSee('SIMULASI')
         ->assertSee('Level Tangki 7 Hari');
 });
 
@@ -46,21 +46,16 @@ it('tab perintah menampilkan pesan menunggu integrasi dan aksi nonaktif', functi
         ->assertSee('disabled');
 });
 
-it('memberi label Simulasi untuk semua sumber selain physical', function () {
+// Review PR #1 F8: badge empat sumber (PRD FR-26).
+it('memberi badge sesuai sumber data', function () {
     $user = User::where('email', 'admin@jelantahsync.test')->first();
     $user->update(['email_verified_at' => now()]);
     $device = Device::first();
 
-    foreach (['simulator', 'wokwi'] as $source) {
+    foreach (['simulator' => 'SIMULASI', 'wokwi' => 'WOKWI', 'physical' => 'FISIK', 'vendor' => 'VENDOR'] as $source => $badge) {
         $device->update(['source' => $source]);
         Livewire::actingAs($user)
             ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
-            ->assertSee('Simulasi');
+            ->assertSee($badge);
     }
-
-    $device->update(['source' => 'physical']);
-    Livewire::actingAs($user)
-        ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
-        ->assertSee('Fisik')
-        ->assertDontSee('Simulasi');
 });

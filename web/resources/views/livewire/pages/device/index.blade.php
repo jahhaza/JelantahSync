@@ -40,7 +40,7 @@
                                     <tr>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $d['code'] }}</td>
                                         <td class="px-6 py-4 text-sm text-gray-900">{{ $d['swk_code'] }} - {{ $d['swk_name'] }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $d['source'] }}</td>
+                                        <td class="px-6 py-4 text-sm text-gray-500">{{ \App\Models\Device::SOURCES[$d['source']] ?? $d['source'] }}</td>
                                         <td class="px-6 py-4 text-sm text-gray-500">{{ $d['protocol'] }}</td>
                                         <td class="px-6 py-4 text-sm">
                                             <span class="px-2 inline-flex leading-none rounded-full
