@@ -181,3 +181,15 @@ it('tidak mencatat pickup bila kartu collector dinonaktifkan', function () {
     expect(Pickup::query()->count())->toBe(0)
         ->and(Anomaly::query()->where('code', 'DRAIN_UNAUTHORIZED')->exists())->toBeTrue();
 });
+
+// Review PR #1 F4: nilai fisik negatif ditolak di batas API (tidak menghasilkan poin negatif).
+it('menolak nilai fisik negatif', function (array $event) {
+    jsSend([$event])->assertOk()->assertJsonPath('rejected.0.seq', 1);
+
+    expect(Deposit::query()->count())->toBe(0)
+        ->and(Pickup::query()->count())->toBe(0)
+        ->and(PointsLedger::query()->count())->toBe(0);
+})->with([
+    'berat negatif' => [jsDeposit(1, ['weight_g' => -1000, 'volume_ml' => -1092.9, 'device_points' => -10])],
+    'level drain negatif' => [jsDrain(1, ['level_after_cm' => -5])],
+]);
