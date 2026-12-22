@@ -36,10 +36,11 @@ it('menampilkan peta dashboard untuk admin', function () {
         ->assertSee('leaflet');
 });
 
-it('menampilkan placeholder dashboard untuk collector', function () {
+it('menampilkan tautan Rencana Angkut di dashboard collector', function () {
     actingAs(verifiedUser('collector@jelantahsync.test'))->get('/dashboard')
         ->assertStatus(200)
-        ->assertSee('Rencana Angkut belum tersedia')
+        ->assertSee('Buka Rencana Angkut')
+        ->assertSee(route('routes.index'))
         ->assertDontSee('Ringkasan SWK');
 });
 

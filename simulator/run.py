@@ -2,8 +2,8 @@
 
 Contoh:
   python simulator/run.py --nodes 48 --days 14 --offline-rate 0.2 --fraud-rate 0.05 \
-    --base-url http://127.0.0.1:8002 --keys /home/frank/jelantahsync-keys/w2.csv \
-    --report-dir /tmp/opencode/w2-sim --dry-run
+    --base-url http://127.0.0.1:8002 --keys <file dari: php artisan devices:export-keys --output=...> \
+    --report-dir <folder laporan> --dry-run
 """
 
 from __future__ import annotations
@@ -34,8 +34,10 @@ from model import (
 from protocol import PROTOCOL, build_sync_body, sign, sync_headers
 from report import write_report
 
-DEFAULT_SWK_CSV = "docs/data/swk.csv"
-DEFAULT_SURVEY_JSON = "docs/data/survey_params.json"
+# Relatif ke root repo, supaya CLI dan test bisa dijalankan dari folder mana pun.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_SWK_CSV = str(REPO_ROOT / "docs/data/swk.csv")
+DEFAULT_SURVEY_JSON = str(REPO_ROOT / "docs/data/survey_params.json")
 BATCH_LIMIT = 50
 SYNC_INTERVAL_MIN = 60
 OFFLINE_RATE_DEFAULT = 0.0

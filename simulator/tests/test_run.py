@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 from client import SyncResult
 from model import NodeState
-from run import Simulator, UID_COLLECTOR, cm_from_liters, compute_points, uid_vendor
+from run import (DEFAULT_SURVEY_JSON, DEFAULT_SWK_CSV, Simulator, UID_COLLECTOR,
+                 cm_from_liters, compute_points, uid_vendor)
 
-KEYS = "/home/frank/jelantahsync-keys/w2.csv"
+# Kunci uji dibuat sendiri (bukan file di mesin penulis); JS-SWK-001 = test vector.
+KEYS = str(Path(tempfile.mkdtemp()) / "keys.csv")
+with open(KEYS, "w", encoding="utf-8", newline="") as _f:
+    _f.write("device_code,secret\n")
+    for _i in range(1, 49):
+        _code = f"JS-SWK-{_i:03d}"
+        _f.write(f"{_code},{'test-secret-JS-SWK-001' if _i == 1 else 'test-secret-' + _code}\n")
 
 
 def _args(seed: int, report_dir: str, nodes: int = 3, days: int = 1,
@@ -24,8 +32,8 @@ def _args(seed: int, report_dir: str, nodes: int = 3, days: int = 1,
         seed=seed,
         keys=KEYS,
         report_dir=report_dir,
-        swk_csv="docs/data/swk.csv",
-        survey_json="docs/data/survey_params.json",
+        swk_csv=DEFAULT_SWK_CSV,
+        survey_json=DEFAULT_SURVEY_JSON,
         dry_run=True,
     )
 
@@ -281,7 +289,7 @@ def _args(seed: int, report_dir: str, nodes: int = 3, days: int = 1,
         seed=seed,
         keys=KEYS,
         report_dir=report_dir,
-        swk_csv="docs/data/swk.csv",
-        survey_json="docs/data/survey_params.json",
+        swk_csv=DEFAULT_SWK_CSV,
+        survey_json=DEFAULT_SURVEY_JSON,
         dry_run=dry_run,
     )
