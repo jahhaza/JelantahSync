@@ -5,8 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::middleware('guest')->group(function () {
-    Volt::route('register', 'pages.auth.register')
-        ->name('register');
+    // Tidak ada pendaftaran sendiri: akun dibuat admin DISKOP (PRD Bagian 2).
 
     Volt::route('login', 'pages.auth.login')
         ->name('login');

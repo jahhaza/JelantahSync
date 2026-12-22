@@ -1,6 +1,6 @@
 .env
 *.env.local
-vendor/
+web/vendor/
 node_modules/
 .venv/
 __pycache__/

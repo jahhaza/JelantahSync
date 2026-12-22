@@ -108,14 +108,14 @@ components:
           required: [card_uid, weight_g, volume_ml, accepted]
           properties:
             card_uid: { type: string }
-            weight_g: { type: number }
-            volume_ml: { type: number }
+            weight_g: { type: number, minimum: 0 }
+            volume_ml: { type: number, minimum: 0 }
             density: { type: number }
             water_detected: { type: boolean }
             accepted: { type: boolean }
             reject_reason: { type: string, nullable: true, enum: [WATER, DENSITY, OVERSIZE, UNKNOWN_CARD, null] }
-            level_before_cm: { type: number }
-            level_after_cm: { type: number }
+            level_before_cm: { type: number, minimum: 0 }
+            level_after_cm: { type: number, minimum: 0 }
             device_points: { type: integer, description: Hanya disimpan; poin resmi dihitung server }
     DrainEvent:
       allOf:
@@ -124,8 +124,8 @@ components:
           required: [card_uid, level_before_cm, level_after_cm]
           properties:
             card_uid: { type: string }
-            level_before_cm: { type: number }
-            level_after_cm: { type: number }
+            level_before_cm: { type: number, minimum: 0 }
+            level_after_cm: { type: number, minimum: 0 }
             button_pressed: { type: boolean }
     TelemetryEvent:
       allOf:

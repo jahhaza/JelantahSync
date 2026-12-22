@@ -10,3 +10,11 @@
 - **`phpunit.xml` bawaan memaksa sqlite `:memory:`**, sehingga test lolos tanpa PostGIS. Baris itu dihapus; DB test diambil dari `web/.env.testing` per worktree.
 - **PostgreSQL portabel bukan service Windows.** Setelah restart laptop, jalankan: `C:\Users\asus\pgsql\bin\pg_ctl.exe -D C:\Users\asus\pgsql\data -l C:\Users\asus\pgsql\pg.log start`.
 - **venv Python tidak bisa disalin** antar folder (path absolut di `Scripts/`); buat ulang per worktree.
+
+## 2026-12-18: Lingkungan baru WSL Debian 13 (tanpa sudo/Docker)
+- **Jangan pakai `php.exe` Laragon untuk worktree di ext4 `~`**: WSL memetakan cwd ke `\\wsl.localhost\...` dan `php artisan` hang >3 menit. `php.exe` hanya cepat untuk path di `/mnt/d` (drive Windows). Solusi: PHP 8.4.28 portabel di `~/.local/phproot`, wrapper `~/.local/bin/php` (PHPRC `~/.local/php/php.ini`, `LD_LIBRARY_PATH`).
+- **Tanpa sudo**: paket Debian diambil dengan `apt-get download`, diekstrak `dpkg-deb -x` ke `~/.local/pgroot` / `~/.local/phproot`. PostGIS perlu symlink manual control file: `postgis.control -> postgis-3.control` (dan raster/sfcgal/topology/tiger/address_standardizer).
+- **PostgreSQL portabel**: `~/.local/pgdata` (user `postgres`, trust, port 5432, socket `/tmp`), start dengan `pgstart`. Setelah WSL restart, jalankan `pgstart` sebelum test.
+- **venv tidak bisa disalin**; buat ulang per worktree dengan `uv venv -p 3.13` (Python 3.13 sistem tidak punya `ensurepip`).
+- **Jangan `pkill -f <path worktree>` dari shell yang command line-nya memuat path itu** — shell ikut terbunuh (SIGTERM). Matikan PID spesifik.
+- **Copy `vendor`/`node_modules` dari `/mnt/d` ke `~` sangat lambat** (ribuan file kecil lewat drvfs). Lebih cepat `composer install` / `npm ci` langsung di worktree.

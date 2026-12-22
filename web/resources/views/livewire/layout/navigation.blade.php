@@ -33,6 +33,50 @@ new class extends Component
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @if (auth()->check() && auth()->user()->role !== 'collector')
+                        <x-nav-link :href="route('swk.index')" :active="request()->routeIs('swk.*')" wire:navigate>
+                            {{ __('SWK') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')" wire:navigate>
+                            {{ __('Mesin') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')" wire:navigate>
+                            {{ __('Anomali') }}
+                        </x-nav-link>
+                        @if (auth()->user()->isAdmin() || auth()->user()->role === 'operator')
+                            <x-nav-link :href="route('vendors.index')" :active="request()->routeIs('vendors.*')" wire:navigate>
+                                {{ __('Pedagang') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('cards.index')" :active="request()->routeIs('cards.*')" wire:navigate>
+                                {{ __('Kartu') }}
+                            </x-nav-link>
+                        @endif
+                        <x-nav-link :href="route('reports.monthly')" :active="request()->routeIs('reports.*')" wire:navigate>
+                            {{ __('Laporan') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('metrics.index')" :active="request()->routeIs('metrics.*')" wire:navigate>
+                            {{ __('Metrik SWK') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('recommendations.index')" :active="request()->routeIs('recommendations.*')" wire:navigate>
+                            {{ __('Rekomendasi Kebijakan') }}
+                        </x-nav-link>
+                        @if (auth()->user()->isAdmin())
+                            <x-nav-link :href="route('offtakers.index')" :active="request()->routeIs('offtakers.*')" wire:navigate>
+                                {{ __('Offtaker') }}
+                            </x-nav-link>
+                            <x-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')" wire:navigate>
+                                {{ __('Audit Log') }}
+                            </x-nav-link>
+                        @endif
+                    @endif
+                    <x-nav-link :href="route('routes.index')" :active="request()->routeIs('routes.*')" wire:navigate>
+                        {{ __('Rencana Angkut') }}
+                    </x-nav-link>
+                    @if (auth()->check() && auth()->user()->isAdmin())
+                        <x-nav-link :href="route('batches.index')" :active="request()->routeIs('batches.*')" wire:navigate>
+                            {{ __('Batch') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -84,6 +128,50 @@ new class extends Component
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @if (auth()->check() && auth()->user()->role !== 'collector')
+                <x-responsive-nav-link :href="route('swk.index')" :active="request()->routeIs('swk.*')" wire:navigate>
+                    {{ __('SWK') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('devices.index')" :active="request()->routeIs('devices.*')" wire:navigate>
+                    {{ __('Mesin') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('anomalies.index')" :active="request()->routeIs('anomalies.*')" wire:navigate>
+                    {{ __('Anomali') }}
+                </x-responsive-nav-link>
+                @if (auth()->user()->isAdmin() || auth()->user()->role === 'operator')
+                    <x-responsive-nav-link :href="route('vendors.index')" :active="request()->routeIs('vendors.*')" wire:navigate>
+                        {{ __('Pedagang') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('cards.index')" :active="request()->routeIs('cards.*')" wire:navigate>
+                        {{ __('Kartu') }}
+                    </x-responsive-nav-link>
+                @endif
+                <x-responsive-nav-link :href="route('reports.monthly')" :active="request()->routeIs('reports.*')" wire:navigate>
+                    {{ __('Laporan') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('metrics.index')" :active="request()->routeIs('metrics.*')" wire:navigate>
+                    {{ __('Metrik SWK') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('recommendations.index')" :active="request()->routeIs('recommendations.*')" wire:navigate>
+                    {{ __('Rekomendasi Kebijakan') }}
+                </x-responsive-nav-link>
+                @if (auth()->user()->isAdmin())
+                    <x-responsive-nav-link :href="route('offtakers.index')" :active="request()->routeIs('offtakers.*')" wire:navigate>
+                        {{ __('Offtaker') }}
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('audit-logs.index')" :active="request()->routeIs('audit-logs.*')" wire:navigate>
+                        {{ __('Audit Log') }}
+                    </x-responsive-nav-link>
+                @endif
+            @endif
+            <x-responsive-nav-link :href="route('routes.index')" :active="request()->routeIs('routes.*')" wire:navigate>
+                {{ __('Rencana Angkut') }}
+            </x-responsive-nav-link>
+            @if (auth()->check() && auth()->user()->isAdmin())
+                <x-responsive-nav-link :href="route('batches.index')" :active="request()->routeIs('batches.*')" wire:navigate>
+                    {{ __('Batch') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

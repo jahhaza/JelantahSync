@@ -2,26 +2,17 @@
 
 namespace Tests\Feature\Auth;
 
-use Livewire\Volt\Volt;
+use Illuminate\Support\Facades\DB;
 
-test('registration screen can be rendered', function () {
-    $response = $this->get('/register');
-
-    $response
-        ->assertOk()
-        ->assertSeeVolt('pages.auth.register');
+// Akun hanya dibuat admin DISKOP; pendaftaran publik harus tertutup (review PR #1, F0).
+test('pendaftaran publik tidak tersedia', function () {
+    $this->get('/register')->assertNotFound();
 });
 
-test('new users can register', function () {
-    $component = Volt::test('pages.auth.register')
-        ->set('name', 'Test User')
-        ->set('email', 'test@example.com')
-        ->set('password', 'password')
-        ->set('password_confirmation', 'password');
+test('default kolom role adalah collector, bukan operator', function () {
+    $default = DB::selectOne(
+        "select column_default from information_schema.columns where table_name = 'users' and column_name = 'role'"
+    )->column_default;
 
-    $component->call('register');
-
-    $component->assertRedirect(route('dashboard', absolute: false));
-
-    $this->assertAuthenticated();
+    expect($default)->toContain('collector');
 });
