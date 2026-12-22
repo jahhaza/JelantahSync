@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Card;
+use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -16,9 +17,14 @@ class CardForm extends Component
 
     public $uid = '';
     public $vendor_id = '';
+    public $holder_type = 'vendor';
+    public $collector_id = '';
     public $is_active = true;
 
     public array $vendors = [];
+
+    /** Kartu collector hanya didaftarkan admin. */
+    public array $collectors = [];
 
     public function mount($card = null): void
     {
@@ -26,10 +32,15 @@ class CardForm extends Component
         $this->authorize($this->card ? 'update' : 'create', $this->card ?? Card::class);
         $this->mode = $this->card ? 'edit' : 'create';
         $this->loadVendors();
+        if (auth()->user()->isAdmin()) {
+            $this->collectors = User::where('role', 'collector')->orderBy('name')->get(['id', 'name', 'email'])->toArray();
+        }
 
         if ($this->card) {
             $this->uid = $this->card->uid;
+            $this->holder_type = $this->card->holder_type;
             $this->vendor_id = $this->card->holder_type === 'vendor' ? (string) $this->card->holder_id : '';
+            $this->collector_id = $this->card->holder_type === 'collector' ? (string) $this->card->holder_id : '';
             $this->is_active = (bool) $this->card->is_active;
         }
     }
@@ -56,12 +67,12 @@ class CardForm extends Component
 
     protected function accessibleCardQuery()
     {
-        $q = Card::where('holder_type', 'vendor');
-        if (! auth()->user()->isAdmin()) {
-            // holder() bukan relasi Eloquent → filter lewat id pedagang di SWK yang ditugaskan.
-            $q->whereIn('holder_id', Vendor::whereIn('swk_id', auth()->user()->swks->pluck('id'))->select('id'));
+        if (auth()->user()->isAdmin()) {
+            return Card::query();
         }
-        return $q;
+        // holder() bukan relasi Eloquent → filter lewat id pedagang di SWK yang ditugaskan.
+        return Card::where('holder_type', 'vendor')
+            ->whereIn('holder_id', Vendor::whereIn('swk_id', auth()->user()->swks->pluck('id'))->select('id'));
     }
 
     public function rules(): array
@@ -75,9 +86,19 @@ class CardForm extends Component
                         $fail(__('UID harus berupa heksadesimal (0-9, A-F).'));
                     }
                 },
-                Rule::unique('cards', 'uid')->ignore($this->card?->id),
+                // Dibandingkan setelah normalisasi (04:a1:b2:c3 == 04A1B2C3), bukan teks mentah.
+                function ($attribute, $value, $fail) {
+                    $taken = Card::where('uid_hash', Card::hashUid($value))
+                        ->when($this->card, fn ($q) => $q->whereKeyNot($this->card->id))
+                        ->exists();
+                    if ($taken) {
+                        $fail(__('UID kartu sudah terdaftar.'));
+                    }
+                },
             ],
-            'vendor_id' => ['required', 'exists:vendors,id', function ($attribute, $value, $fail) {
+            'holder_type' => ['required', Rule::in(auth()->user()->isAdmin() ? ['vendor', 'collector'] : ['vendor'])],
+            'collector_id' => ['exclude_unless:holder_type,collector', 'required', Rule::exists('users', 'id')->where('role', 'collector')],
+            'vendor_id' => ['exclude_unless:holder_type,vendor', 'required', 'exists:vendors,id', function ($attribute, $value, $fail) {
                 if ($this->accessibleVendorQuery()->find($value) === null) {
                     $fail(__('Pedagang tidak tersedia untuk peran Anda.'));
                 }
@@ -97,8 +118,8 @@ class CardForm extends Component
         $data = [
             'uid' => $normalized,
             'uid_hash' => $hash,
-            'holder_type' => 'vendor',
-            'holder_id' => $validated['vendor_id'],
+            'holder_type' => $validated['holder_type'],
+            'holder_id' => $validated['holder_type'] === 'collector' ? $validated['collector_id'] : $validated['vendor_id'],
             'is_active' => (bool) ($validated['is_active'] ?? false),
         ];
 
@@ -117,6 +138,7 @@ class CardForm extends Component
         return view('livewire.pages.card.form', [
             'card' => $this->card,
             'vendors' => $this->vendors,
+            'collectors' => $this->collectors,
             'isEdit' => $this->mode === 'edit',
         ]);
     }
