@@ -20,13 +20,13 @@ Hanya planner yang mengubah file ini dan mencentang `[x]` setelah DoD terverifik
 ## Lingkungan per worker (sudah disiapkan planner)
 | | Worker 1 | Worker 2 |
 |---|---|---|
-| Worktree | `/home/frank/wt-jelantahsync-w1` | `/home/frank/wt-jelantahsync-w2` |
+| Worktree | `C:/Users/asus/Downloads/jelantahsync-wt1` | `C:/Users/asus/Downloads/jelantahsync-wt2` |
 | Branch | `worker/1-backend` | `worker/2-analytics-ui` |
 | `web/.env` / `web/.env.testing` | DB `jelantahsync_w1` / `jelantahsync_w1_test` | DB `jelantahsync_w2` / `jelantahsync_w2_test` |
 | Port web / analytics | 8001 / 8101 | 8002 / 8102 |
 | venv | `simulator/.venv` (tidak butuh analytics) | `analytics/.venv`, `simulator/.venv` sudah terpasang |
 | Tool di PATH (`~/.local/bin`) | `php` (8.4.28 native WSL, ext pgsql/zip/intl/gd aktif), `composer` (2.11.4), `psql`, `pgstart`, `uv`, `node` v24, `npm` | sama |
-| File kunci perangkat | — (yang membuat) | `/home/frank/jelantahsync-keys/w2.csv` (di luar repo) |
+| File kunci perangkat | — (yang membuat) | `C:/Users/asus/Downloads/jelantahsync-keys/w2.csv` (di luar repo) |
 
 Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtime):
 - PostgreSQL portabel di `~/.local/pgroot` (data `~/.local/pgdata`), PostGIS 3.5.2. Jalankan `pgstart` bila belum hidup, cek `pg_isready -h 127.0.0.1 -p 5432`.
@@ -50,7 +50,7 @@ Catatan lingkungan WSL Debian 13 (tanpa sudo, tanpa Docker, tanpa Laragon runtim
 - **Breeze/auth sudah ter-scaffold** (`routes/auth.php`, `app/Livewire/Forms/LoginForm.php`, `resources/views/livewire/pages/auth/*`). W1 tidak perlu `breeze:install`; cukup migrasi `users.role`, policy, dan seeder akun demo.
 - **Laporan uji resmi** di `docs/test-reports/` milik planner (T-01–T-09). Worker hanya menulis `report.md` + `manifest.json` ke `--report-dir` di worktree (default `simulator/reports/`, tidak di-commit) dan tidak menyentuh `docs/`.
 - **Dev server saat verifikasi UI:** W2 menyalakan `php artisan serve --host=127.0.0.1 --port=8002` di worktree W2 (W1 port 8001); Playwright/DevTools hanya menembak port worktree sendiri.
-- **CSV kunci simulator:** setelah W1.0 merge, planner menjalankan `php artisan devices:export-keys --output=/home/frank/jelantahsync-keys/w2.csv`; W2.3 memakai file itu (bukan membuat sendiri).
+- **CSV kunci simulator:** setelah W1.0 merge, planner menjalankan `php artisan devices:export-keys --output=C:/Users/asus/Downloads/jelantahsync-keys/w2.csv`; W2.3 memakai file itu (bukan membuat sendiri).
 
 ## Keputusan kontrak Revisi 3 (jawaban kritik Worker 1)
 - **Nama tabel:** pakai nama PRD (tunggal): `swk` (model `Swk`), `devices`, `vendors`, `cards`, `users`, `points_rules`, dst. `swk` tambah kolom nullable `data_source` (isi kolom CSV `data_source`, jangan dibuang).
