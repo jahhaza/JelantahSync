@@ -24,6 +24,6 @@ class ExportController
             'status', 'code', 'severity', 'month',
         ]);
 
-        return $exports->download($dataset, $filters);
+        return $exports->download($dataset, $filters, $request->user()->visibleSwkIds());
     }
 }

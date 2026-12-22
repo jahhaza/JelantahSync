@@ -48,4 +48,10 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    /** SWK yang boleh dilihat pengguna; null = semua (admin). */
+    public function visibleSwkIds(): ?array
+    {
+        return $this->isAdmin() ? null : $this->swks()->pluck('swk.id')->all();
+    }
 }

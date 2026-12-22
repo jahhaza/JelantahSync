@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 class MonthlyReportService
 {
     /** @return array<string, mixed> */
-    public function build(?CarbonInterface $month = null): array
+    /** @param list<int>|null $swkIds null = semua SWK */
+    public function build(?CarbonInterface $month = null, ?array $swkIds = null): array
     {
         $tz = config('jelantahsync.timezone.display');
         $month ??= Carbon::now();
@@ -26,6 +27,7 @@ class MonthlyReportService
             ->join('devices', 'devices.id', '=', 'deposits.device_id')
             ->join('swk', 'swk.id', '=', 'devices.swk_id')
             ->whereBetween('deposits.device_ts', [$start, $end])
+            ->when($swkIds !== null, fn ($q) => $q->whereIn('devices.swk_id', $swkIds))
             ->groupBy('swk.id', 'swk.code', 'swk.name')
             ->selectRaw('swk.id as swk_id, swk.code as swk_code, swk.name as swk_name')
             ->selectRaw('coalesce(sum(deposits.volume_ml) filter (where deposits.accepted), 0) / 1000.0 as volume_l')
@@ -36,6 +38,9 @@ class MonthlyReportService
             ->keyBy('swk_id');
 
         $soldBySwk = $this->soldLitersBySwk($start, $end);
+        if ($swkIds !== null) {
+            $soldBySwk = array_intersect_key($soldBySwk, array_flip($swkIds));
+        }
 
         $swkRows = $perSwk->map(function ($row) use ($soldBySwk, $price) {
             $volume = (float) $row->volume_l;
@@ -57,6 +62,7 @@ class MonthlyReportService
             ->join('swk', 'swk.id', '=', 'vendors.swk_id')
             ->whereBetween('deposits.device_ts', [$start, $end])
             ->whereNotNull('deposits.vendor_id')
+            ->when($swkIds !== null, fn ($q) => $q->whereIn('vendors.swk_id', $swkIds))
             ->groupBy('vendors.id', 'vendors.code', 'vendors.name', 'swk.code')
             ->selectRaw('vendors.id as vendor_id, vendors.code as vendor_code, vendors.name as vendor_name, swk.code as swk_code')
             ->selectRaw('coalesce(sum(deposits.volume_ml) filter (where deposits.accepted), 0) / 1000.0 as volume_l')

@@ -18,6 +18,7 @@ beforeEach(function () {
     $this->seed(DemoSeeder::class);
 
     Route::middleware(['web'])->get('/_test/export/{dataset}', ExportController::class);
+    $this->actingAs(\App\Models\User::query()->where('role', 'admin')->firstOrFail());
 });
 
 it('mengamankan sel CSV dari formula injection', function () {
@@ -93,4 +94,28 @@ it('menolak dataset tak dikenal dan meng-escape kode berbahaya saat unduh', func
     $content = $this->get('/_test/export/deposits?vendor_id='.$vendor->id)->assertOk()->streamedContent();
 
     expect($content)->toContain("'=HYPERLINK");
+});
+
+// Review PR #1 F3: operator hanya boleh mengekspor SWK miliknya.
+it('membatasi ekspor dan laporan bulanan operator ke SWK miliknya', function () {
+    $operator = \App\Models\User::query()->where('email', 'operator@jelantahsync.test')->firstOrFail();
+    $operator->forceFill(['email_verified_at' => now()])->save();
+    $own = $operator->swks()->pluck('code')->all();
+    $this->actingAs($operator);
+
+    foreach (['deposits' => 2, 'monthly-report' => 1, 'swk-metrics' => 0] as $dataset => $swkCol) {
+        $lines = array_map('str_getcsv', array_filter(explode("\n", $this->get("/exports/{$dataset}")->assertOk()->streamedContent())));
+        $codes = array_unique(array_column(array_slice($lines, 1), $swkCol));
+
+        expect(array_diff($codes, $own))->toBe([], "{$dataset} bocor ke SWK lain");
+    }
+
+    $allowed = \App\Models\Device::query()->whereIn('swk_id', $operator->swks()->pluck('swk.id'))->pluck('code')->all();
+    $anomalyLines = array_map('str_getcsv', array_filter(explode("\n", $this->get('/exports/anomalies')->streamedContent())));
+    foreach (array_slice($anomalyLines, 1) as $row) {
+        expect($row[4] === '' || in_array($row[4], $allowed, true))->toBeTrue();
+    }
+
+    expect(\Livewire\Livewire::test(\App\Livewire\Pages\MonthlyReport::class)->get('report')['swk'])
+        ->each(fn ($row) => $row->swk_code->toBeIn($own));
 });

@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Anomaly;
 use App\Models\Deposit;
+use App\Models\Device;
+use App\Models\Vendor;
 use Generator;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -27,8 +29,11 @@ class CsvExportService
         return in_array($dataset, self::DATASETS, true);
     }
 
-    /** @param array<string, mixed> $filters */
-    public function download(string $dataset, array $filters = []): StreamedResponse
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  list<int>|null  $swkIds  SWK yang boleh diekspor; null = semua (admin)
+     */
+    public function download(string $dataset, array $filters = [], ?array $swkIds = null): StreamedResponse
     {
         if (! $this->supports($dataset)) {
             throw new \InvalidArgumentException("Dataset ekspor tidak dikenal: {$dataset}");
@@ -37,10 +42,10 @@ class CsvExportService
         $filename = $dataset.'-'.Carbon::now()->timezone(config('jelantahsync.timezone.display'))->format('Ymd-His').'.csv';
 
         return response()->streamDownload(
-            function () use ($dataset, $filters): void {
+            function () use ($dataset, $filters, $swkIds): void {
                 $out = fopen('php://output', 'w');
 
-                foreach ($this->rows($dataset, $filters) as $row) {
+                foreach ($this->rows($dataset, $filters, $swkIds) as $row) {
                     fputcsv($out, array_map($this->cell(...), $row), ',', '"', '');
                 }
 
@@ -60,7 +65,7 @@ class CsvExportService
      * @param  array<string, mixed>  $filters
      * @return Generator<int, list<mixed>>
      */
-    public function rows(string $dataset, array $filters = []): Generator
+    public function rows(string $dataset, array $filters = [], ?array $swkIds = null): Generator
     {
         yield match ($dataset) {
             'deposits' => ['id', 'device_code', 'swk_code', 'vendor_code', 'device_ts_wib', 'weight_g', 'volume_ml', 'density', 'water_detected', 'accepted', 'reject_reason', 'points'],
@@ -73,10 +78,10 @@ class CsvExportService
         $tz = config('jelantahsync.timezone.display');
 
         match ($dataset) {
-            'deposits' => yield from $this->depositRows($filters, $tz),
-            'anomalies' => yield from $this->anomalyRows($filters, $tz),
-            'monthly-report' => yield from $this->monthlyRows($filters),
-            'swk-metrics' => yield from $this->metricRows(),
+            'deposits' => yield from $this->depositRows($filters, $tz, $swkIds),
+            'anomalies' => yield from $this->anomalyRows($filters, $tz, $swkIds),
+            'monthly-report' => yield from $this->monthlyRows($filters, $swkIds),
+            'swk-metrics' => yield from $this->metricRows($swkIds),
         };
     }
 
@@ -105,9 +110,10 @@ class CsvExportService
     }
 
     /** @param array<string, mixed> $filters */
-    private function depositRows(array $filters, string $tz): Generator
+    private function depositRows(array $filters, string $tz, ?array $swkIds): Generator
     {
         $query = Deposit::query()
+            ->when($swkIds !== null, fn ($q) => $q->whereIn('device_id', Device::query()->whereIn('swk_id', $swkIds)->select('id')))
             ->with(['device.swk:id,code', 'vendor:id,code'])
             ->when(! empty($filters['device_id']), fn ($q) => $q->where('device_id', (int) $filters['device_id']))
             ->when(! empty($filters['vendor_id']), fn ($q) => $q->where('vendor_id', (int) $filters['vendor_id']))
@@ -137,9 +143,12 @@ class CsvExportService
     }
 
     /** @param array<string, mixed> $filters */
-    private function anomalyRows(array $filters, string $tz): Generator
+    private function anomalyRows(array $filters, string $tz, ?array $swkIds): Generator
     {
         $query = Anomaly::query()
+            ->when($swkIds !== null, fn ($q) => $q->where(fn ($w) => $w
+                ->whereIn('device_id', Device::query()->whereIn('swk_id', $swkIds)->select('id'))
+                ->orWhereIn('vendor_id', Vendor::query()->whereIn('swk_id', $swkIds)->select('id'))))
             ->with(['device:id,code', 'vendor:id,code'])
             ->when(! empty($filters['status']), fn ($q) => $q->where('status', (string) $filters['status']))
             ->when(! empty($filters['code']), fn ($q) => $q->where('code', (string) $filters['code']))
@@ -163,10 +172,10 @@ class CsvExportService
     }
 
     /** @param array<string, mixed> $filters */
-    private function monthlyRows(array $filters): Generator
+    private function monthlyRows(array $filters, ?array $swkIds): Generator
     {
         $month = ! empty($filters['month']) ? Carbon::parse((string) $filters['month']) : Carbon::now();
-        $report = $this->reports->build($month);
+        $report = $this->reports->build($month, $swkIds);
 
         foreach ($report['swk'] as $row) {
             yield [
@@ -182,9 +191,13 @@ class CsvExportService
         }
     }
 
-    private function metricRows(): Generator
+    private function metricRows(?array $swkIds): Generator
     {
         foreach ($this->dashboard->swkMetricsWeekly() as $row) {
+            if ($swkIds !== null && ! in_array((int) $row->swk_id, $swkIds, true)) {
+                continue;
+            }
+
             yield [
                 $row->swk_code,
                 $row->swk_name,

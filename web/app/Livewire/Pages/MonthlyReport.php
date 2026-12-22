@@ -24,6 +24,7 @@ class MonthlyReport extends Component
     {
         $this->report = app(MonthlyReportService::class)->build(
             \Illuminate\Support\Carbon::parse($this->month.'-01'),
+            auth()->user()->visibleSwkIds(),
         );
     }
 
