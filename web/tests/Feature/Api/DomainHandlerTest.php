@@ -159,3 +159,25 @@ it('hanya memproses event accepted; event rejected tetap tersimpan tanpa baris d
         ->and(DB::table('device_events')->where('ingest_status', 'rejected')->count())->toBe(1)
         ->and(Device::query()->where('code', 'JS-SWK-001')->firstOrFail()->last_seen_at)->not->toBeNull();
 });
+
+// Review PR #1 F2: validasi silang kartu collector + tombol drain.
+it('tidak mencatat pickup bila drain tanpa kartu collector aktif atau tanpa tombol', function (array $override) {
+    jsSend([jsDrain(1, $override)])->assertOk()->assertJsonPath('ack', [1]);
+
+    expect(Pickup::query()->count())->toBe(0)
+        ->and(Anomaly::query()->where('code', 'DRAIN_UNAUTHORIZED')->count())->toBe(1);
+})->with([
+    'kartu pedagang' => [['card_uid' => '04A10001']],
+    'kartu tak dikenal' => [['card_uid' => 'DEADBEEF']],
+    'tombol tidak ditekan' => [['button_pressed' => false]],
+    'tombol tidak dikirim' => [['button_pressed' => null]],
+]);
+
+it('tidak mencatat pickup bila kartu collector dinonaktifkan', function () {
+    Card::query()->where('uid_hash', Card::hashUid('04FF0011'))->update(['is_active' => false]);
+
+    jsSend([jsDrain(1)])->assertOk();
+
+    expect(Pickup::query()->count())->toBe(0)
+        ->and(Anomaly::query()->where('code', 'DRAIN_UNAUTHORIZED')->exists())->toBeTrue();
+});

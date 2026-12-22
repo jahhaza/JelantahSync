@@ -148,6 +148,22 @@ class EventRecorder
         // Drain tanpa penurunan level >= ambang = indikasi drain palsu.
         $this->anomalies->drainNoLevelDrop($device, $before, $after);
 
+        // FR-62: pengangkutan sah = kartu collector aktif + tombol drain + level turun.
+        // Tanpa kartu collector aktif atau tombol, tidak dihitung sebagai pickup.
+        $buttonPressed = ($raw['button_pressed'] ?? false) === true;
+        if (! $collector || ! $card->is_active || ! $buttonPressed) {
+            $this->anomalies->open('DRAIN_UNAUTHORIZED', 'high', $device->id, null, [
+                'seq' => $event->seq,
+                'card_role' => $card?->holder_type,
+                'card_active' => $card?->is_active,
+                'button_pressed' => $buttonPressed,
+                'level_before_pct' => $before,
+                'level_after_pct' => $after,
+            ]);
+
+            return;
+        }
+
         // FR-62: cocokkan dengan stop rencana pada hari yang sama (WIB).
         $stop = $this->pickups->matchRouteStop($device, $event->deviceTs);
 
