@@ -32,7 +32,7 @@ class EventIngestor
     ): IngestResult {
         $result = new IngestResult;
         $source = $adapter->source($device);
-        $isSimulated = $source !== 'physical';
+        $isSimulated = in_array($source, ['simulator', 'wokwi'], true);
         $receivedAt = Carbon::now();
 
         $maxBefore = DB::table('device_events')->where('device_id', $device->id)->max('seq');
@@ -53,17 +53,27 @@ class EventIngestor
             $deviceTs = $event->deviceTs ?? $receivedAt->copy();
             $json = json_encode($event->raw, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
 
-            $eventId = $this->insertEvent(
-                $device,
-                $event->seq,
-                (string) ($event->type ?? 'unknown'),
-                $deviceTs,
-                $receivedAt,
-                $json,
-                $source,
-                $isSimulated,
-                $valid ? 'accepted' : 'rejected',
-            );
+            // Event mentah + tabel domain dalam satu transaksi: bila handler gagal,
+            // event ikut batal sehingga kiriman ulang diproses lagi, bukan dianggap duplikat.
+            $eventId = DB::transaction(function () use ($device, $event, $deviceTs, $receivedAt, $json, $source, $isSimulated, $valid) {
+                $id = $this->insertEvent(
+                    $device,
+                    $event->seq,
+                    (string) ($event->type ?? 'unknown'),
+                    $deviceTs,
+                    $receivedAt,
+                    $json,
+                    $source,
+                    $isSimulated,
+                    $valid ? 'accepted' : 'rejected',
+                );
+
+                if ($valid && $id !== null) {
+                    $this->recorder->record($device, $id, $event);
+                }
+
+                return $id;
+            });
 
             if (! $valid) {
                 $result->addRejected($event->seq);
@@ -76,7 +86,6 @@ class EventIngestor
             }
 
             $result->addAck($event->seq);
-            $this->recorder->record($device, $eventId, $event);
 
             if ($event->type === 'telemetry' && isset($event->raw['rssi'])) {
                 $rssiLast = (int) $event->raw['rssi'];
