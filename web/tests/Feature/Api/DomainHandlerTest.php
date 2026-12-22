@@ -16,13 +16,6 @@ beforeEach(function () {
     $this->seed();
 });
 
-function jsSend(array $events, array $extra = [])
-{
-    $body = jsSyncBody($events, $extra);
-
-    return test()->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body);
-}
-
 it('menyimpan deposit accepted dengan poin server dan ledger', function () {
     jsSend([jsDeposit(1)])->assertOk()->assertJsonPath('ack', [1]);
 

@@ -74,6 +74,14 @@ function jsDrain(int $seq, array $override = []): array
     ], $override);
 }
 
+/** Kirim batch ke endpoint sync JS-SWK-001 dengan tanda tangan test vector. */
+function jsSend(array $events, array $extra = [])
+{
+    $body = jsSyncBody($events, $extra);
+
+    return test()->call('POST', '/api/v1/devices/JS-SWK-001/sync', [], [], [], jsHeaders($body), $body);
+}
+
 function jsDevice(): Device
 {
     return Device::query()->where('code', 'JS-SWK-001')->firstOrFail();

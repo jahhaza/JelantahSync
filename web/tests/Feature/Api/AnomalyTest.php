@@ -154,3 +154,28 @@ it('mendukung jam operasional yang melewati tengah malam', function () {
 
     expect(Anomaly::query()->where('code', 'DEVICE_OFFLINE')->where('device_id', $device->id)->count())->toBe(0);
 })->group('openhours');
+
+// Review PR #1 F11: skor-z memakai riwayat pedagang itu sendiri (PRD 5.9).
+it('DEPOSIT_OUTLIER tidak memakai riwayat pedagang lain', function () {
+    $samples = [];
+    for ($i = 1; $i <= 10; $i++) {
+        $samples[] = jsDeposit($i, ['volume_ml' => 400 + $i * 100]); // pedagang A (04A10001)
+    }
+    jsSend($samples)->assertOk();
+
+    // Pedagang B baru punya satu setoran: belum cukup data walau mesinnya sama.
+    jsSend([jsDeposit(11, ['card_uid' => '04A10002', 'volume_ml' => 5000])])->assertOk();
+
+    expect(Anomaly::query()->where('code', 'DEPOSIT_OUTLIER')->count())->toBe(0);
+});
+
+it('WATER_REJECT_REPEAT tetap terdeteksi untuk data offline yang dikirim terlambat', function () {
+    $reject = fn (int $seq, string $ts) => jsDeposit($seq, [
+        'ts' => $ts, 'accepted' => false, 'water_detected' => true, 'reject_reason' => 'WATER',
+    ]);
+
+    // Tiga penolakan dalam 7 hari, tetapi baru terkirim sebulan kemudian.
+    jsSend([$reject(1, '2026-11-01T10:00:00+07:00'), $reject(2, '2026-11-03T10:00:00+07:00'), $reject(3, '2026-11-05T10:00:00+07:00')])->assertOk();
+
+    expect(Anomaly::query()->where('code', 'WATER_REJECT_REPEAT')->count())->toBe(1);
+});

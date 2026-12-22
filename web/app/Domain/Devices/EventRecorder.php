@@ -102,7 +102,7 @@ class EventRecorder
 
         if (! $accepted) {
             if ($deposit->reject_reason === 'WATER') {
-                $this->anomalies->waterRejectRepeat($device, $vendor);
+                $this->anomalies->waterRejectRepeat($device, $vendor, $deposit->device_ts);
             }
 
             return;

@@ -42,15 +42,17 @@ class AnomalyService
     }
 
     /** ≥ N penolakan WATER dalam 7 hari per device+pedagang. */
-    public function waterRejectRepeat(Device $device, ?Vendor $vendor): void
+    public function waterRejectRepeat(Device $device, ?Vendor $vendor, ?\DateTimeInterface $at = null): void
     {
-        $since = Carbon::now()->subDays((int) config('jelantahsync.anomaly.water_reject_days'));
+        // Jendela dihitung dari waktu setoran, supaya data offline yang terlambat tetap terdeteksi.
+        $until = Carbon::parse($at ?? Carbon::now());
+        $since = $until->copy()->subDays((int) config('jelantahsync.anomaly.water_reject_days'));
 
         $count = Deposit::query()
             ->where('device_id', $device->id)
             ->where('vendor_id', $vendor?->id)
             ->where('reject_reason', 'WATER')
-            ->where('device_ts', '>=', $since)
+            ->whereBetween('device_ts', [$since, $until])
             ->count();
 
         if ($count >= (int) config('jelantahsync.anomaly.water_reject_repeat')) {
@@ -66,10 +68,18 @@ class AnomalyService
     {
         $minSamples = (int) config('jelantahsync.anomaly.deposit_outlier_min_samples');
 
+        // PRD 5.9: skor-z terhadap riwayat pedagang, bukan seluruh mesin.
+        if ($vendor === null) {
+            return;
+        }
+
+        // shortcut: hanya 100 setoran terakhir agar ingest tidak melambat; naikkan bila pedagang jarang setor.
         $history = Deposit::query()
-            ->where('device_id', $device->id)
+            ->where('vendor_id', $vendor->id)
             ->where('accepted', true)
             ->whereKeyNot($deposit->id)
+            ->latest('device_ts')
+            ->limit(100)
             ->pluck('volume_ml')
             ->map(fn ($v) => (float) $v);
 
