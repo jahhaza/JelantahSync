@@ -1,6 +1,8 @@
 <?php
 
 use App\Livewire\Actions\Logout;
+use App\Models\Anomaly;
+use App\Support\Format;
 use Livewire\Volt\Component;
 
 new class extends Component
@@ -15,47 +17,74 @@ new class extends Component
         $this->redirect('/', navigate: true);
     }
 
-    /** Menu per kelompok: [label, rute, pola aktif, ikon]. Hak akses tetap dijaga policy tiap halaman. */
+    /**
+     * Isi menu: [label, ikon, rute, pola aktif] atau grup [label, ikon, 'isi' => [[label, rute, pola aktif], ...]].
+     * Hak akses tetap dijaga policy tiap halaman.
+     */
     public function with(): array
     {
-        $role = auth()->user()->role;
+        $user = auth()->user();
 
-        if ($role === 'collector') {
-            return ['groups' => ['' => [
+        if ($user->role === 'collector') {
+            return ['anomali' => 0, 'menu' => [
                 ['Beranda', 'dashboard', 'dashboard', 'dashboard'],
-                ['Rencana Angkut', 'routes.index', 'routes.*', 'truck'],
-            ]]];
+                ['Rencana Angkut', 'truck', 'routes.index', 'routes.*'],
+            ]];
         }
 
-        $admin = $role === 'admin';
+        $admin = $user->isAdmin();
 
-        return ['groups' => [
-            'Pantau' => [
+        return [
+            // Cakupan sama dengan halaman Anomali: operator hanya SWK miliknya.
+            'anomali' => Anomaly::open()
+                ->unless($admin, fn ($q) => $q->whereHas('device', fn ($d) => $d->whereIn('swk_id', $user->swks()->select('swk_id'))))
+                ->count(),
+            'menu' => [
                 ['Dashboard', 'dashboard', 'dashboard', 'dashboard'],
-                ['Mesin', 'devices.index', 'devices.*', 'device'],
-                ['Anomali', 'anomalies.index', 'anomalies.*', 'alert'],
+                ['Mesin', 'device', 'devices.index', 'devices.*'],
+                ['Anomali', 'alert', 'anomalies.index', 'anomalies.*'],
+                ['Pengangkutan', 'truck', 'isi' => array_filter([
+                    ['Rencana Angkut', 'routes.index', 'routes.*'],
+                    $admin ? ['Batch', 'batches.index', 'batches.*'] : null,
+                    $admin ? ['Offtaker', 'offtakers.index', 'offtakers.*'] : null,
+                ])],
+                ['Data master', 'layers', 'isi' => [
+                    ['SWK', 'swk.index', 'swk.*'],
+                    ['Pedagang', 'vendors.index', 'vendors.*'],
+                    ['Kartu', 'cards.index', 'cards.*'],
+                ]],
+                ['Evaluasi', 'chart', 'isi' => array_filter([
+                    ['Laporan', 'reports.monthly', 'reports.*'],
+                    ['Metrik SWK', 'metrics.index', 'metrics.*'],
+                    ['Rekomendasi Kebijakan', 'recommendations.index', 'recommendations.*'],
+                    $admin ? ['Audit Log', 'audit-logs.index', 'audit-logs.*'] : null,
+                ])],
             ],
-            'Pengangkutan' => array_filter([
-                ['Rencana Angkut', 'routes.index', 'routes.*', 'truck'],
-                $admin ? ['Batch', 'batches.index', 'batches.*', 'batch'] : null,
-                $admin ? ['Offtaker', 'offtakers.index', 'offtakers.*', 'building'] : null,
-            ]),
-            'Data master' => [
-                ['SWK', 'swk.index', 'swk.*', 'pin'],
-                ['Pedagang', 'vendors.index', 'vendors.*', 'users'],
-                ['Kartu', 'cards.index', 'cards.*', 'card'],
-            ],
-            'Evaluasi' => array_filter([
-                ['Laporan', 'reports.monthly', 'reports.*', 'report'],
-                ['Metrik SWK', 'metrics.index', 'metrics.*', 'chart'],
-                ['Rekomendasi Kebijakan', 'recommendations.index', 'recommendations.*', 'idea'],
-                $admin ? ['Audit Log', 'audit-logs.index', 'audit-logs.*', 'history'] : null,
-            ]),
-        ]];
+        ];
     }
 }; ?>
 
-<div x-data="{ open: false }" x-on:keydown.escape.window="open = false">
+<div x-data="{
+        open: false,
+        grup: [...$el.querySelectorAll('[data-grup][aria-expanded=true]')].map((b) => b.dataset.grup),
+        terlipat: document.documentElement.hasAttribute('data-lipat'),
+        simpan(kunci, nilai) { try { localStorage.setItem(kunci, nilai) } catch {} },
+        lipat() {
+            this.terlipat = document.documentElement.toggleAttribute('data-lipat');
+            this.simpan('menu-lipat', this.terlipat ? '1' : '');
+        },
+        tekanGrup(nama, li) {
+            {{-- Saat terlipat isi grup ada di panel melayang, bukan di accordion. --}}
+            if (this.terlipat && matchMedia('(min-width: 1280px)').matches) return li.querySelector('.menu-melayang a').focus();
+            this.grup = this.grup.includes(nama) ? this.grup.filter((g) => g !== nama) : [...this.grup, nama];
+            this.simpan('menu-grup', JSON.stringify(this.grup));
+        },
+        letak(li) {
+            const panel = li.querySelector('.menu-melayang');
+            li.removeAttribute('data-senyap');
+            panel.style.top = Math.min(li.getBoundingClientRect().top, innerHeight - panel.offsetHeight - 8) + 'px';
+        },
+     }" x-on:keydown.escape.window="open = false">
     <div class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-2 text-navy-950 xl:hidden">
         <button type="button" x-on:click="open = true" :aria-expanded="open" aria-controls="menu" aria-label="{{ __('Buka menu') }}" class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-slate-100">
             <x-icon name="menu" class="h-6 w-6" />
@@ -67,44 +96,78 @@ new class extends Component
 
     <div x-show="open" x-cloak x-transition.opacity.duration.200ms x-on:click="open = false" class="fixed inset-0 z-40 bg-navy-950/50 xl:hidden"></div>
 
-    <aside id="menu" class="fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-slate-200 bg-white text-slate-700 transition-[transform,visibility] duration-200 xl:visible xl:translate-x-0"
-           :class="open ? 'visible translate-x-0' : 'invisible -translate-x-full'">
-        <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[68px] shrink-0 items-center gap-3 px-4 text-lg font-bold tracking-tight text-navy-950">
-            <x-application-logo class="h-8 w-8" />JelantahSync
+    <aside id="menu" x-trap.noscroll="open" :class="open && 'menu-buka'">
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] shrink-0 items-center gap-3 overflow-hidden px-5 font-bold tracking-tight text-navy-950 focus-visible:-outline-offset-2">
+            <x-application-logo class="h-8 w-8 shrink-0" /><span class="menu-label">JelantahSync</span>
         </a>
+        <button type="button" x-on:click="lipat()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
+                class="absolute -right-3 top-6 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-navy-800 shadow-panel transition-colors duration-200 hover:bg-navy-50 xl:flex">
+            <x-icon name="next" class="menu-panah h-4 w-4" />
+        </button>
 
-        <nav aria-label="{{ __('Menu utama') }}" class="flex-1 overflow-y-auto px-2 pb-4">
-            @foreach ($groups as $group => $items)
-                @if ($group)
-                    <p class="px-3 pb-1 pt-3 text-xs font-medium text-slate-500">{{ $group }}</p>
-                @endif
-                @foreach ($items as [$label, $to, $pattern, $icon])
-                    @php($active = request()->routeIs($pattern))
-                    <a href="{{ route($to) }}" wire:navigate @if ($active) aria-current="page" @endif
-                       class="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-200 xl:min-h-[34px] {{ $active ? 'bg-navy-50 font-semibold text-navy-800' : 'hover:bg-slate-100 hover:text-slate-900' }}">
-                        <x-icon :name="$icon" />{{ $label }}
-                    </a>
+        <nav aria-label="{{ __('Menu utama') }}" class="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
+            <ul class="space-y-1">
+                @foreach ($menu as $m)
+                    @php([$label, $icon] = $m)
+                    <li x-on:mouseenter="letak($el)" x-on:focusin="letak($el)" x-on:keydown.escape="$el.setAttribute('data-senyap', '')">
+                        @isset($m['isi'])
+                            @php($aktif = request()->routeIs(...array_column($m['isi'], 2)))
+                            <button type="button" data-grup="{{ $label }}" x-on:click="tekanGrup(@js($label), $el.parentElement)" aria-expanded="{{ $aktif ? 'true' : 'false' }}" :aria-expanded="grup.includes(@js($label))"
+                                    aria-controls="grup-{{ Str::slug($label) }}" class="menu-baris {{ $aktif ? 'menu-grup-aktif' : '' }}">
+                                <x-icon :name="$icon" /><span class="menu-label flex-1 text-left">{{ $label }}</span><x-icon name="next" class="menu-label menu-panah-grup h-4 w-4" />
+                            </button>
+                            <div id="grup-{{ Str::slug($label) }}" class="menu-isi">
+                                <ul>
+                                    @foreach ($m['isi'] as [$teks, $to, $pattern])
+                                        <li><a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-baris menu-anak"><span class="menu-label">{{ $teks }}</span></a></li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <div class="menu-melayang">
+                                <div class="panel w-56 p-1">
+                                    <p class="px-3 py-2 text-xs font-medium text-slate-600">{{ $label }}</p>
+                                    @foreach ($m['isi'] as [$teks, $to, $pattern])
+                                        <a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-item">{{ $teks }}</a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @else
+                            @php($jumlah = $label === 'Anomali' ? $anomali : 0)
+                            <a href="{{ route($m[2]) }}" wire:navigate @if (request()->routeIs($m[3])) aria-current="page" @endif class="menu-baris">
+                                <x-icon :name="$icon" /><span class="menu-label flex-1">{{ $label }}</span>
+                                @if ($jumlah)
+                                    <span class="menu-titik" aria-hidden="true"></span>
+                                    <span class="menu-label rounded-full bg-status-red px-2 text-xs font-semibold leading-6 text-white">{{ Format::angka($jumlah) }}<span class="sr-only"> {{ __('anomali terbuka') }}</span></span>
+                                @endif
+                            </a>
+                            <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ $label }}{{ $jumlah ? ', '.Format::angka($jumlah).' '.__('terbuka') : '' }}</div></div>
+                        @endisset
+                    </li>
                 @endforeach
-            @endforeach
+            </ul>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-1 border-t border-slate-200 p-2">
-            <a href="{{ route('profile') }}" wire:navigate class="flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-1 transition-colors duration-200 hover:bg-slate-100">
-                <x-icon name="user" />
-                <span class="min-w-0">
-                    <span class="block truncate text-sm font-semibold text-slate-900" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name"></span>
-                    <span class="block text-xs text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>
-                </span>
-            </a>
-            <button type="button" wire:click="logout" aria-label="{{ __('Keluar') }}" title="{{ __('Keluar') }}" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900">
-                <x-icon name="logout" />
-            </button>
-        </div>
+        <ul class="shrink-0 space-y-1 border-t border-slate-200 px-3 py-2">
+            <li x-on:mouseenter="letak($el)" x-on:focusin="letak($el)" x-on:keydown.escape="$el.setAttribute('data-senyap', '')">
+                <a href="{{ route('profile') }}" wire:navigate @if (request()->routeIs('profile')) aria-current="page" @endif class="menu-baris py-1">
+                    <x-icon name="user" />
+                    <span class="menu-label">
+                        <span class="block text-sm font-semibold text-slate-900" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name">{{ auth()->user()->name }}</span>
+                        <span class="block text-xs font-normal text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>
+                    </span>
+                </a>
+                <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Profil') }} {{ auth()->user()->name }}</div></div>
+            </li>
+            <li x-on:mouseenter="letak($el)" x-on:focusin="letak($el)" x-on:keydown.escape="$el.setAttribute('data-senyap', '')">
+                <button type="button" wire:click="logout" class="menu-baris"><x-icon name="logout" /><span class="menu-label">{{ __('Keluar') }}</span></button>
+                <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Keluar') }}</div></div>
+            </li>
+        </ul>
     </aside>
 
     @if (auth()->user()->role === 'collector')
         <nav aria-label="{{ __('Menu cepat') }}" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-slate-300 bg-white pb-[env(safe-area-inset-bottom)] xl:hidden">
-            @foreach ($groups[''] as [$label, $to, $pattern, $icon])
+            @foreach ($menu as [$label, $icon, $to, $pattern])
                 @php($active = request()->routeIs($pattern))
                 <a href="{{ route($to) }}" wire:navigate @if ($active) aria-current="page" @endif
                    class="flex min-h-[60px] flex-col items-center justify-center gap-1 border-t-4 text-xs {{ $active ? 'border-navy-800 font-semibold text-navy-900' : 'border-transparent text-slate-600' }}">

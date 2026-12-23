@@ -70,3 +70,22 @@ it('metrik SWK bisa dicari dan disortir tanpa teks teknis', function () {
             && $r->pluck('urut.liter')->all() === $r->pluck('urut.liter')->sortDesc()->values()->all())
         ->set('search', 'tidak-ada-swk-ini')->assertSee('Tidak ada metrik yang cocok');
 });
+
+it('menu samping: badge anomali sesuai hak akses dan grup halaman aktif terbuka', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $this->seed(\Database\Seeders\DemoSeeder::class);
+    $operator = User::where('email', 'operator@jelantahsync.test')->firstOrFail();
+    $milik = $operator->swks->pluck('id');
+    $punya = \App\Models\Device::whereIn('swk_id', $milik)->firstOrFail();
+    $lain = \App\Models\Device::whereNotIn('swk_id', $milik)->first();
+    \App\Models\Anomaly::query()->update(['status' => 'selesai']);
+    foreach (array_filter([$punya, $punya, $lain]) as $d) {
+        \App\Models\Anomaly::create(['device_id' => $d->id, 'code' => 'SEQ_GAP', 'severity' => 'low', 'status' => 'terbuka', 'detail' => []]);
+    }
+
+    $this->actingAs($operator)->get('/metrics')->assertOk()
+        ->assertSeeInOrder(['data-grup="Pengangkutan"', 'aria-expanded="false"', 'data-grup="Evaluasi"', 'aria-expanded="true"'], false)
+        ->assertSee('Anomali, 2 terbuka')->assertDontSee('Audit Log');
+    $this->actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail())->get('/metrics')
+        ->assertSee('Anomali, '.\App\Models\Anomaly::open()->count().' terbuka')->assertSee('Audit Log');
+});

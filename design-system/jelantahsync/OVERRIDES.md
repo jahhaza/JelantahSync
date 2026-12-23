@@ -34,8 +34,9 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **Jarak**: kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
 - **SIMULASI**: satu penanda di header. Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, dan popup peta menulis SIMULASI pada mesin simulasi.
 - **Tabel**: bergulir bersama halaman, header menempel, angka rata kanan. Nilai yang sama untuk hampir semua baris tidak ditulis di tabel, hanya di detail.
-- **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px.
+- **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px (260px, atau 72px saat dilipat), di bawahnya menjadi laci.
 - **Dashboard**: peta memenuhi layar sampai bawah, panel mengambang berisi satu daftar bertab, maksimal 5 item.
 - **Gerak**: hanya hover, pergantian tab, buka-tutup, dan indikator memuat. 150 ms untuk yang muncul, 200 ms untuk warna dan buka-tutup, CSS saja. `prefers-reduced-motion` mematikan semuanya, termasuk geseran peta.
 - **Animasi halaman** (`web/resources/js/motion.js`, GSAP dan Lenis): `data-masuk` untuk elemen yang muncul saat halaman dibuka, `data-gulir` pada pembungkus halaman panjang (Laporan, Rekomendasi Kebijakan, Metrik SWK), `data-muncul` untuk isi di bawah layar pada halaman itu, `card-angkat` untuk kartu yang naik saat hover. Tidak ada yang terulang saat poll atau update Livewire.
 - **Jangan** memberi `data-masuk` pada panel rekomendasi di dashboard: terukur menambah jeda sekitar 200 ms pada kunjungan pertama.
+- **Menu samping**: status lipat ada di `<html data-lipat>` dan `localStorage` (`menu-lipat`, `menu-grup`), dipasang skrip kecil di `layouts/app` sebelum menu digambar. Lebar dan panah beranimasi 300 ms, sisanya 200 ms. Badge merah hanya untuk anomali terbuka.

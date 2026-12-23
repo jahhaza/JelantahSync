@@ -70,6 +70,40 @@
     .lipat > * { min-height: 0; overflow: hidden; }
     .lipat-tutup { grid-template-rows: 0fr; visibility: hidden; }
 
+    /*
+     * Menu samping. Di bawah 1280 px: laci. Mulai 1280 px: 260 px, atau 72 px bila <html data-lipat>.
+     * Jarak ikon ke tepi (12 + 14 px) sama di kedua lebar, jadi ikon tidak bergeser.
+     */
+    #menu { @apply invisible fixed inset-y-0 left-0 z-40 flex w-[260px] -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-700; transition: transform 200ms ease-out, visibility 200ms; }
+    #menu.menu-buka { @apply visible translate-x-0; }
+    .menu-baris { @apply relative flex min-h-[44px] w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg px-[14px] text-sm transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 focus-visible:-outline-offset-2 xl:min-h-[40px]; }
+    .menu-anak { @apply pl-[46px] xl:min-h-[36px]; }
+    .menu-baris[aria-current], .menu-item[aria-current] { @apply bg-navy-50 font-semibold text-navy-800; }
+    .menu-grup-aktif { @apply font-semibold text-navy-800; }
+    .menu-grup-aktif[aria-expanded='false'] { @apply bg-navy-50; }
+    .menu-label { transition: opacity 200ms ease-out, transform 200ms ease-out; }
+    .menu-panah { transform: rotate(180deg); transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+    [aria-expanded='true'] > .menu-panah-grup { transform: rotate(90deg); }
+    .menu-isi { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 200ms ease-out, visibility 200ms; }
+    .menu-isi > ul { min-height: 0; overflow: hidden; }
+    [aria-expanded='true'] + .menu-isi { grid-template-rows: 1fr; visibility: visible; }
+    .menu-titik { @apply absolute left-7 top-2 h-2 w-2 rounded-full bg-status-red opacity-0 ring-2 ring-white; transition: opacity 200ms ease-out; }
+    .menu-melayang { display: none; }
+    @media (min-width: 1280px) {
+        #menu { @apply visible transform-none; transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+        #konten { padding-left: 260px; transition: padding-left 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+        [data-lipat] #menu { width: 72px; }
+        [data-lipat] #konten { padding-left: 72px; }
+        [data-lipat] .menu-label { opacity: 0; transform: translateX(-8px); }
+        [data-lipat] .menu-panah { transform: none; }
+        [data-lipat] .menu-titik { opacity: 1; }
+        [data-lipat] .menu-grup-aktif { @apply bg-navy-50; }
+        [data-lipat] [data-grup] + .menu-isi { grid-template-rows: 0fr; visibility: hidden; }
+        /* Anak dari nav yang bergulir, tetapi diposisikan terhadap #menu, jadi tidak terpotong. Padding kiri menjembatani celah kursor. */
+        [data-lipat] .menu-melayang { display: block; position: absolute; left: 100%; padding-left: 8px; opacity: 0; visibility: hidden; transform: translateX(-8px); transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 200ms; }
+        [data-lipat] li:not([data-senyap]):is(:hover, :has(:focus-visible)) > .menu-melayang { opacity: 1; visibility: visible; transform: none; }
+    }
+
     [popover] { opacity: 0; transform: translateY(-4px); transition: opacity 150ms ease-out, transform 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete; }
     [popover]:popover-open { opacity: 1; transform: none; }
     @starting-style { [popover]:popover-open { opacity: 0; transform: translateY(-4px); } }

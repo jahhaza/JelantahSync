@@ -16,9 +16,12 @@
     <body>
         <a href="#konten" class="btn-primary fixed left-3 top-3 z-50 -translate-y-20 focus:translate-y-0">{{ __('Langsung ke isi halaman') }}</a>
 
+        {{-- Dijalankan sebelum dan sesudah menu digambar, juga tiap pindah halaman, supaya status tersimpan tidak berkedip. --}}
+        <script>try { document.documentElement.toggleAttribute('data-lipat', !! localStorage.getItem('menu-lipat')); } catch {}</script>
         <livewire:layout.navigation />
+        <script>try { JSON.parse(localStorage.getItem('menu-grup') || '[]').forEach((g) => document.querySelector(`[data-grup="${CSS.escape(g)}"]`)?.setAttribute('aria-expanded', 'true')); } catch {}</script>
 
-        <main id="konten" tabindex="-1" class="outline-none xl:pl-60 {{ auth()->user()?->role === 'collector' ? 'pb-20 xl:pb-0' : '' }}">
+        <main id="konten" tabindex="-1" class="outline-none {{ auth()->user()?->role === 'collector' ? 'pb-20 xl:pb-0' : '' }}">
             @if (isset($header))
                 <div class="px-4 pt-5 sm:px-6">{{ $header }}</div>
             @endif

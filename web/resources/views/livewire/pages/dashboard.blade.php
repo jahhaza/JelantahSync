@@ -206,7 +206,14 @@
                       .on('tileerror', () => { if (! ubin) tampil('latar-gagal', true); })
                       .addTo(map);
                     layer = L.featureGroup().addTo(map);
-                    new ResizeObserver(() => map.invalidateSize()).observe(el);
+                    // Sekali setelah ukuran berhenti berubah dan animasi lipat menu selesai. Titik tidak digeser kecuali jendelanya yang berubah.
+                    let tunda, lebar = innerWidth;
+                    const sesuaikan = () => {
+                        if (document.getElementById('konten').getAnimations().length) { tunda = setTimeout(sesuaikan, 50); return; }
+                        map.invalidateSize({ pan: innerWidth !== lebar });
+                        lebar = innerWidth;
+                    };
+                    new ResizeObserver(() => { clearTimeout(tunda); tunda = setTimeout(sesuaikan, 100); }).observe(el);
                     tampil('peta-memuat', false);
                 }
 
