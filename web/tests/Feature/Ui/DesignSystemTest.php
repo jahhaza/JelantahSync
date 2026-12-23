@@ -33,7 +33,7 @@ it('halaman yang sudah dirombak hanya memakai komponen dan skala design system',
             ->not->toMatch('/\btext-(lg|[2-9]xl|\[)/', $page)
             // jarak kelipatan 4 px, tanpa setengah langkah
             ->not->toMatch('/\b(p|m|gap|space)[trblxy]?(-[xy])?-(\d+\.5|5|7|9|10|11|\[)/', $page)
-            ->not->toMatch('/<table|font-mono|number_format|<button[^>]*class="btn/', $page);
+            ->not->toMatch('/<table|<select|font-mono|number_format|<button[^>]*class="btn/', $page);
     }
     expect($checked)->toBeGreaterThan(2);
 });
@@ -47,6 +47,19 @@ it('semua gerak memakai satu durasi: bawaan 250 ms', function () {
         preg_match_all('/duration[-.](\d+)/', file_get_contents($file->getPathname()), $m);
         expect(array_diff($m[1], ['250']))->toBe([], $file->getPathname());
     }
+});
+
+it('dropdown: select asli tetap terhubung ke Livewire, panel desktop memakai nilai yang sama', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $this->seed(\Database\Seeders\DemoSeeder::class);
+    $swk = \App\Models\Swk::orderBy('code')->firstOrFail();
+
+    Livewire::actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail())->test(\App\Livewire\Pages\DeviceIndex::class)
+        ->assertSeeHtml('wire:model.live="swk"')
+        ->assertSeeHtml('popovertarget="pilih-swk"')
+        ->assertSeeHtml('x-text="teks">Semua SWK</span>')
+        ->set('swk', (string) $swk->id)
+        ->assertSeeHtml('x-text="teks">'.e($swk->code.' '.$swk->name).'</span>');
 });
 
 it('format angka dan waktu seragam', function () {

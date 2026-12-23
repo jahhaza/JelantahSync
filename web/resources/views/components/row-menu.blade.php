@@ -1,13 +1,14 @@
 @props(['id', 'label'])
-{{-- Popover bawaan browser: tidak terpotong wadah tabel, tertutup dengan Escape atau klik di luar. --}}
-<button type="button" popovertarget="{{ $id }}" aria-label="{{ $label }}" class="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 lg:h-9 lg:w-9">
+{{-- Popover bawaan browser: tidak terpotong wadah tabel, tertutup dengan Escape atau klik di luar. wire:ignore.self menjaga posisinya saat Livewire memperbarui tabel. --}}
+<button type="button" popovertarget="{{ $id }}" aria-label="{{ $label }}" class="btn-ikon h-11 w-11 lg:h-9 lg:w-9">
     <x-icon name="more" />
 </button>
-<div id="{{ $id }}" popover x-data
-     x-on:beforetoggle="if ($event.newState === 'open') {
-         const r = $el.previousElementSibling.getBoundingClientRect(), naik = r.bottom + 220 > innerHeight;
-         Object.assign($el.style, { inset: 'auto', right: (document.documentElement.clientWidth - r.right) + 'px', top: naik ? 'auto' : r.bottom + 4 + 'px', bottom: naik ? innerHeight - r.top + 4 + 'px' : 'auto' });
-     }"
+<div id="{{ $id }}" popover wire:ignore.self
+     x-data="{ pindah(arah) { const isi = [...$root.querySelectorAll('.menu-item')]; isi.at((isi.indexOf(document.activeElement) + arah) % isi.length).focus(); } }"
+     x-on:beforetoggle="$event.newState === 'open' && letakPanel($el, $el.previousElementSibling, { tinggi: 220, sisi: 'right' })"
+     x-on:toggle="$event.newState === 'open' && $el.querySelector('.menu-item').focus({ preventScroll: true })"
+     x-on:keydown.arrow-down.prevent="pindah(1)" x-on:keydown.arrow-up.prevent="pindah(-1)"
+     x-on:focusout="$event.relatedTarget && ! $el.contains($event.relatedTarget) && $el.hidePopover()"
      x-on:scroll.window.capture.passive="$el.matches(':popover-open') && $el.hidePopover()"
      class="panel m-0 w-52 p-1">
     {{ $slot }}

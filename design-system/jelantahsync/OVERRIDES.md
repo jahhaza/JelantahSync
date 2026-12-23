@@ -24,6 +24,7 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 | Tab berjumlah | `<x-tabs items model active>`, `client` untuk tab tanpa permintaan ke server, `rata` untuk panel sempit (kolom sama lebar, tanpa scroll) |
 | Tangki kecil di baris | `<x-tangki pct status>`, persennya tetap ditulis |
 | Filter | `<x-filters placeholder active>` berisi `<x-select>` |
+| Dropdown | `<x-select wire:model label all options>`: select bawaan di bawah 1024px, panel sendiri di atasnya, kotak cari bila pilihan lebih dari 8. Jangan menulis `<select>` di halaman |
 | Tabel | `<x-table columns sort dir>`, `<x-cell-title>`, `<x-level>`, `<x-row-menu>`, trait `SortsAndPaginates` |
 | Pagination | `<x-pagination page>` |
 | Badge | `<x-status>` untuk kondisi mesin, `<x-badge tone>` untuk yang lain |
@@ -38,9 +39,12 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **Tabel**: bergulir bersama halaman, header menempel, angka rata kanan. Nilai yang sama untuk hampir semua baris tidak ditulis di tabel, hanya di detail.
 - **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px (260px, atau 72px saat dilipat), di bawahnya menjadi laci.
 - **Dashboard**: peta memenuhi layar sampai bawah dengan tile diredupkan, panel mengambang berisi satu daftar bertab, maksimal 5 item. Angka utama di header adalah mesin yang perlu diangkut hari ini. Penanda SIMULASI sekaligus kotak centang untuk menyertakan data simulasi.
-- **Gerak**: satu durasi dan easing untuk semua, `--gerak` di `app.css` (250 ms, bawaan Tailwind juga). Jangan menulis `duration-*` atau `ease-*` di halaman. Utamakan transform dan opacity. `prefers-reduced-motion` mematikan semuanya, termasuk geseran peta.
+- **Gerak**: satu standar, semuanya ease-out, di `app.css`: `--gerak` 250 ms (bawaan Tailwind juga). Pengecualian: panel dropdown dan menu titik tiga buka 150 ms dan tutup 100 ms (fade + skala 0,96 dari arah tombol), efek tekan 100 ms. Jangan menulis `duration-*` atau `ease-*` di halaman. Utamakan transform dan opacity. `prefers-reduced-motion` mematikan semuanya, termasuk geseran peta.
+- **Sorotan bergeser** (`web/resources/js/panel.js`): garis tab dan kartu menu aktif digambar `::after`, lalu digeser dari posisi lama. Jangan memberi `z-index` negatif yang menetap pada menu aktif: item jadi tidak bisa diklik.
+- **Panel melayang** (`popover`): posisinya ditulis JS, jadi wajib `wire:ignore` atau `wire:ignore.self`, supaya poll tidak menghapusnya.
 - **Animasi halaman** (`web/resources/js/motion.js`, GSAP dan Lenis): `data-masuk` untuk elemen yang muncul saat halaman dibuka, `data-gulir` pada pembungkus halaman panjang (Laporan, Rekomendasi Kebijakan, Metrik SWK), `data-muncul` untuk isi di bawah layar pada halaman itu, `card-angkat` untuk kartu yang naik saat hover. Tidak ada yang terulang saat poll atau update Livewire.
 - **Jangan** memberi `data-masuk` pada panel rekomendasi di dashboard: terukur menambah jeda sekitar 200 ms pada kunjungan pertama.
+- **Gaya menu samping**: latar putih; halaman aktif berupa kartu putih (garis tipis dan bayangan `shadow-kartu`), judul grup berlatar `slate-100`, submenu menjorok dan berikon. Tanpa petunjuk pintasan keyboard.
 - **Menu samping**: status lipat ada di `<html data-lipat>` dan `localStorage` (`menu-lipat`), dipasang skrip kecil di `layouts/app` sebelum menu digambar. Hanya grup halaman aktif yang terbuka, dan membuka satu grup menutup yang lain. Badge merah hanya untuk anomali terbuka.
 - **Melipat menu** (`web/resources/js/menu.js`): tata letak dihitung di awal dan akhir saja. Jangan menganimasikan `width` atau `padding`: terukur membuat 10 dari 51 frame lebih lama dari 33 ms. Jangan pula menggeser sel tabel satu per satu; hasilnya lebih lambat lagi.
 - **Peta**: selalu mulai dari 72 px di bawah menu, jadi ukurannya tetap saat menu dilipat. Marker diperbarui di tempat saat poll, tidak dibuat ulang.

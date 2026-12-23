@@ -18,7 +18,7 @@ new class extends Component
     }
 
     /**
-     * Isi menu: [label, ikon, rute, pola aktif] atau grup [label, ikon, 'isi' => [[label, rute, pola aktif], ...]].
+     * Isi menu: [label, ikon, rute, pola aktif] atau grup [label, ikon, 'isi' => [[label, rute, pola aktif, ikon], ...]].
      * Hak akses tetap dijaga policy tiap halaman.
      */
     public function with(): array
@@ -44,20 +44,20 @@ new class extends Component
                 ['Mesin', 'device', 'devices.index', 'devices.*'],
                 ['Anomali', 'alert', 'anomalies.index', 'anomalies.*'],
                 ['Pengangkutan', 'truck', 'isi' => array_filter([
-                    ['Rencana Angkut', 'routes.index', 'routes.*'],
-                    $admin ? ['Batch', 'batches.index', 'batches.*'] : null,
-                    $admin ? ['Offtaker', 'offtakers.index', 'offtakers.*'] : null,
+                    ['Rencana Angkut', 'routes.index', 'routes.*', 'navigate'],
+                    $admin ? ['Batch', 'batches.index', 'batches.*', 'batch'] : null,
+                    $admin ? ['Offtaker', 'offtakers.index', 'offtakers.*', 'building'] : null,
                 ])],
                 ['Data master', 'layers', 'isi' => [
-                    ['SWK', 'swk.index', 'swk.*'],
-                    ['Pedagang', 'vendors.index', 'vendors.*'],
-                    ['Kartu', 'cards.index', 'cards.*'],
+                    ['SWK', 'swk.index', 'swk.*', 'pin'],
+                    ['Pedagang', 'vendors.index', 'vendors.*', 'users'],
+                    ['Kartu', 'cards.index', 'cards.*', 'card'],
                 ]],
                 ['Evaluasi', 'chart', 'isi' => array_filter([
-                    ['Laporan', 'reports.monthly', 'reports.*'],
-                    ['Metrik SWK', 'metrics.index', 'metrics.*'],
-                    ['Rekomendasi Kebijakan', 'recommendations.index', 'recommendations.*'],
-                    $admin ? ['Audit Log', 'audit-logs.index', 'audit-logs.*'] : null,
+                    ['Laporan', 'reports.monthly', 'reports.*', 'report'],
+                    ['Metrik SWK', 'metrics.index', 'metrics.*', 'trend'],
+                    ['Rekomendasi Kebijakan', 'recommendations.index', 'recommendations.*', 'idea'],
+                    $admin ? ['Audit Log', 'audit-logs.index', 'audit-logs.*', 'history'] : null,
                 ])],
             ],
         ];
@@ -112,10 +112,11 @@ new class extends Component
             <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">JelantahSync</div></div>
         </div>
 
-        <nav aria-label="{{ __('Menu utama') }}" class="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
-            <ul class="space-y-1">
+        <nav aria-label="{{ __('Menu utama') }}" class="isolate flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 pt-1">
+            <ul class="space-y-2">
                 @foreach ($menu as $m)
                     @php([$label, $icon] = $m)
+                    @if (isset($m['isi']) && ! isset($menu[$loop->index - 1]['isi']))<li role="separator" class="!my-4 border-t border-slate-200"></li>@endif
                     <li x-bind="tip">
                         @isset($m['isi'])
                             @php($aktif = request()->routeIs(...array_column($m['isi'], 2)))
@@ -124,17 +125,17 @@ new class extends Component
                                 <x-icon :name="$icon" /><span class="menu-label">{{ $label }}</span><span class="menu-ujung"><x-icon name="next" class="menu-panah-grup h-4 w-4" /></span>
                             </button>
                             <div id="grup-{{ Str::slug($label) }}" class="menu-isi">
-                                <ul>
-                                    @foreach ($m['isi'] as [$teks, $to, $pattern])
-                                        <li><a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-baris menu-anak"><span class="menu-label">{{ $teks }}</span></a></li>
+                                <ul class="space-y-1">
+                                    @foreach ($m['isi'] as [$teks, $to, $pattern, $ikon])
+                                        <li><a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-baris menu-anak"><x-icon :name="$ikon" class="h-4 w-4" /><span class="menu-label">{{ $teks }}</span></a></li>
                                     @endforeach
                                 </ul>
                             </div>
                             <div class="menu-melayang">
                                 <div class="panel w-56 p-1">
                                     <p class="px-3 py-2 text-xs font-medium text-slate-600">{{ $label }}</p>
-                                    @foreach ($m['isi'] as [$teks, $to, $pattern])
-                                        <a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-item">{{ $teks }}</a>
+                                    @foreach ($m['isi'] as [$teks, $to, $pattern, $ikon])
+                                        <a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-item"><x-icon :name="$ikon" class="h-4 w-4" />{{ $teks }}</a>
                                     @endforeach
                                 </div>
                             </div>
@@ -154,7 +155,7 @@ new class extends Component
             </ul>
         </nav>
 
-        <ul class="shrink-0 space-y-1 border-t border-slate-200 px-3 py-2">
+        <ul class="isolate shrink-0 space-y-1 border-t border-slate-200 px-3 py-3">
             <li x-bind="tip">
                 <a href="{{ route('profile') }}" wire:navigate @if (request()->routeIs('profile')) aria-current="page" @endif class="menu-baris py-1">
                     <x-icon name="user" />

@@ -4,7 +4,7 @@
  * isinya digeser balik, jadi ikon diam dan teks terpotong tepi menu.
  * Bagian yang lebarnya tetap digeser dengan translate; yang melebar (tabel, kartu) muncul halus di susunan barunya.
  */
-const gerak = { duration: 250, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' };
+const gerak = { duration: 250, easing: 'cubic-bezier(0, 0, 0.2, 1)', fill: 'both' };
 const html = document.documentElement;
 let berjalan = false;
 
@@ -41,9 +41,9 @@ window.lipatMenu = () => {
 
     const munculkan = () => muncul.forEach((el) => el.animate({ opacity: [0, 1] }, { ...gerak, fill: 'none' }));
     const bingkai = document.querySelector('.menu-bingkai');
-    const tepi = [[bingkai, '-188px'], [bingkai.firstElementChild, '188px'], [document.querySelector('.menu-lipat'), '-188px'],
-        // Latar menu aktif ikut tepi, supaya ujungnya tetap membulat.
-        ...[...bingkai.querySelectorAll('.menu-baris[aria-current], .menu-grup-aktif')].map((el) => [el, '-188px', '::after'])];
+    const tepi = [[bingkai, '-188px'], [bingkai.firstElementChild, '188px'], [document.querySelector('.menu-lipat'), '-188px']];
+    // Latar yang terlihat ikut tepi menu, supaya ujung kanannya tetap membulat. Ujung kirinya dijaga CSS ([data-gerak] di app.css).
+    const latar = bingkai.querySelectorAll('.menu-baris[aria-current]:not(.menu-anak), .menu-baris[data-grup]');
     html.toggleAttribute('data-gerak', true);
     // Grup yang terbuka tetap di tempat selama bergerak: isinya memudar dan menu di bawahnya digeser naik.
     const isi = bingkai.querySelector('[data-grup][aria-expanded=true] + .menu-isi');
@@ -52,7 +52,8 @@ window.lipatMenu = () => {
     const animasi = [
         konten.animate([], gerak), // penanda waktu, juga saat tidak ada yang digeser
         ...geser.map(([el, posisi]) => el.animate({ translate: terlipat ? [posisi, '0px 0px'] : ['0px 0px', posisi] }, gerak)),
-        ...tepi.map(([el, x, pseudoElement]) => el.animate({ translate: terlipat ? ['0px 0px', x] : [x, '0px 0px'] }, { ...gerak, pseudoElement })),
+        ...tepi.map(([el, x]) => el.animate({ translate: terlipat ? ['0px 0px', x] : [x, '0px 0px'] }, gerak)),
+        ...[...latar].map((el) => el.animate({ translate: terlipat ? ['0px 0px', '-188px'] : ['-188px', '0px 0px'] }, { ...gerak, pseudoElement: '::after' })),
     ];
     if (isi) animasi.push(isi.animate({ opacity: terlipat ? [1, 0] : [0, 1] }, gerak));
     berjalan = true;
