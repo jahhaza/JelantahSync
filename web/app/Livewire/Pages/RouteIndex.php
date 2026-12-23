@@ -45,7 +45,7 @@ class RouteIndex extends Component
     public function load(): void
     {
         $this->routes = $this->scopedQuery()
-            ->withCount('stops')
+            ->withCount(['stops', 'stops as picked_count' => fn ($q) => $q->where('status', 'picked_up')])
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->get()
@@ -54,6 +54,7 @@ class RouteIndex extends Component
                 'date' => $r->date?->toDateString(),
                 'status' => $r->status,
                 'stops_count' => $r->stops_count,
+                'picked_count' => $r->picked_count,
                 'total_distance_m' => $r->total_distance_m,
                 'baseline_distance_m' => $r->baseline_distance_m,
                 'saving_pct' => $r->saving_pct,
@@ -75,6 +76,6 @@ class RouteIndex extends Component
 
     public function render()
     {
-        return view('livewire.pages.routes.index', ['routes' => $this->routes]);
+        return view('livewire.pages.routes.index', ['routes' => $this->routes])->title('Rencana Angkut');
     }
 }

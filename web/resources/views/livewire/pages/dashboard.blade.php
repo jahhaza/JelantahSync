@@ -1,203 +1,174 @@
+@php
+    $wib = config('jelantahsync.timezone.display');
+    $byDevice = collect($rows)->keyBy('device.id');
+    $pickups = collect($recommendations['pickup_today'])->sortByDesc('level_pct');
+    $fullAt = collect($recommendations['full_in_24h'])->pluck('full_at', 'device_id');
+    $simulasi = collect($rows)->where('simulasi', true)->count();
+@endphp
 <div>
-<h2 class="font-semibold text-xl text-gray-800 leading-tight mb-6">
-    {{ __('Dashboard') }}
-</h2>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<style>
-    #map { height: 520px; width: 100%; border: 1px solid #ddd; border-radius: 8px; }
-</style>
 
-<div class="py-6" wire:poll.30s>
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <!-- Ringkasan status -->
-            <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
-                <div class="px-6 py-4 border-b border-gray-200">
-                    <h3 class="text-lg font-medium text-gray-900">{{ __('Ringkasan SWK') }}</h3>
-                </div>
-                <div class="px-6 py-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-600">{{ __('Total') }}</span>
-                        <span class="text-sm font-medium">{{ count($rows) }}</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-green-600 flex items-center gap-1">
-                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
-                            {{ __('Aman (hijau)') }}
-                        </span>
-                        <span class="text-sm font-medium">{{ $summary['green'] }}</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-yellow-600 flex items-center gap-1">
-                            <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
-                            {{ __('Waspada (kuning)') }}
-                        </span>
-                        <span class="text-sm font-medium">{{ $summary['yellow'] }}</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-red-600 flex items-center gap-1">
-                            <span class="w-3 h-3 rounded-full bg-red-500"></span>
-                            {{ __('Penuh (merah)') }}
-                        </span>
-                        <span class="text-sm font-medium">{{ $summary['red'] }}</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-500 flex items-center gap-1">
-                            <span class="w-3 h-3 rounded-full bg-gray-400"></span>
-                            {{ __('Offline') }}
-                        </span>
-                        <span class="text-sm font-medium">{{ $summary['offline'] }}</span>
+<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('l, j F Y')">
+    <x-slot name="actions">
+        @if ($simulasi)
+            <span class="flex items-center gap-2 text-sm text-slate-700"><x-simulasi />{{ $simulasi }} {{ __('dari') }} {{ count($rows) }} {{ __('mesin') }}</span>
+        @endif
+        <label for="include-simulation" class="flex min-h-[44px] items-center gap-2 px-2 text-sm">
+            <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-5 w-5 rounded border-slate-400 text-navy-800 focus:ring-navy-500" />
+            {{ __('Sertakan data simulasi') }}
+        </label>
+        <a href="{{ route('exports', ['dataset' => 'deposits']) }}" class="btn-secondary"><x-icon name="download" />{{ __('Ekspor Setoran (CSV)') }}</a>
+    </x-slot>
+
+    <div class="grid gap-4 lg:grid-cols-[minmax(340px,5fr)_7fr]" wire:poll.30s id="recommendations">
+        <div class="flex flex-col gap-4 lg:h-[580px]">
+        <section class="card flex flex-col overflow-hidden lg:max-h-[400px]" aria-labelledby="judul-angkut">
+            <div class="bg-navy-900 p-4 text-white">
+                <p class="text-sm text-navy-100">{{ __('Rekomendasi Hari Ini') }}</p>
+                <div class="mt-1 flex items-center gap-4">
+                    <span class="font-mono text-5xl font-semibold leading-none">{{ $pickups->count() }}</span>
+                    <div>
+                        <h2 id="judul-angkut" class="text-white">{{ __('Perlu diangkut hari ini') }}</h2>
+                        <p class="text-sm text-navy-100">{{ __('Perkiraan muatan') }} {{ number_format($pickups->sum('load_l'), 0, ',', '.') }} L</p>
                     </div>
                 </div>
+                <a href="{{ route('routes.index') }}" wire:navigate class="btn mt-4 w-full bg-white text-navy-900 hover:bg-navy-100 focus-visible:outline-white"><x-icon name="truck" />{{ __('Buka Rencana Angkut') }}</a>
             </div>
+            <ul class="max-h-96 flex-1 divide-y divide-slate-200 overflow-y-auto lg:max-h-none" tabindex="0" aria-label="{{ __('Daftar mesin yang perlu diangkut') }}">
+                @forelse ($pickups as $item)
+                    @php($row = $byDevice->get($item['device_id']))
+                    <li wire:key="angkut-{{ $item['device_id'] }}">
+                        <a href="{{ $item['url'] }}" wire:navigate class="grid grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-2.5 transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
+                            <span class="min-w-0">
+                                <span class="block truncate text-sm font-semibold">{!! $row['swk']['name'] ?? e($item['device_code']) !!}</span>
+                                <span class="flex items-center gap-2 text-xs text-slate-600"><span class="font-mono">{{ $item['device_code'] }}</span>@if ($row['simulasi'] ?? true)<x-simulasi class="!px-1 !py-0" />@endif</span>
+                            </span>
+                            <span class="text-right">
+                                <span class="block font-mono text-lg font-semibold leading-tight">{{ number_format($item['level_pct'], 0) }}%</span>
+                                <span class="block text-xs text-slate-600">{{ number_format($item['load_l'], 1, ',', '.') }} L{{ ($full = $fullAt->get($item['device_id'])) ? ', '.__('penuh').' '.\Illuminate\Support\Carbon::parse($full)->timezone($wib)->translatedFormat('D H.i') : '' }}</span>
+                            </span>
+                        </a>
+                    </li>
+                @empty
+                    <li class="p-6 text-center text-sm text-slate-600">{{ __('Tidak ada mesin yang memenuhi ambang angkut.') }}</li>
+                @endforelse
+            </ul>
+        </section>
 
-        <div class="mb-4 flex justify-end">
-            <a href="{{ route('exports', ['dataset' => 'deposits']) }}" class="px-3 py-2 border border-gray-300 rounded text-xs font-semibold text-gray-700 hover:bg-gray-50">{{ __('Ekspor Setoran (CSV)') }}</a>
+        <section class="card flex min-h-0 flex-1 flex-col overflow-hidden" aria-labelledby="judul-24jam">
+            <div class="card-head">
+                <h2 id="judul-24jam">{{ __('Penuh dalam 24 jam') }}</h2>
+                <span class="font-mono text-lg font-semibold">{{ count($recommendations['full_in_24h']) }}</span>
+            </div>
+            @if (empty($recommendations['full_in_24h']))
+                <p class="p-4 text-sm text-slate-600">{{ __('Belum ada prediksi penuh dalam 24 jam.') }}</p>
+            @else
+                <ul class="max-h-72 divide-y divide-slate-200 overflow-y-auto lg:max-h-none" tabindex="0" aria-labelledby="judul-24jam">
+                    @foreach ($recommendations['full_in_24h'] as $item)
+                        <li>
+                            <a href="{{ $item['url'] }}" wire:navigate class="flex min-h-[44px] items-center justify-between gap-4 px-4 py-2 text-sm transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
+                                <span class="font-mono">{{ $item['device_code'] }}</span>
+                                <span>{{ __('kini') }} {{ number_format($item['level_pct'], 0) }}%, {{ __('penuh') }} {{ \Illuminate\Support\Carbon::parse($item['full_at'])->timezone($wib)->translatedFormat('D H.i') }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
         </div>
 
-        <!-- Rekomendasi Hari Ini (FR-110) -->
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6" id="recommendations">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Rekomendasi Hari Ini') }}</h3>
+        <section class="card flex flex-col overflow-hidden lg:h-[580px]" aria-labelledby="judul-peta">
+            <div class="card-head">
+                <h2 id="judul-peta">{{ __('Ringkasan SWK') }}</h2>
+                <p class="text-xs text-slate-600">{{ __('Diperbarui') }} {{ now($wib)->format('H.i') }} WIB, {{ __('otomatis tiap 30 detik') }}</p>
             </div>
-            <div class="px-6 py-4 grid grid-cols-1 gap-6 md:grid-cols-3">
-                <div>
-                    <p class="text-xs uppercase text-gray-500 mb-2">{{ __('Perlu diangkut hari ini') }}</p>
-                    @forelse ($recommendations['pickup_today'] as $item)
-                        <a href="{{ $item['url'] }}" wire:navigate class="block text-sm text-indigo-600 hover:underline">
-                            {{ $item['device_code'] }} · {{ $item['level_pct'] }}% · {{ $item['load_l'] }} L
-                        </a>
-                    @empty
-                        <p class="text-sm text-gray-500">{{ __('Tidak ada mesin yang memenuhi ambang angkut.') }}</p>
-                    @endforelse
-                </div>
-                <div>
-                    <p class="text-xs uppercase text-gray-500 mb-2">{{ __('Anomali prioritas tinggi') }}</p>
-                    @forelse ($recommendations['high_anomalies'] as $item)
-                        <a href="{{ $item['url'] }}" wire:navigate class="block text-sm text-red-600 hover:underline">
-                            {{ $item['code'] }} · {{ $item['device_code'] ?? '-' }}
-                        </a>
-                    @empty
-                        <p class="text-sm text-gray-500">{{ __('Tidak ada anomali prioritas tinggi.') }}</p>
-                    @endforelse
-                </div>
-                <div>
-                    <p class="text-xs uppercase text-gray-500 mb-2">{{ __('Penuh dalam 24 jam') }}</p>
-                    @forelse ($recommendations['full_in_24h'] as $item)
-                        <a href="{{ $item['url'] }}" wire:navigate class="block text-sm text-yellow-700 hover:underline">
-                            {{ $item['device_code'] }} · {{ $item['level_pct'] }}%
-                        </a>
-                    @empty
-                        <p class="text-sm text-gray-500">{{ __('Belum ada prediksi penuh dalam 24 jam.') }}</p>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
-            <!-- Filter + peta -->
-            <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-                <div class="px-6 py-4 border-b border-gray-200 flex items-center gap-4 sm:justify-between">
-                    <div class="flex items-center gap-2">
-                        <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation"
-                               class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-                        <label for="include-simulation" class="text-sm text-gray-700 cursor-pointer">
-                            {{ __('Sertakan data simulasi') }}
-                        </label>
+            <dl class="grid grid-cols-2 border-b border-slate-200 sm:grid-cols-4">
+                @foreach (['red', 'yellow', 'green', 'offline'] as $key)
+                    <div class="flex items-center justify-between gap-2 px-4 py-2.5">
+                        <dt><x-status :status="$key" /></dt>
+                        <dd class="font-mono text-xl font-semibold">{{ $summary[$key] }}</dd>
                     </div>
-                    <span class="text-xs text-gray-500">
-                        {{ __('Diperbarui otomatis tiap 30 detik') }}
-                    </span>
-                </div>
-                <div class="px-6 py-4">
-                    <div id="map" wire:ignore></div>
-                    <div id="dashboard-rows" class="hidden"
-                         data-rows="{{ json_encode($rows, JSON_HEX_APOS | JSON_HEX_QUOT) }}"></div>
-                </div>
+                @endforeach
+            </dl>
+            <div id="map" wire:ignore class="isolate h-80 w-full bg-slate-200 lg:h-auto lg:flex-1" role="region" aria-label="{{ __('Peta mesin') }}"></div>
+            <div wire:ignore class="hidden">
+                @foreach (['green' => 'check', 'yellow' => 'clock', 'red' => 'alert', 'offline' => 'offline'] as $key => $icon)
+                    <div id="pin-{{ $key }}"><span class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-white shadow {{ ['green' => 'bg-status-green', 'yellow' => 'bg-status-yellow', 'red' => 'bg-status-red', 'offline' => 'bg-status-offline'][$key] }}"><x-icon :name="$icon" class="h-4 w-4" /></span></div>
+                @endforeach
             </div>
-        </div>
+            <div id="dashboard-rows" class="hidden" data-rows="{{ json_encode($rows, JSON_HEX_APOS | JSON_HEX_QUOT) }}"></div>
+        </section>
+
+        <section class="card lg:col-span-2" aria-labelledby="judul-anomali">
+            <div class="card-head">
+                <h2 id="judul-anomali">{{ __('Anomali prioritas tinggi') }} <span class="ml-1 text-lg">{{ count($recommendations['high_anomalies']) }}</span></h2>
+                <a href="{{ route('anomalies.index') }}" wire:navigate class="link inline-flex min-h-[44px] items-center text-sm">{{ __('Tinjau semua') }}</a>
+            </div>
+            @if (empty($recommendations['high_anomalies']))
+                <p class="p-4 text-sm text-slate-600">{{ __('Tidak ada anomali prioritas tinggi.') }}</p>
+            @else
+                <ul class="max-h-72 divide-y divide-slate-200 overflow-y-auto" tabindex="0" aria-labelledby="judul-anomali">
+                    @foreach ($recommendations['high_anomalies'] as $item)
+                        <li>
+                            <a href="{{ $item['url'] }}" wire:navigate class="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 px-4 py-2 text-sm transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
+                                <span>{{ __('label.anomaly.'.$item['code']) }} <span class="font-mono text-xs text-slate-600">{{ $item['code'] }}</span></span>
+                                <span class="font-mono">{{ $item['device_code'] ?? '-' }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
     </div>
+</x-page>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         (function () {
-            const detailLabel = @js(__('Detail mesin'));
+            const label = @js(__('label.device'));
             let map = null;
-            const markers = {};
+            let layer = null;
 
-            function iconByStatus(status) {
-                const bg = {
-                    green: '#16a34a',
-                    yellow: '#eab308',
-                    red: '#dc2626',
-                    offline: '#9ca3af',
-                }[status] ?? '#6b7280';
-                return L.divIcon({
-                    className: 'marker-' + status,
-                    html: '<div style="width:20px;height:20px;border-radius:50%;background:' + bg +
-                          ';border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,0.4);"></div>',
-                    iconSize: [24, 24],
-                    iconAnchor: [12, 24],
-                    popupAnchor: [0, -12],
-                });
-            }
-
-            function initMap() {
-                if (map) return;
-                map = L.map('map', { zoomControl: false }).setView([-7.2575, 112.7521], 12);
-                L.control.zoom({ position: 'topright' }).addTo(map);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors',
-                    maxZoom: 19,
-                }).addTo(map);
-            }
-
-            function renderMarkers(rows) {
-                if (!document.getElementById('map') || typeof L === 'undefined') return;
-                initMap();
-                Object.values(markers).forEach(function (m) { map.removeLayer(m); });
-                Object.keys(markers).forEach(function (k) { delete markers[k]; });
-
-                rows.forEach(function (row) {
-                    const lat = row.swk.lat;
-                    const lng = row.swk.lng;
-                    if (lat == null || lng == null) return;
-                    const m = L.marker([lat, lng], { icon: iconByStatus(row.status) }).addTo(map);
-                    const pct = row.level_pct == null ? 'n/a' : Number(row.level_pct).toFixed(0) + '%';
-                    m.bindPopup(
-                        '<strong>' + row.swk.name + '</strong><br>' +
-                        row.swk.code + '<br>' +
-                        'Level: ' + pct + '<br>' +
-                        'Status: ' + row.status + '<br>' +
-                        '<a href="/devices/' + row.device.id + '">' + detailLabel + '</a>',
-                        { direction: 'top' }
-                    );
-                    markers[row.device.id] = m;
-                });
-
-                if (Object.keys(markers).length) {
-                    map.fitBounds(L.featureGroup(Object.values(markers)).getBounds().pad(0.15));
+            function render() {
+                const el = document.getElementById('map');
+                if (!el || typeof L === 'undefined') return;
+                if (map && map.getContainer() !== el) return; // peta milik kunjungan halaman sebelumnya
+                const first = !map;
+                if (first) {
+                    map = L.map(el, { zoomControl: false }).setView([-7.2575, 112.7521], 12);
+                    L.control.zoom({ position: 'topright' }).addTo(map);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors',
+                        maxZoom: 19,
+                    }).addTo(map);
+                    layer = L.featureGroup().addTo(map);
                 }
-            }
+                layer.clearLayers();
 
-            function currentRows() {
-                const holder = document.getElementById('dashboard-rows');
-                if (!holder) return [];
-                try { return JSON.parse(holder.dataset.rows || '[]'); } catch (e) { return []; }
-            }
-
-            // Render awal
-            renderMarkers(currentRows());
-
-            // Setelah tiap morph Livewire (poll 30s / filter), gambar ulang marker.
-            function bootLivewire() {
-                Livewire.hook('morph.updated', function () {
-                    renderMarkers(currentRows());
+                JSON.parse(document.getElementById('dashboard-rows').dataset.rows || '[]').forEach(function (row) {
+                    if (row.swk.lat == null || row.swk.lng == null) return;
+                    const pct = row.level_pct == null ? '-' : Number(row.level_pct).toFixed(0) + '%';
+                    // Nama dan kode sudah di-escape server (e()).
+                    L.marker([row.swk.lat, row.swk.lng], {
+                        icon: L.divIcon({ className: '', html: document.getElementById('pin-' + row.status).innerHTML, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12] }),
+                        title: row.device.code + ', ' + label[row.status] + ', ' + pct,
+                        zIndexOffset: row.status === 'red' ? 1000 : 0,
+                    }).bindPopup(
+                        '<strong>' + row.swk.name + '</strong><br>' + row.device.code + ' · ' + row.swk.code + '<br>' +
+                        'Level ' + pct + ' · ' + label[row.status] + (row.simulasi ? '<br><strong>SIMULASI</strong>' : '') +
+                        '<br><a href="/devices/' + row.device.id + '">' + @js(__('Detail mesin')) + '</a>'
+                    ).addTo(layer);
                 });
+
+                // Hanya saat pertama, supaya zoom pengguna tidak direset tiap poll.
+                if (first && layer.getLayers().length) map.fitBounds(layer.getBounds().pad(0.05));
             }
-            // Skrip ini bisa dieksekusi setelah Livewire selesai init, jadi cek dulu.
-            if (window.Livewire) bootLivewire();
-            else document.addEventListener('livewire:init', bootLivewire);
+
+            render();
+
+            function boot() { Livewire.hook('morphed', render); }
+            if (window.Livewire) boot();
+            else document.addEventListener('livewire:init', boot);
         })();
     </script>
-</div>
 </div>

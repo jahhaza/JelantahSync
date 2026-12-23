@@ -1,63 +1,97 @@
-<div class="py-6">
-    <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Rencana Angkut') }} {{ $route->date?->toDateString() }}
-            </h2>
-            <a href="{{ route('routes.index') }}" class="text-sm text-indigo-600 hover:underline">{{ __('Daftar') }}</a>
-        </div>
-
-        @if ($message)
-            <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded text-sm text-green-800">{{ $message }}</div>
+@php
+    $all = collect($stops);
+    $done = $all->where('status', 'picked_up')->count();
+    $nextId = $all->firstWhere('status', 'planned')['id'] ?? null;
+    $canConfirm = in_array(auth()->user()->role, ['admin', 'collector'], true);
+@endphp
+<div>
+<x-page :title="__('Rencana Angkut')" :subtitle="$route->date?->translatedFormat('l, j F Y')">
+    <x-slot name="actions">
+        @if ($all->contains('simulasi', true))
+            <x-simulasi />
         @endif
+        <a href="{{ route('routes.index') }}" wire:navigate class="btn-secondary">{{ __('Semua rencana') }}</a>
+    </x-slot>
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-4">
-            <div class="px-4 py-3 text-xs text-gray-500 border-b border-gray-200">
-                {{ __('Total') }} {{ $route->total_distance_m ? number_format($route->total_distance_m / 1000, 1) . ' km' : '-' }}
-                · {{ __('Baseline') }} {{ $route->baseline_distance_m ? number_format($route->baseline_distance_m / 1000, 1) . ' km' : '-' }}
-                · {{ __('Hemat') }} {{ $route->saving_pct }}%
-                · {{ __('Sumber matriks') }}: {{ $route->matrix_source }}
+    <div class="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,720px)]">
+        <section class="card overflow-hidden lg:sticky lg:top-5" aria-label="{{ __('Ringkasan rute') }}">
+            <div class="bg-navy-900 p-4 text-white">
+                <p class="flex items-baseline justify-between gap-2"><span class="text-sm text-navy-100">{{ __('Titik sudah diangkut') }}</span><span class="font-mono text-2xl font-semibold">{{ $done }} / {{ $all->count() }}</span></p>
+                <x-progress :value="$done" :max="$all->count()" class="mt-2" />
             </div>
+            <dl class="grid grid-cols-3 divide-x divide-slate-200 lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
+                @foreach ([
+                    [__('Muatan'), number_format($all->sum('load_l'), 0, ',', '.').' L'],
+                    [__('Jarak'), $route->total_distance_m ? number_format($route->total_distance_m / 1000, 1, ',', '.').' km' : '-'],
+                    [__('Hemat'), number_format((float) $route->saving_pct, 1, ',', '.').'%'],
+                ] as [$term, $value])
+                    <div class="px-4 py-3 lg:flex lg:items-baseline lg:justify-between"><dt class="text-sm text-slate-600">{{ $term }}</dt><dd class="font-mono font-semibold">{{ $value }}</dd></div>
+                @endforeach
+            </dl>
+            <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+                {{ __('Tanpa optimasi') }} {{ $route->baseline_distance_m ? number_format($route->baseline_distance_m / 1000, 1, ',', '.').' km' : '-' }}. {{ __('Dihitung dari') }} {{ __('label.matrix.'.$route->matrix_source) }}.
+            </p>
             @foreach ($route->warnings ?? [] as $w)
-                <div class="px-4 py-2 bg-yellow-50 text-xs text-yellow-800">{{ $w }}</div>
+                <p class="border-t border-slate-200 px-4 py-3 text-sm"><strong>{{ __('Catatan') }}:</strong> {{ $w }}</p>
             @endforeach
-            <div class="divide-y divide-gray-200">
-                @forelse ($stops as $s)
-                    <div class="p-4">
-                        <div class="flex items-start justify-between gap-3">
-                            <div>
-                                <p class="text-sm font-semibold text-gray-900">{{ $s['sequence'] }}. {{ $s['device_code'] }} <span class="text-xs font-normal text-gray-500">{{ $s['swk_code'] }} · {{ $s['swk_name'] }}</span></p>
-                                <p class="text-xs text-gray-600 mt-1">
-                                    {{ __('Prediksi level') }}: {{ $s['predicted_level_pct'] }}% · {{ __('Muat') }}: {{ $s['load_l'] }} L
-                                </p>
-                                <p class="text-xs mt-1">
-                                    <span class="px-2 py-0.5 rounded-full {{ $s['status'] === 'picked_up' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700' }}">{{ $s['status'] }}</span>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="mt-3 space-y-2">
-                            @if ($s['lat'] !== null && $s['lng'] !== null)
-                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ $s['lat'] }},{{ $s['lng'] }}" target="_blank" rel="noopener"
-                                   class="block w-full text-center px-4 py-3 bg-blue-600 text-white rounded-md font-semibold text-sm">
-                                    {{ __('Navigasi ke Google Maps') }}
-                                </a>
-                            @endif
-                            @if (in_array($s['status'], ['planned'], true) && in_array(auth()->user()->role, ['admin', 'collector'], true))
-                                <button wire:click="confirmManual({{ $s['id'] }})" wire:confirm="{{ __('Catat pengambilan manual untuk stop ini?') }}"
-                                        class="block w-full text-center px-4 py-3 bg-gray-800 text-white rounded-md font-semibold text-sm">
-                                    {{ __('Konfirmasi Pengambilan Manual') }}
-                                </button>
-                            @endif
-                            <a href="{{ route('devices.show', $s['device_id']) }}" wire:navigate class="block w-full text-center px-4 py-2 border border-gray-300 rounded-md text-xs text-gray-700">
-                                {{ __('Detail Mesin') }}
-                            </a>
-                        </div>
-                    </div>
-                @empty
-                    <div class="p-6 text-center text-sm text-gray-500">{{ __('Tidak ada stop pada rencana ini.') }}</div>
-                @endforelse
+        </section>
+
+        <div>
+            <div role="status">
+                @if ($message)
+                    <p class="mb-3 flex gap-2 rounded-lg border border-navy-300 bg-navy-50 p-3 text-sm text-navy-900"><x-icon name="check" />{{ $message }}</p>
+                @endif
             </div>
+            @if ($all->isNotEmpty() && ! $nextId)
+                <p class="mb-3 flex gap-2 rounded-lg border border-navy-300 bg-navy-50 p-3 font-semibold text-navy-900"><x-icon name="check" />{{ __('Semua titik sudah selesai.') }}</p>
+            @endif
+
+            <ol class="space-y-3">
+                @forelse ($stops as $s)
+                    @php($isNext = $s['id'] === $nextId)
+                    @php($picked = $s['status'] === 'picked_up')
+                    <li wire:key="titik-{{ $s['id'] }}-{{ $s['status'] }}-{{ $isNext ? 1 : 0 }}" class="card {{ $isNext ? '!border-2 !border-navy-800' : '' }}">
+                        <details @if ($isNext) open @endif class="group">
+                            <summary class="flex min-h-[64px] list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-mono font-semibold {{ $picked ? 'bg-slate-200 text-slate-700' : ($isNext ? 'bg-navy-800 text-white' : 'border-2 border-navy-800 text-navy-800') }}">
+                                    @if ($picked)<x-icon name="check" /><span class="sr-only">{{ $s['sequence'] }}</span>@else{{ $s['sequence'] }}@endif
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    @if ($isNext)<span class="block text-xs font-semibold text-navy-700">{{ __('Titik berikutnya') }}</span>@endif
+                                    <span class="block font-semibold leading-snug">{{ $s['swk_name'] ?? $s['device_code'] }}</span>
+                                    <span class="block text-sm text-slate-600">{{ $picked ? __('label.stop.picked_up') : number_format((float) $s['load_l'], 1, ',', '.').' L · '.__('level').' '.number_format((float) $s['predicted_level_pct'], 0).'%' }}</span>
+                                </span>
+                                <x-icon name="next" class="h-5 w-5 text-slate-500 transition-transform duration-200 group-open:rotate-90" />
+                            </summary>
+                            <div class="space-y-2 px-4 pb-4">
+                                <p class="text-sm text-slate-600">
+                                    <span class="font-mono">{{ $s['device_code'] }} · {{ $s['swk_code'] }}</span><br>
+                                    {{ __('Prediksi level') }} {{ number_format((float) $s['predicted_level_pct'], 0) }}%, {{ __('muatan') }} {{ number_format((float) $s['load_l'], 1, ',', '.') }} L. {{ __('label.stop.'.$s['status']) }}.
+                                </p>
+                                @if ($s['lat'] !== null && $s['lng'] !== null)
+                                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ $s['lat'] }},{{ $s['lng'] }}" target="_blank" rel="noopener" class="{{ $picked ? 'btn-secondary' : 'btn-primary' }} min-h-[52px] w-full text-base">
+                                        <x-icon name="navigate" />{{ __('Navigasi ke Google Maps') }}
+                                    </a>
+                                @endif
+                                @if ($s['status'] === 'planned' && $canConfirm)
+                                    <button type="button" wire:click="confirmManual({{ $s['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('Catat pengambilan manual untuk') }} {{ $s['swk_name'] ?? $s['device_code'] }}?" class="btn-secondary min-h-[52px] w-full text-base">
+                                        <x-icon name="check" /><span wire:loading.remove wire:target="confirmManual({{ $s['id'] }})">{{ __('Konfirmasi Pengambilan Manual') }}</span><span wire:loading wire:target="confirmManual({{ $s['id'] }})">{{ __('Menyimpan...') }}</span>
+                                    </button>
+                                @endif
+                                @unless ($isCollector)
+                                    <a href="{{ route('devices.show', $s['device_id']) }}" wire:navigate class="link flex min-h-[44px] items-center justify-center text-sm">{{ __('Detail Mesin') }}</a>
+                                @endunless
+                            </div>
+                        </details>
+                    </li>
+                @empty
+                    <li class="card p-6 text-center text-sm text-slate-600">{{ __('Tidak ada titik pada rencana ini.') }}</li>
+                @endforelse
+            </ol>
+            @if ($canConfirm && $nextId)
+                <p class="mt-4 text-sm text-slate-600">{{ __('Mesin mencatat pengambilan secara otomatis. Konfirmasi manual hanya cadangan dan akan ditinjau admin sebagai anomali rendah.') }}</p>
+            @endif
         </div>
-        <p class="text-xs text-gray-500">{{ __('Konfirmasi manual hanya cadangan; dicatat confirmed_by = manual dan memunculkan anomali rendah untuk ditinjau.') }}</p>
     </div>
+</x-page>
 </div>

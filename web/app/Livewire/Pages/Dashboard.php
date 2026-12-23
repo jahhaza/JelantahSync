@@ -3,6 +3,7 @@
 namespace App\Livewire\Pages;
 
 use App\Models\Device;
+use App\Models\Route;
 use App\Models\Swk;
 use App\Models\Telemetry;
 use App\Services\RecommendationService;
@@ -142,13 +143,18 @@ class Dashboard extends Component
     public function render()
     {
         if (auth()->user()->role === 'collector') {
-            return view('livewire.pages.collector.placeholder');
+            return view('livewire.pages.collector.home', [
+                'route' => Route::with('stops.device.swk')
+                    ->whereDate('date', now()->timezone(config('jelantahsync.timezone.display'))->toDateString())
+                    ->orderByDesc('id')
+                    ->first(),
+            ])->title('Beranda');
         }
         $rows = $this->swks();
         return view('livewire.pages.dashboard', [
             'rows' => $rows,
             'summary' => $this->summary($rows),
             'recommendations' => $this->recommendations(),
-        ]);
+        ])->title('Dashboard');
     }
 }

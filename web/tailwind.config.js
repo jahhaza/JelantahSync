@@ -7,12 +7,23 @@ export default {
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
+        './app/**/*.php',
+        './lang/**/*.php',
     ],
 
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Fira Sans"', ...defaultTheme.fontFamily.sans],
+                mono: ['"Fira Code"', ...defaultTheme.fontFamily.mono],
+            },
+            colors: {
+                navy: {
+                    50: '#EFF4FB', 100: '#DCE6F5', 200: '#B9CDEA', 300: '#8BABD9', 400: '#5B84C4', 500: '#3863AB',
+                    600: '#274E93', 700: '#1E3F7A', 800: '#183262', 900: '#12264B', 950: '#0B1935',
+                },
+                // Hanya untuk status mesin/anomali, jangan dipakai sebagai warna hiasan.
+                status: { green: '#15803D', yellow: '#B45309', red: '#B91C1C', offline: '#475569' },
             },
         },
     },

@@ -62,6 +62,7 @@ class RouteShow extends Component
                 'status' => $stop->status,
                 'device_id' => $stop->device_id,
                 'device_code' => $stop->device?->code,
+                'simulasi' => in_array($stop->device?->source, ['simulator', 'wokwi'], true),
                 'swk_code' => $stop->device?->swk?->code,
                 'swk_name' => $stop->device?->swk?->name,
                 'predicted_level_pct' => $stop->predicted_level_pct,
@@ -92,6 +93,6 @@ class RouteShow extends Component
             'route' => $this->route,
             'stops' => $this->stops,
             'isCollector' => auth()->user()->role === 'collector',
-        ]);
+        ])->title('Rencana Angkut '.$this->route->date?->translatedFormat('j M Y'));
     }
 }
