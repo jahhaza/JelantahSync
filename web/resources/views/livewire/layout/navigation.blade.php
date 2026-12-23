@@ -56,7 +56,7 @@ new class extends Component
 }; ?>
 
 <div x-data="{ open: false }" x-on:keydown.escape.window="open = false">
-    <div class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-2 text-navy-950 lg:hidden">
+    <div class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-2 text-navy-950 xl:hidden">
         <button type="button" x-on:click="open = true" :aria-expanded="open" aria-controls="menu" aria-label="{{ __('Buka menu') }}" class="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100">
             <x-icon name="menu" class="h-6 w-6" />
         </button>
@@ -65,9 +65,9 @@ new class extends Component
         </a>
     </div>
 
-    <div x-show="open" x-cloak x-transition.opacity x-on:click="open = false" class="fixed inset-0 z-40 bg-navy-950/50 lg:hidden"></div>
+    <div x-show="open" x-cloak x-transition.opacity x-on:click="open = false" class="fixed inset-0 z-40 bg-navy-950/50 xl:hidden"></div>
 
-    <aside id="menu" class="fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-slate-200 bg-white text-slate-700 transition-[transform,visibility] duration-200 lg:visible lg:translate-x-0"
+    <aside id="menu" class="fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-slate-200 bg-white text-slate-700 transition-[transform,visibility] duration-200 xl:visible xl:translate-x-0"
            :class="open ? 'visible translate-x-0' : 'invisible -translate-x-full'">
         <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[68px] shrink-0 items-center gap-3 px-4 text-lg font-bold tracking-tight text-navy-950">
             <x-application-logo class="h-8 w-8" />JelantahSync
@@ -81,7 +81,7 @@ new class extends Component
                 @foreach ($items as [$label, $to, $pattern, $icon])
                     @php($active = request()->routeIs($pattern))
                     <a href="{{ route($to) }}" wire:navigate @if ($active) aria-current="page" @endif
-                       class="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-200 lg:min-h-[34px] {{ $active ? 'bg-navy-50 font-semibold text-navy-800' : 'hover:bg-slate-100 hover:text-slate-900' }}">
+                       class="flex min-h-[44px] items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-200 xl:min-h-[34px] {{ $active ? 'bg-navy-50 font-semibold text-navy-800' : 'hover:bg-slate-100 hover:text-slate-900' }}">
                         <x-icon :name="$icon" />{{ $label }}
                     </a>
                 @endforeach
@@ -103,7 +103,7 @@ new class extends Component
     </aside>
 
     @if (auth()->user()->role === 'collector')
-        <nav aria-label="{{ __('Menu cepat') }}" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-slate-300 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="{{ __('Menu cepat') }}" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-slate-300 bg-white pb-[env(safe-area-inset-bottom)] xl:hidden">
             @foreach ($groups[''] as [$label, $to, $pattern, $icon])
                 @php($active = request()->routeIs($pattern))
                 <a href="{{ route($to) }}" wire:navigate @if ($active) aria-current="page" @endif

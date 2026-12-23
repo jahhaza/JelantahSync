@@ -30,12 +30,16 @@
                     <h3 class="text-lg font-medium text-gray-900">{{ $device->code }}</h3>
                     <p class="text-sm text-gray-500">{{ $device->swk->code }} - {{ $device->swk->name }}</p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $this->statusColor() }}">{{ $device->status }}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $this->statusColor() }}">{{ __('label.lifecycle')[$device->status] ?? $device->status }}</span>
             </div>
-            <div class="px-6 py-4 grid grid-cols-1 gap-4 sm:grid-cols-4 border-t border-gray-200">
+            <div class="px-6 py-4 grid grid-cols-1 gap-4 sm:grid-cols-5 border-t border-gray-200">
                 <div>
                     <p class="text-xs text-gray-500 uppercase">{{ __('Sumber data') }}</p>
                     <p class="text-sm font-medium text-gray-900">{{ $this->sourceLabel() }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 uppercase">{{ __('Protokol') }}</p>
+                    <p class="text-sm font-medium text-gray-900">{{ $device->protocol }}</p>
                 </div>
                 <div>
                     <p class="text-xs text-gray-500 uppercase">{{ __('Terakhir dilihat') }}</p>
@@ -117,9 +121,18 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
 <script>
-    const ctx = document.getElementById('levelChart').getContext('2d');
+(function () {
+    // Saat pindah halaman lewat menu, <script src> tidak ditunggu, jadi Chart.js dimuat dari sini.
+    if (window.Chart) return gambar();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js';
+    s.onload = gambar;
+    document.head.append(s);
+
+    function gambar() {
+    const ctx = document.getElementById('levelChart')?.getContext('2d');
+    if (! ctx) return;
     new Chart(ctx, {
         type: 'line',
         data: {
@@ -143,5 +156,7 @@
             plugins: { legend: { display: false } }
         }
     });
+    }
+})();
 </script>
 </div>

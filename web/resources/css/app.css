@@ -6,6 +6,7 @@
     body { @apply bg-slate-100 font-sans text-base tabular-nums text-slate-900 antialiased; }
     h1 { @apply text-xl font-bold tracking-tight text-navy-950; }
     h2 { @apply text-base font-semibold text-navy-950; }
+    h3 { @apply text-sm font-semibold text-navy-950; }
     a, button, summary, select, [type='checkbox'], label[for] { @apply cursor-pointer; }
     :disabled { @apply cursor-not-allowed; }
     :focus-visible { @apply outline outline-2 outline-offset-2 outline-navy-500; }
@@ -14,36 +15,48 @@
 [x-cloak], [hidden] { display: none !important; }
 
 @layer components {
-    .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-200 disabled:opacity-50 lg:min-h-[40px]; }
+    /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
+    .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors duration-200 disabled:opacity-50 lg:min-h-[40px]; }
     .btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 active:bg-navy-900; }
     .btn-secondary { @apply btn border border-slate-300 bg-white text-navy-800 hover:border-navy-300 hover:bg-navy-50; }
     .btn-danger { @apply btn border border-red-700 bg-white text-red-700 hover:bg-red-50; }
-    .btn-sm { @apply px-3 py-1 lg:min-h-[32px]; }
-    .card { @apply rounded-xl border border-slate-200 bg-white; }
+
+    .tab { @apply -mb-px flex min-h-[48px] shrink-0 items-center gap-2 border-b-2 border-transparent px-2 text-sm text-slate-600 transition-colors duration-200 hover:text-slate-900 focus-visible:-outline-offset-2; }
+    .tab[aria-pressed='true'] { @apply border-navy-800 font-semibold text-navy-800; }
+    .tab-count { @apply rounded-full bg-slate-200 px-2 text-xs font-semibold leading-6 text-slate-700; }
+    .tab[aria-pressed='true'] .tab-count { @apply bg-navy-800 text-white; }
+    .page-btn { @apply inline-flex h-11 min-w-[44px] items-center justify-center rounded-lg px-2 text-sm text-slate-700 transition-colors duration-200 hover:bg-slate-100 disabled:opacity-40 lg:h-8 lg:min-w-[32px]; }
+    .page-btn[aria-current='page'] { @apply bg-navy-50 font-semibold text-navy-800; }
+    /* clip, bukan hidden: sudut tetap membulat dan header tabel tetap bisa menempel. */
+    .card { @apply overflow-clip rounded-xl border border-slate-200 bg-white; }
     .card-head { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-200 px-4 py-3; }
     .panel { @apply rounded-xl border border-slate-200 bg-white shadow-panel; }
     .link { @apply font-medium text-navy-600 underline-offset-2 hover:underline; }
     .field { @apply min-h-[44px] rounded-lg border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-500 focus:border-navy-600 focus:ring-navy-600 lg:min-h-[40px] lg:text-sm; }
     .menu-item { @apply flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-800 hover:bg-slate-100 lg:min-h-[36px]; }
 
-    /* Tabel rapat dengan header menempel. Di bawah lg tiap baris menjadi kartu, label diambil dari data-label. */
-    .data-table { @apply w-full text-sm; }
-    .data-table th { @apply sticky top-0 z-10 whitespace-nowrap bg-slate-50 px-3 py-2.5 text-left text-xs font-semibold text-slate-600 shadow-[inset_0_-1px_0_theme(colors.slate.200)]; }
-    .data-table td { @apply border-b border-slate-100 px-3 py-1; }
-    .data-table tbody tr { @apply transition-colors duration-150 hover:bg-navy-50/60; }
-    .data-table .num { @apply text-right; }
+    /* Tabel ikut bergulir bersama halaman, header menempel di tepi atas layar. */
+    .data-table { @apply w-full text-sm transition-opacity duration-200; }
+    .data-table th { @apply sticky top-14 z-10 xl:top-0 whitespace-nowrap bg-slate-50 px-3 text-left text-xs font-semibold text-slate-600 shadow-[inset_0_-1px_0_theme(colors.slate.200)]; }
+    .data-table td { @apply h-12 border-b border-slate-100 px-3 py-1; }
+    .data-table th:first-child, .data-table td:first-child { @apply pl-4; }
+    .data-table th:last-child, .data-table td:last-child { @apply pr-4; }
+    .data-table tbody tr { @apply transition-colors duration-200 hover:bg-slate-50; }
+    .data-table .num { @apply whitespace-nowrap text-right; }
+    .th-sort { @apply inline-flex min-h-[40px] items-center gap-1 font-semibold hover:text-navy-800 focus-visible:-outline-offset-2; }
 }
 
+/* Di bawah lg tiap baris menjadi kartu, label diambil dari data-label. */
 @media (max-width: 1023px) {
-    .data-table, .data-table tbody { display: block; }
-    .data-table tbody { @apply space-y-3 bg-slate-100 p-3; }
-    .data-table thead { @apply sr-only; }
-    .data-table tbody tr { @apply relative grid grid-cols-3 gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 pb-4 pt-1.5; }
-    .data-table td, .data-table .num { @apply block border-0 p-0 text-left; }
-    .data-table td[data-label]::before { content: attr(data-label); @apply block text-xs text-slate-600; }
-    .data-table .cell-title { @apply col-span-3 pr-12; }
+    .data-table { display: block; }
+    .data-table tbody { @apply block space-y-3 bg-slate-100 p-3; }
+    .data-table thead { display: none; }
+    .data-table tbody tr { @apply relative grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-white p-4; }
+    .data-table td, .data-table .num, .data-table td:first-child, .data-table td:last-child { @apply block h-auto border-0 p-0 text-left; }
+    .data-table td[data-label]::before { content: attr(data-label); @apply block text-xs font-normal text-slate-600; }
+    .data-table .cell-title { @apply col-span-2 pr-12; }
     .data-table .cell-wide { @apply col-span-2; }
-    .data-table .cell-menu { @apply absolute right-1 top-1.5; }
+    .data-table .cell-menu { @apply absolute right-1 top-2; }
 }
 
 /* Leaflet memuat CSS-nya sendiri setelah file ini, jadi dipakai selector id. */

@@ -56,3 +56,28 @@ it('ringkasan dashboard operator hanya menghitung mesin SWK miliknya', function 
         ->assertViewHas('stats', fn ($s) => $s['anomalies'] === 0)
         ->assertViewHas('recommendations', fn ($r) => array_filter($r) === []);
 });
+
+it('sortir kolom, pagination, dan filter yang mengembalikan ke halaman 1', function () {
+    $codes = Device::orderBy('code')->pluck('code');
+
+    $page = Livewire::actingAs($this->admin)->test(DeviceIndex::class)
+        ->assertViewHas('rows', fn ($r) => $r->total() === $codes->count() && $r->pluck('device.code')->all() === $codes->take(10)->all())
+        ->call('sortBy', 'kode')->call('sortBy', 'kode')
+        ->assertViewHas('rows', fn ($r) => $r->first()['device']->code === $codes->last())
+        ->call('gotoPage', 2)
+        ->assertViewHas('rows', fn ($r) => $r->currentPage() === 2)
+        ->set('search', $codes->first())
+        ->assertViewHas('rows', fn ($r) => $r->currentPage() === 1 && $r->total() === 1);
+
+    // Kolom sortir dan halaman dari URL yang tidak sah tidak boleh menjatuhkan halaman.
+    $page->call('resetFilters')->set('sort', 'secret_encrypted')->call('gotoPage', 999)
+        ->assertViewHas('rows', fn ($r) => $r->isNotEmpty() && $r->currentPage() === $r->lastPage());
+});
+
+it('sumber, protokol, dan status operasional hanya ditulis bila berbeda dari biasanya', function () {
+    $html = fn () => Livewire::actingAs($this->admin)->test(DeviceIndex::class);
+    $html()->assertDontSee('esp-node-v1')->assertDontSee('Perawatan');
+
+    Device::orderBy('code')->firstOrFail()->update(['source' => 'physical', 'status' => 'maintenance']);
+    $html()->assertSee('FISIK')->assertSee('Perawatan')->assertDontSee('esp-node-v1');
+});

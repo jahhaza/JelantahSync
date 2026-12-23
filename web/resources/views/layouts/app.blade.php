@@ -18,7 +18,7 @@
 
         <livewire:layout.navigation />
 
-        <main id="konten" tabindex="-1" class="outline-none lg:pl-60 {{ auth()->user()?->role === 'collector' ? 'pb-20 lg:pb-0' : '' }}">
+        <main id="konten" tabindex="-1" class="outline-none xl:pl-60 {{ auth()->user()?->role === 'collector' ? 'pb-20 xl:pb-0' : '' }}">
             @if (isset($header))
                 <div class="px-4 pt-5 sm:px-6">{{ $header }}</div>
             @endif
@@ -30,7 +30,7 @@
             <div x-show="gagal" x-cloak class="panel flex items-center gap-3 p-3 pl-4 text-sm lg:w-[440px]">
                 <x-icon name="offline" class="h-5 w-5 text-status-red" />
                 <p class="flex-1">{{ __('Data gagal dimuat, yang tampil adalah data terakhir. Periksa koneksi, lalu muat ulang.') }}</p>
-                <button type="button" onclick="location.reload()" class="btn-secondary btn-sm">{{ __('Muat ulang') }}</button>
+                <x-button variant="secondary" onclick="location.reload()">{{ __('Muat ulang') }}</x-button>
             </div>
         </div>
         <script data-navigate-once>

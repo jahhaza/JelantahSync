@@ -4,7 +4,7 @@ namespace App\Livewire\Concerns;
 
 use App\Models\Prediction;
 use App\Models\Telemetry;
-use Carbon\CarbonInterface;
+use App\Support\Format;
 
 /** Kondisi mesin dari telemetri dan prediksi terakhir, dipakai dashboard dan daftar mesin. */
 trait ReadsMachineState
@@ -62,13 +62,13 @@ trait ReadsMachineState
         $pct = $telemetry?->level_pct;
 
         return [
-            'pct' => $pct === null ? '-' : number_format((float) $pct, 0).'%',
-            'liter' => $pct === null ? '-' : number_format($pct / 100 * $device->tank_capacity_l, 1, ',', '.').' L',
-            'sync' => $this->wib($device->last_seen_at) ?? __('Belum pernah'),
+            'pct' => Format::persen($pct),
+            'liter' => Format::liter($pct === null ? null : $pct / 100 * $device->tank_capacity_l),
+            'sync' => Format::waktu($device->last_seen_at) ?? __('Belum pernah'),
             'penuh' => match (true) {
                 ! $prediction?->full_at => __('Belum ada'),
                 $prediction->full_at->isPast() => __('Sudah lewat'),
-                default => $this->wib($prediction->full_at),
+                default => Format::waktu($prediction->full_at),
             },
         ];
     }
@@ -84,10 +84,5 @@ trait ReadsMachineState
             ->get()
             ->keyBy('device_id')
             ->all();
-    }
-
-    private function wib(?CarbonInterface $time): ?string
-    {
-        return $time?->copy()->timezone(config('jelantahsync.timezone.display'))->translatedFormat('j M H.i');
     }
 }

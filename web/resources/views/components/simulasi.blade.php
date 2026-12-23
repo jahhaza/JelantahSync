@@ -1,1 +1,1 @@
-<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded border border-dashed border-navy-600 bg-white px-1 text-xs font-semibold leading-4 text-navy-700']) }}>SIMULASI</span>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2 whitespace-nowrap rounded border border-dashed border-navy-600 bg-navy-50 px-2 text-xs leading-6 text-navy-800']) }}><strong class="font-bold">SIMULASI</strong>{{ $slot }}</span>

@@ -1,45 +1,38 @@
-<div class="py-6">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Metrik SWK') }}</h2>
-            <a href="{{ route('exports', ['dataset' => 'swk-metrics']) }}" class="px-3 py-2 bg-gray-800 text-white rounded text-xs font-semibold">CSV</a>
-        </div>
+@php
+    use App\Support\Format;
+@endphp
+<div>
+<x-page :title="__('Metrik SWK')" :subtitle="__('Rekap mingguan per SWK, Senin sampai Minggu')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+    <x-slot name="actions">
+        <x-button variant="secondary" :href="route('exports', ['dataset' => 'swk-metrics'])"><x-icon name="download" class="h-4 w-4" />{{ __('Unduh CSV') }}</x-button>
+    </x-slot>
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Metrik Mingguan per SWK') }}</h3>
-                <p class="text-xs text-gray-500">{{ __('Isi view swk_metrics_weekly; minggu dihitung dalam WIB.') }}</p>
-            </div>
-            <div class="px-6 py-4 overflow-x-auto">
-                @if (empty($rows))
-                    <div class="text-center py-8 text-gray-500">{{ __('Belum ada metrik mingguan.') }}</div>
-                @else
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Minggu') }}</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('SWK') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Liter') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Pedagang aktif') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Rasio ditolak') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Anomali') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($rows as $row)
-                                <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-700">{{ $row['week'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-gray-900">{{ $row['swk_code'] }} <span class="text-xs text-gray-500">{{ $row['swk_name'] }}</span></td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ number_format($row['volume_l'], 1) }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['active_vendors'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['reject_rate'] }}%</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['anomaly_count'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
-        </div>
+    <div class="card">
+        <x-filters :placeholder="__('Cari kode atau nama SWK')" :active="$search !== '' || $week !== ''">
+            <x-select wire:model.live="week" :label="__('Minggu')" :all="__('Semua minggu')" :options="$weeks" />
+        </x-filters>
+
+        @if ($rows->isEmpty())
+            @if ($total)
+                <x-empty :title="__('Tidak ada metrik yang cocok')">{{ __('Ubah kata kunci atau hapus filter untuk melihat SWK lain.') }}</x-empty>
+            @else
+                <x-empty icon="chart" :title="__('Belum ada metrik mingguan.')">{{ __('Rekap muncul setelah ada setoran pertama.') }}</x-empty>
+            @endif
+        @else
+            <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Metrik mingguan per SWK')">
+                @foreach ($rows as $row)
+                    <tr wire:key="metrik-{{ $row['swk_code'] }}-{{ $row['week'] }}">
+                        <x-cell-title :title="$row['swk_name']" :code="$row['swk_code']" />
+                        <td class="num" data-label="{{ __('Minggu') }}">{{ $weeks[$row['week']] }}</td>
+                        <td class="num font-semibold" data-label="{{ __('Terkumpul') }}">{{ Format::liter($row['urut']['liter']) }}</td>
+                        <td class="num" data-label="{{ __('Pedagang aktif') }}">{{ Format::angka($row['urut']['pedagang']) }}</td>
+                        <td class="num" data-label="{{ __('Setoran ditolak') }}">{{ Format::persen($row['urut']['ditolak'], 1) }}</td>
+                        <td class="num" data-label="{{ __('Anomali') }}">{{ Format::angka($row['urut']['anomali']) }}</td>
+                    </tr>
+                @endforeach
+            </x-table>
+            <x-pagination :page="$rows" />
+        @endif
     </div>
+</x-page>
 </div>

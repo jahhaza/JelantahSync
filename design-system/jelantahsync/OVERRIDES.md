@@ -14,11 +14,25 @@ Arahan pemilik proyek dan gambar referensi menang atas MASTER.md. Selain daftar 
 Tidak ada pengecualian untuk aksesibilitas: kontras 4.5:1, status = ikon atau angka + teks + warna, fokus terlihat,
 target sentuh 44px di HP, `prefers-reduced-motion`, tanpa scroll horizontal halaman di HP.
 
-## Pola halaman
+## Aturan yang dijaga tes (`web/tests/Feature/Ui/DesignSystemTest.php`)
 
-- **Bilah atas** (`<x-page>`): judul, ringkasan (`stats`), lalu paling banyak satu tombol utama di kanan.
-- **Dashboard**: peta mengisi bidang utama, latar peta diredam, panel mengambang di atasnya. Di HP panel mengalir di bawah peta.
-- **Marker**: lingkaran warna status berisi persen isi; mesin offline memakai ikon.
-- **Tangki** (`<x-tank>`): pengenal visual kartu mesin, garis putus-putus = ambang penuh.
-- **Tabel** (`.data-table`): tab kondisi berjumlah, bilah filter, header menempel, aksi lain di `<x-row-menu>`. Di bawah 1024px tiap baris menjadi kartu.
-- **Keadaan khusus**: kosong menjelaskan langkah berikutnya, memuat memakai `wire:loading`, gagal memberi tombol muat ulang.
+Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum tercatat di `BELUM_DIROMBAK` pada tes itu, dan daftarnya harus habis.
+
+| Kebutuhan | Komponen |
+|---|---|
+| Header halaman | `<x-page title subtitle simulasi>` dengan slot `stats` dan `actions` |
+| Tab berjumlah | `<x-tabs items model active>`, `client` untuk tab tanpa permintaan ke server |
+| Filter | `<x-filters placeholder active>` berisi `<x-select>` |
+| Tabel | `<x-table columns sort dir>`, `<x-cell-title>`, `<x-level>`, `<x-row-menu>`, trait `SortsAndPaginates` |
+| Pagination | `<x-pagination page>` |
+| Badge | `<x-status>` untuk kondisi mesin, `<x-badge tone>` untuk yang lain |
+| Tombol | `<x-button variant>`: `primary` (satu per halaman atau panel), `secondary`, `danger` |
+| Keadaan kosong | `<x-empty title icon>` |
+| Angka dan waktu | `App\Support\Format`: desimal koma, "24 Des 01.49" (WIB), minggu "21–27 Des" |
+
+- **Teks**: 12, 14, 16, 20 px (`xs`, `sm`, `base`, `xl`).
+- **Jarak**: kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
+- **SIMULASI**: satu penanda di header. Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, dan popup peta menulis SIMULASI pada mesin simulasi.
+- **Tabel**: bergulir bersama halaman, header menempel, angka rata kanan. Nilai yang sama untuk hampir semua baris tidak ditulis di tabel, hanya di detail.
+- **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px.
+- **Dashboard**: peta memenuhi layar sampai bawah, panel mengambang berisi satu daftar bertab, maksimal 5 item.
