@@ -115,3 +115,17 @@ it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', fun
     $summaryOff = $livewireOff->instance()->summary($rowsOff);
     expect($summaryOff['offline'])->toBe(1);
 });
+
+it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana sesuai hak akses', function () {
+    $isi = fn (string $email) => preg_replace('/\s+/', ' ', strip_tags(preg_replace(['#<script.*?</script>#s', '/</'], ['', ' <'], actingAs(verifiedUser($email))->get('/dashboard')->assertOk()
+        ->assertDontSee('Mesin merah')->assertDontSee('Unduh CSV')->assertDontSee('Sertakan data simulasi')->getContent())));
+
+    $admin = $isi('admin@jelantahsync.test');
+    $angkut = count(app(\App\Services\RecommendationService::class)->daily()['pickup_today']);
+    expect($admin)->toContain('perlu diangkut hari ini '.$angkut)->toContain('Mesin penuh')->toContain('Unduh setoran')
+        ->toContain('Lihat semua mesin')->toContain('Buat rencana angkut')
+        ->and(substr_count($admin, 'SIMULASI'))->toBe(1);
+
+    // Operator tidak boleh membuat rencana, jadi tombolnya tidak menjanjikan itu.
+    expect($isi('operator@jelantahsync.test'))->toContain('Buka rencana angkut')->not->toContain('Buat rencana angkut');
+});

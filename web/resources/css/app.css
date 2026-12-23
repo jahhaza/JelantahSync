@@ -31,6 +31,8 @@
 
     .tab { @apply -mb-px flex min-h-[48px] shrink-0 items-center gap-2 border-b-2 border-transparent px-2 text-sm text-slate-600 transition-colors duration-200 hover:text-slate-900 focus-visible:-outline-offset-2; }
     .tab[aria-pressed='true'] { @apply border-navy-800 font-semibold text-navy-800; }
+    .tab-rata { @apply grid grid-cols-3; }
+    .tab-rata .tab { @apply min-h-[56px] flex-col-reverse justify-center gap-1 px-1 py-2 text-center text-xs leading-tight sm:text-sm; }
     .tab-count { @apply rounded-full bg-slate-200 px-2 text-xs font-semibold leading-6 text-slate-700 transition-colors duration-200; }
     /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tekanan langsung terlihat. */
     .tab[data-loading] { @apply border-navy-300 text-navy-800; }
@@ -97,11 +99,13 @@
         [data-lipat] .menu-label { opacity: 0; transform: translateX(-8px); }
         [data-lipat] .menu-panah { transform: none; }
         [data-lipat] .menu-titik { opacity: 1; }
+        /* Scrollbar akan memakan sepertiga lebar menu yang terlipat. */
+        [data-lipat] #menu nav { scrollbar-width: none; }
         [data-lipat] .menu-grup-aktif { @apply bg-navy-50; }
         [data-lipat] [data-grup] + .menu-isi { grid-template-rows: 0fr; visibility: hidden; }
         /* Anak dari nav yang bergulir, tetapi diposisikan terhadap #menu, jadi tidak terpotong. Padding kiri menjembatani celah kursor. */
         [data-lipat] .menu-melayang { display: block; position: absolute; left: 100%; padding-left: 8px; opacity: 0; visibility: hidden; transform: translateX(-8px); transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 200ms; }
-        [data-lipat] li:not([data-senyap]):is(:hover, :has(:focus-visible)) > .menu-melayang { opacity: 1; visibility: visible; transform: none; }
+        [data-lipat] :is(li, .menu-tip):not([data-senyap]):is(:hover, :has(:focus-visible)) > .menu-melayang { opacity: 1; visibility: visible; transform: none; }
     }
 
     [popover] { opacity: 0; transform: translateY(-4px); transition: opacity 150ms ease-out, transform 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete; }
@@ -128,13 +132,12 @@
 /* Leaflet memuat CSS-nya sendiri setelah file ini, jadi dipakai selector id. */
 #map { font: inherit; }
 /* Latar peta diredam supaya hanya marker status yang berwarna kuat. */
-#map .leaflet-tile-pane { filter: saturate(0.25) brightness(1.04); }
+#map .leaflet-tile-pane { filter: saturate(0.08) contrast(0.7) brightness(1.2); }
 #map .leaflet-control-attribution { font-size: 12px; }
 #map .leaflet-popup-content { margin: 14px 16px; font-size: 14px; line-height: 1.45; }
 #map .leaflet-popup-content-wrapper { border-radius: 12px; }
 #map .leaflet-bar { border: 1px solid theme('colors.slate.200'); border-radius: 8px; overflow: hidden; }
 #map .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; color: theme('colors.navy.800'); }
-@media (min-width: 1024px) { #map .leaflet-top.leaflet-right { top: 56px; } }
 
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

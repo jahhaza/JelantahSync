@@ -79,6 +79,12 @@ new class extends Component
             this.grup = this.grup.includes(nama) ? this.grup.filter((g) => g !== nama) : [...this.grup, nama];
             this.simpan('menu-grup', JSON.stringify(this.grup));
         },
+        {{-- Panel melayang saat terlipat: tampil lewat CSS pada hover atau fokus keyboard, Escape menutupnya. --}}
+        tip: {
+            ['x-on:mouseenter']() { this.letak(this.$el) },
+            ['x-on:focusin']() { this.letak(this.$el) },
+            ['x-on:keydown.escape']() { this.$el.setAttribute('data-senyap', '') },
+        },
         letak(li) {
             const panel = li.querySelector('.menu-melayang');
             li.removeAttribute('data-senyap');
@@ -97,19 +103,25 @@ new class extends Component
     <div x-show="open" x-cloak x-transition.opacity.duration.200ms x-on:click="open = false" class="fixed inset-0 z-40 bg-navy-950/50 xl:hidden"></div>
 
     <aside id="menu" x-trap.noscroll="open" :class="open && 'menu-buka'">
-        <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] shrink-0 items-center gap-3 overflow-hidden px-5 font-bold tracking-tight text-navy-950 focus-visible:-outline-offset-2">
-            <x-application-logo class="h-8 w-8 shrink-0" /><span class="menu-label">JelantahSync</span>
-        </a>
-        <button type="button" x-on:click="lipat()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
-                class="absolute -right-3 top-6 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-navy-800 shadow-panel transition-colors duration-200 hover:bg-navy-50 xl:flex">
-            <x-icon name="next" class="menu-panah h-4 w-4" />
-        </button>
+        <div class="menu-tip shrink-0" x-bind="tip">
+            <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] items-center gap-3 overflow-hidden px-5 font-bold tracking-tight text-navy-950 focus-visible:-outline-offset-2">
+                <x-application-logo class="h-8 w-8 shrink-0" /><span class="menu-label">JelantahSync</span>
+            </a>
+            <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">JelantahSync</div></div>
+        </div>
+        <div class="menu-tip" x-bind="tip">
+            <button type="button" x-on:click="lipat()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
+                    class="menu-lipat absolute -right-3 top-6 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-navy-800 shadow-panel transition-colors duration-200 hover:bg-navy-50 xl:flex">
+                <x-icon name="next" class="menu-panah h-4 w-4" />
+            </button>
+            <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Bentangkan menu') }}</div></div>
+        </div>
 
         <nav aria-label="{{ __('Menu utama') }}" class="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
             <ul class="space-y-1">
                 @foreach ($menu as $m)
                     @php([$label, $icon] = $m)
-                    <li x-on:mouseenter="letak($el)" x-on:focusin="letak($el)" x-on:keydown.escape="$el.setAttribute('data-senyap', '')">
+                    <li x-bind="tip">
                         @isset($m['isi'])
                             @php($aktif = request()->routeIs(...array_column($m['isi'], 2)))
                             <button type="button" data-grup="{{ $label }}" x-on:click="tekanGrup(@js($label), $el.parentElement)" aria-expanded="{{ $aktif ? 'true' : 'false' }}" :aria-expanded="grup.includes(@js($label))"
@@ -148,7 +160,7 @@ new class extends Component
         </nav>
 
         <ul class="shrink-0 space-y-1 border-t border-slate-200 px-3 py-2">
-            <li x-on:mouseenter="letak($el)" x-on:focusin="letak($el)" x-on:keydown.escape="$el.setAttribute('data-senyap', '')">
+            <li x-bind="tip">
                 <a href="{{ route('profile') }}" wire:navigate @if (request()->routeIs('profile')) aria-current="page" @endif class="menu-baris py-1">
                     <x-icon name="user" />
                     <span class="menu-label">
@@ -158,7 +170,7 @@ new class extends Component
                 </a>
                 <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Profil') }} {{ auth()->user()->name }}</div></div>
             </li>
-            <li x-on:mouseenter="letak($el)" x-on:focusin="letak($el)" x-on:keydown.escape="$el.setAttribute('data-senyap', '')">
+            <li x-bind="tip">
                 <button type="button" wire:click="logout" class="menu-baris"><x-icon name="logout" /><span class="menu-label">{{ __('Keluar') }}</span></button>
                 <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Keluar') }}</div></div>
             </li>

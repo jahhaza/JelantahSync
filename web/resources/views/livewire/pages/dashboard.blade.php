@@ -22,8 +22,9 @@
                 'nama' => $nama($byDevice->get($i['device_id']), $i['device_code']),
                 'ket' => $i['device_code'].', '.(($f = $fullAt->get($i['device_id'])) ? __('penuh').' '.$f : Format::liter($i['load_l'])),
                 'nilai' => Format::persen($i['level_pct']), 'url' => $i['url'],
+                'tangki' => [$i['level_pct'], $byDevice->get($i['device_id'])['status'] ?? 'offline'],
             ]),
-            'semua' => [route('routes.index'), __('Buka rencana angkut')],
+            'semua' => [route('devices.index', ['urut' => 'isi', 'arah' => 'desc']), __('Lihat semua mesin')],
         ],
         'anomali' => [
             'tab' => [__('Anomali'), count($recommendations['high_anomalies'])],
@@ -54,18 +55,30 @@
 <div wire:poll.30s>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('l, j M Y')" :simulasi="$simulasi ? $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin') : null" fill>
+<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('l, j M Y')" fill>
+    <x-slot name="simulasi">
+        <label for="include-simulation" class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg border border-dashed border-navy-600 bg-navy-50 px-3 text-xs text-navy-800 transition-colors duration-200 hover:bg-navy-100 lg:min-h-[32px]">
+            <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-4 w-4 rounded border-navy-600 text-navy-800 focus:ring-navy-500" />
+            <strong class="font-bold">SIMULASI</strong>
+            <span wire:loading.delay.remove wire:target="includeSimulation">{{ $includeSimulation ? $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin') : __('disembunyikan') }}</span>
+            <span wire:loading.delay wire:target="includeSimulation" role="status">{{ __('Memuat...') }}</span>
+        </label>
+    </x-slot>
     <x-slot name="stats">
-        <dl data-masuk aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:w-auto lg:order-none sm:grid-cols-4 lg:divide-x lg:divide-slate-200">
+        <dl data-masuk aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 items-center gap-x-4 gap-y-3 sm:flex min-[1340px]:order-none min-[1340px]:w-auto">
+            <div class="col-span-2 flex items-center gap-3 rounded-lg bg-navy-50 px-3 py-2 sm:mr-2">
+                <dt class="order-last text-sm font-medium leading-tight text-navy-900">{{ __('perlu diangkut') }}<br>{{ __('hari ini') }}</dt>
+                <dd class="text-xl font-bold leading-none text-navy-950">{{ $pickups->count() }}</dd>
+            </div>
             @foreach ([
                 [__('Terkumpul bulan ini'), Format::liter($stats['liters'], 0), null],
-                [__('Mesin merah'), $stats['red'], 'red'],
+                [__('Mesin penuh'), $stats['red'], 'red'],
                 [__('Mesin offline'), $stats['offline'], 'offline'],
                 [__('Anomali terbuka'), $stats['anomalies'], null],
             ] as [$nama, $nilai, $status])
-                <div class="flex flex-col-reverse {{ $loop->first ? '' : 'lg:pl-6' }}">
-                    <dt class="text-xs text-slate-600">{{ $nama }}</dt>
-                    <dd class="flex items-center gap-2 text-xl font-bold leading-tight text-navy-950">
+                <div class="flex flex-col-reverse">
+                    <dt class="whitespace-nowrap text-xs text-slate-600">{{ $nama }}</dt>
+                    <dd class="flex items-center gap-2 text-sm font-semibold text-navy-950">
                         @if ($status)<span class="h-2 w-2 rounded-full {{ $warna[$status] }}" aria-hidden="true"></span>@endif{{ $nilai }}
                     </dd>
                 </div>
@@ -73,7 +86,7 @@
         </dl>
     </x-slot>
     <x-slot name="actions">
-        <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])" title="{{ __('Unduh data setoran') }}"><x-icon name="download" class="h-4 w-4" />{{ __('Unduh CSV') }}</x-button>
+        <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])"><x-icon name="download" class="h-4 w-4" />{{ __('Unduh setoran') }}</x-button>
     </x-slot>
 
     <section class="relative lg:min-h-0 lg:flex-1" aria-label="{{ __('Peta mesin dan rekomendasi') }}">
@@ -92,7 +105,7 @@
                         <x-button variant="secondary" onclick="location.reload()" class="mt-4"><x-icon name="refresh" class="h-4 w-4" />{{ __('Muat ulang peta') }}</x-button>
                     </div>
                 </div>
-                <p id="latar-gagal" role="alert" hidden class="panel absolute left-3 right-3 top-3 px-3 py-2 text-sm lg:left-auto lg:right-16 lg:top-16 lg:w-72">{{ __('Gambar latar peta gagal dimuat. Titik mesin tetap sesuai lokasinya.') }}</p>
+                <p id="latar-gagal" role="alert" hidden class="panel absolute left-3 right-3 top-3 px-3 py-2 text-sm lg:left-auto lg:right-16 lg:w-72">{{ __('Gambar latar peta gagal dimuat. Titik mesin tetap sesuai lokasinya.') }}</p>
             </div>
 
             @if (empty($rows))
@@ -129,14 +142,6 @@
             </ul>
         </div>
 
-        <div data-masuk class="flex flex-wrap items-center gap-x-3 border-b border-slate-200 bg-white px-4 lg:absolute lg:right-3 lg:top-3 lg:rounded-xl lg:border lg:px-3 lg:shadow-panel">
-            <label for="include-simulation" class="flex min-h-[44px] items-center gap-2 text-sm lg:min-h-[38px]">
-                <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-5 w-5 rounded border-slate-400 text-navy-800 focus:ring-navy-500 lg:h-4 lg:w-4" />
-                {{ __('Sertakan data simulasi') }}
-            </label>
-            <span wire:loading.delay wire:target="includeSimulation" role="status" class="muncul text-xs text-slate-600">{{ __('Memuat...') }}</span>
-        </div>
-
         <section x-data="{ daftar: 'angkut', buka: true }" id="recommendations" aria-labelledby="judul-rekomendasi"
                  class="bg-white lg:absolute lg:left-3 lg:top-3 lg:w-[384px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-slate-200 lg:shadow-panel">
             <div class="flex items-center justify-between gap-2 py-1 pl-4 pr-1">
@@ -147,7 +152,7 @@
                 </button>
             </div>
             <div id="isi-rekomendasi" class="lipat" x-bind:class="buka || 'lipat-tutup'"><div>
-            <x-tabs :items="array_map(fn ($l) => $l['tab'], $lists)" model="daftar" active="angkut" :label="__('Jenis rekomendasi')" client class="!gap-0" />
+            <x-tabs :items="array_map(fn ($l) => $l['tab'], $lists)" model="daftar" active="angkut" :label="__('Jenis rekomendasi')" client rata />
             @foreach ($lists as $key => $list)
                 <div class="muncul" x-show="daftar === '{{ $key }}'" @if (! $loop->first) x-cloak @endif>
                     <h3 class="px-4 pb-1 pt-3 !font-normal text-slate-600">{{ $list['judul'] }}</h3>
@@ -155,6 +160,7 @@
                         @forelse ($list['items'] as $item)
                             <li wire:key="{{ $key }}-{{ $loop->index }}">
                                 <a href="{{ $item['url'] }}" wire:navigate class="group flex min-h-[56px] items-center gap-4 px-4 py-2 transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
+                                    @isset($item['tangki'])<x-tangki :pct="$item['tangki'][0]" :status="$item['tangki'][1]" />@endisset
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold text-slate-900">{!! $item['nama'] !!}</span>
                                         <span class="block truncate text-xs text-slate-600" title="{{ $item['ket'] }}">{{ $item['ket'] }}</span>
@@ -167,11 +173,12 @@
                             <li class="px-4 py-3 text-sm">{{ $list['kosong'] }}</li>
                         @endforelse
                     </ol>
-                    <div class="px-4 pb-4 pt-2">
-                        <x-button :href="$list['semua'][0]" wire:navigate class="w-full">{{ $list['semua'][1] }}</x-button>
-                    </div>
+                    <a href="{{ $list['semua'][0] }}" wire:navigate class="link flex min-h-[44px] items-center px-4 text-sm focus-visible:-outline-offset-2 lg:min-h-[36px]">{{ $list['semua'][1] }}</a>
                 </div>
             @endforeach
+                <div class="px-4 pb-4 pt-1">
+                    <x-button :href="route('routes.index')" wire:navigate class="w-full"><x-icon name="truck" class="h-4 w-4" />{{ auth()->user()->can('create', \App\Models\Route::class) ? __('Buat rencana angkut') : __('Buka rencana angkut') }}</x-button>
+                </div>
             </div></div>
         </section>
     </section>
@@ -182,7 +189,7 @@
             const label = @js(__('label.device'));
             // Semua mesin simulasi: cukup penanda di header. Campuran: popup menyebut sumbernya.
             const campuran = @js($simulasi > 0 && $simulasi < count($rows));
-            let map = null, layer = null, last = null;
+            let map = null, layer = null, last = null, pas = false;
             const kalem = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const tampil = (id, ya) => { document.getElementById(id).hidden = ! ya; };
 
@@ -245,8 +252,10 @@
                     ).addTo(layer);
                 });
 
-                // Hanya saat pertama, supaya zoom pengguna tidak direset tiap poll.
-                if (first && layer.getLayers().length) map.fitBounds(layer.getBounds(), { paddingTopLeft: [kiri + 24, 60], paddingBottomRight: [24, 60] });
+                // Hanya sekali, supaya zoom pengguna tidak direset tiap poll. Jarak: panel di kiri, tombol zoom di kanan, legenda di bawah.
+                if (pas || ! layer.getLayers().length) return;
+                pas = true;
+                map.fitBounds(layer.getBounds(), { paddingTopLeft: [kiri + 24, 24], paddingBottomRight: [64, kiri ? 80 : 24], animate: false });
             }
 
             // Saat pindah halaman lewat menu, <script src> tidak ditunggu, jadi Leaflet dimuat dari sini.
