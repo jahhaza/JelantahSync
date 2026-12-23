@@ -16,7 +16,7 @@
     $lists = [
         'angkut' => [
             'tab' => [__('Angkut'), $pickups->count()],
-            'judul' => __('Perlu diangkut hari ini').($pickups->isEmpty() ? '' : ', '.__('muatan').' '.Format::liter($pickups->sum('load_l'), 0)),
+            'catatan' => __('Muatan').' '.Format::liter($pickups->sum('load_l'), 0),
             'kosong' => __('Tidak ada mesin yang memenuhi ambang angkut.'),
             'items' => $pickups->take(5)->map(fn ($i) => [
                 'nama' => $nama($byDevice->get($i['device_id']), $i['device_code']),
@@ -28,7 +28,7 @@
         ],
         'anomali' => [
             'tab' => [__('Anomali'), count($recommendations['high_anomalies'])],
-            'judul' => __('Anomali prioritas tinggi').($anomalies->isEmpty() ? '' : ' '.__('di').' '.$anomalies->count().' '.__('mesin')),
+            'catatan' => __('Prioritas tinggi di').' '.$anomalies->count().' '.__('mesin'),
             'kosong' => __('Tidak ada anomali prioritas tinggi.'),
             'items' => $anomalies->take(5)->map(fn ($g) => [
                 'nama' => $nama($byCode->get($g[0]['device_code']), $g[0]['device_code']),
@@ -39,7 +39,7 @@
         ],
         'penuh' => [
             'tab' => [__('Segera penuh'), count($recommendations['full_in_24h'])],
-            'judul' => __('Diprediksi penuh dalam 24 jam'),
+            'catatan' => __('Dalam 24 jam'),
             'kosong' => __('Belum ada prediksi penuh dalam 24 jam.'),
             'items' => collect($recommendations['full_in_24h'])->take(5)->map(fn ($i) => [
                 'nama' => $nama($byDevice->get($i['device_id']), $i['device_code']),
@@ -55,17 +55,19 @@
 <div wire:poll.30s>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('l, j M Y')" fill>
+<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('D, j M Y')" fill>
     <x-slot name="simulasi">
-        <label for="include-simulation" class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg border border-dashed border-navy-600 bg-navy-50 px-3 text-xs text-navy-800 transition-colors duration-200 hover:bg-navy-100 lg:min-h-[32px]">
+        @php($sebagian = $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin'))
+        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Data simulasi disembunyikan') }}" class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded border border-dashed border-navy-600 bg-navy-50 px-2 text-xs text-navy-800 transition-colors hover:bg-navy-100 lg:min-h-[24px]">
             <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-4 w-4 rounded border-navy-600 text-navy-800 focus:ring-navy-500" />
             <strong class="font-bold">SIMULASI</strong>
-            <span wire:loading.delay.remove wire:target="includeSimulation">{{ $includeSimulation ? $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin') : __('disembunyikan') }}</span>
+            {{-- Jumlahnya hanya ditulis kalau sumber mesin campuran. --}}
+            <span wire:loading.delay.remove wire:target="includeSimulation" class="{{ $includeSimulation && $simulasi === count($rows) ? 'sr-only' : '' }}">{{ $includeSimulation ? $sebagian : __('disembunyikan') }}</span>
             <span wire:loading.delay wire:target="includeSimulation" role="status">{{ __('Memuat...') }}</span>
         </label>
     </x-slot>
     <x-slot name="stats">
-        <dl data-masuk aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 items-center gap-x-4 gap-y-3 sm:flex min-[1340px]:order-none min-[1340px]:w-auto">
+        <dl data-masuk aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 items-center gap-x-4 gap-y-3 sm:flex xl:order-none xl:w-auto xl:gap-x-3 2xl:gap-x-6">
             <div class="col-span-2 flex items-center gap-3 rounded-lg bg-navy-50 px-3 py-2 sm:mr-2">
                 <dt class="order-last text-sm font-medium leading-tight text-navy-900">{{ __('perlu diangkut') }}<br>{{ __('hari ini') }}</dt>
                 <dd class="text-xl font-bold leading-none text-navy-950">{{ $pickups->count() }}</dd>
@@ -77,16 +79,18 @@
                 [__('Anomali terbuka'), $stats['anomalies'], null],
             ] as [$nama, $nilai, $status])
                 <div class="flex flex-col-reverse">
-                    <dt class="whitespace-nowrap text-xs text-slate-600">{{ $nama }}</dt>
-                    <dd class="flex items-center gap-2 text-sm font-semibold text-navy-950">
-                        @if ($status)<span class="h-2 w-2 rounded-full {{ $warna[$status] }}" aria-hidden="true"></span>@endif{{ $nilai }}
+                    @php($pudar = $status && ! $nilai)
+                    <dt class="whitespace-nowrap text-xs {{ $pudar ? 'text-slate-500' : 'text-slate-600' }}">{{ $nama }}</dt>
+                    <dd class="flex items-center gap-2 text-sm {{ $pudar ? 'text-slate-500' : 'font-semibold text-navy-950' }}">
+                        @if ($status)<span class="h-2 w-2 rounded-full {{ $pudar ? 'bg-slate-300' : $warna[$status] }}" aria-hidden="true"></span>@endif{{ $nilai }}
                     </dd>
                 </div>
             @endforeach
         </dl>
     </x-slot>
     <x-slot name="actions">
-        <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])"><x-icon name="download" class="h-4 w-4" />{{ __('Unduh setoran') }}</x-button>
+        {{-- Di layar laptop hanya ikon, supaya header tetap satu baris. --}}
+        <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])" title="{{ __('Unduh setoran') }}" class="min-[1280px]:max-[1535px]:px-3"><x-icon name="download" class="h-4 w-4" /><span class="min-[1280px]:max-[1535px]:sr-only">{{ __('Unduh setoran') }}</span></x-button>
     </x-slot>
 
     <section class="relative lg:min-h-0 lg:flex-1" aria-label="{{ __('Peta mesin dan rekomendasi') }}">
@@ -134,9 +138,10 @@
         <div data-masuk class="border-b border-slate-200 bg-white px-4 py-3 lg:absolute lg:bottom-8 lg:right-3 lg:rounded-xl lg:border lg:py-2 lg:shadow-panel">
             <ul aria-label="{{ __('Legenda warna dan jumlah mesin') }}" class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:flex lg:grid xl:flex">
                 @foreach ($batas as $key => $rentang)
-                    <li class="flex items-center gap-2 whitespace-nowrap">
-                        <span class="h-3 w-3 rounded-full {{ $warna[$key] }}" aria-hidden="true"></span>
-                        <span><strong class="font-semibold">{{ $summary[$key] }} {{ __('label.device.'.$key) }}</strong> <span class="text-slate-600">{{ $rentang }}</span></span>
+                    @php($pudar = ! $summary[$key] && in_array($key, ['red', 'offline'], true))
+                    <li class="flex items-center gap-2 whitespace-nowrap {{ $pudar ? 'text-slate-500' : '' }}">
+                        <span class="h-3 w-3 rounded-full {{ $warna[$key] }} {{ $pudar ? 'opacity-40' : '' }}" aria-hidden="true"></span>
+                        <span><strong class="{{ $pudar ? 'font-normal' : 'font-semibold' }}">{{ $summary[$key] }} {{ __('label.device.'.$key) }}</strong> <span class="{{ $pudar ? '' : 'text-slate-600' }}">{{ $rentang }}</span></span>
                     </li>
                 @endforeach
             </ul>
@@ -147,33 +152,35 @@
             <div class="flex items-center justify-between gap-2 py-1 pl-4 pr-1">
                 <h2 id="judul-rekomendasi">{{ __('Rekomendasi Hari Ini') }}</h2>
                 <button type="button" x-on:click="buka = ! buka" x-bind:aria-expanded="buka" aria-expanded="true" aria-controls="isi-rekomendasi" aria-label="{{ __('Daftar rekomendasi') }}"
-                        class="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 lg:h-9 lg:w-9">
-                    <x-icon name="next" class="h-4 w-4 rotate-90 transition-transform duration-200" x-bind:class="buka && '!-rotate-90'" />
+                        class="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:h-9 lg:w-9">
+                    <x-icon name="next" class="h-4 w-4 rotate-90 transition-transform" x-bind:class="buka && '!-rotate-90'" />
                 </button>
             </div>
             <div id="isi-rekomendasi" class="lipat" x-bind:class="buka || 'lipat-tutup'"><div>
             <x-tabs :items="array_map(fn ($l) => $l['tab'], $lists)" model="daftar" active="angkut" :label="__('Jenis rekomendasi')" client rata />
             @foreach ($lists as $key => $list)
                 <div class="muncul" x-show="daftar === '{{ $key }}'" @if (! $loop->first) x-cloak @endif>
-                    <h3 class="px-4 pb-1 pt-3 !font-normal text-slate-600">{{ $list['judul'] }}</h3>
                     <ol>
                         @forelse ($list['items'] as $item)
                             <li wire:key="{{ $key }}-{{ $loop->index }}">
-                                <a href="{{ $item['url'] }}" wire:navigate class="group flex min-h-[56px] items-center gap-4 px-4 py-2 transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
+                                <a href="{{ $item['url'] }}" wire:navigate class="group flex h-14 items-center gap-4 px-4 py-2 transition-colors hover:bg-navy-50 focus-visible:-outline-offset-2">
                                     @isset($item['tangki'])<x-tangki :pct="$item['tangki'][0]" :status="$item['tangki'][1]" />@endisset
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold text-slate-900">{!! $item['nama'] !!}</span>
                                         <span class="block truncate text-xs text-slate-600" title="{{ $item['ket'] }}">{{ $item['ket'] }}</span>
                                     </span>
                                     <span class="whitespace-nowrap text-sm font-semibold text-navy-950">{{ $item['nilai'] }}</span>
-                                    <x-icon name="next" class="h-4 w-4 text-slate-400 transition duration-200 group-hover:translate-x-1 group-hover:text-navy-800" />
+                                    <x-icon name="next" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-navy-800" />
                                 </a>
                             </li>
                         @empty
-                            <li class="px-4 py-3 text-sm">{{ $list['kosong'] }}</li>
+                            <li class="flex h-14 items-center px-4 text-sm">{{ $list['kosong'] }}</li>
                         @endforelse
                     </ol>
-                    <a href="{{ $list['semua'][0] }}" wire:navigate class="link flex min-h-[44px] items-center px-4 text-sm focus-visible:-outline-offset-2 lg:min-h-[36px]">{{ $list['semua'][1] }}</a>
+                    <div class="flex items-center justify-between gap-4 px-4 text-xs text-slate-600">
+                        <a href="{{ $list['semua'][0] }}" wire:navigate class="link flex min-h-[44px] items-center text-sm lg:min-h-[36px]">{{ $list['semua'][1] }}</a>
+                        @if ($list['items']->isNotEmpty())<span>{{ $list['catatan'] }}</span>@endif
+                    </div>
                 </div>
             @endforeach
                 <div class="px-4 pb-4 pt-1">
@@ -190,6 +197,7 @@
             // Semua mesin simulasi: cukup penanda di header. Campuran: popup menyebut sumbernya.
             const campuran = @js($simulasi > 0 && $simulasi < count($rows));
             let map = null, layer = null, last = null, pas = false;
+            const penanda = new Map();
             const kalem = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const tampil = (id, ya) => { document.getElementById(id).hidden = ! ya; };
 
@@ -198,8 +206,9 @@
                 if (!el || typeof L === 'undefined') return;
                 if (map && map.getContainer() !== el) return; // peta milik kunjungan halaman sebelumnya
                 const first = !map;
-                // Panel rekomendasi menutupi sisi kiri peta di desktop.
-                const kiri = innerWidth >= 1024 ? 408 : 0;
+                // Panel rekomendasi dan menu yang terbuka menutupi sisi kiri peta di desktop.
+                const kiri = () => innerWidth < 1024 ? 0 : 408 + (innerWidth >= 1280 && ! document.documentElement.hasAttribute('data-lipat') ? 188 : 0);
+                const jarakPopup = () => [kiri() + 8, 16];
                 if (first) {
                     map = L.map(el, { zoomControl: false, zoomAnimation: ! kalem, inertia: ! kalem }).setView([-7.2575, 112.7521], 12);
                     // Geseran peta saat popup dibuka dianimasikan lewat JS, jadi tidak ikut aturan CSS.
@@ -213,21 +222,27 @@
                       .on('tileerror', () => { if (! ubin) tampil('latar-gagal', true); })
                       .addTo(map);
                     layer = L.featureGroup().addTo(map);
-                    // Sekali setelah ukuran berhenti berubah dan animasi lipat menu selesai. Titik tidak digeser kecuali jendelanya yang berubah.
+                    // Menu yang dilipat tidak mengubah ukuran peta. Dihitung ulang sekali setelah gerak selesai, atau setelah jendela berhenti diubah.
                     let tunda, lebar = innerWidth;
                     const sesuaikan = () => {
-                        if (document.getElementById('konten').getAnimations().length) { tunda = setTimeout(sesuaikan, 50); return; }
                         map.invalidateSize({ pan: innerWidth !== lebar });
                         lebar = innerWidth;
+                        penanda.forEach((m) => { m.getPopup().options.autoPanPaddingTopLeft = jarakPopup(); });
                     };
-                    new ResizeObserver(() => { clearTimeout(tunda); tunda = setTimeout(sesuaikan, 100); }).observe(el);
+                    document.getElementById('konten').addEventListener('menu-selesai', sesuaikan);
+                    let awal = true;
+                    new ResizeObserver(() => {
+                        if (awal) return awal = false; // panggilan pertama hanya karena mulai diamati
+                        clearTimeout(tunda);
+                        tunda = setTimeout(sesuaikan, 100);
+                    }).observe(el);
                     tampil('peta-memuat', false);
                 }
 
                 const data = document.getElementById('dashboard-rows').dataset.rows || '[]';
                 if (data === last) return; // popup yang sedang dibuka tidak ikut tertutup tiap poll
                 last = data;
-                layer.clearLayers();
+                const lama = new Set(penanda.keys());
 
                 JSON.parse(data).forEach(function (row) {
                     if (row.swk.lat == null || row.swk.lng == null) return;
@@ -236,26 +251,41 @@
                     const size = row.status === 'red' ? 36 : 30;
                     const baris = (nama, isi) => '<div class="flex justify-between gap-6"><span class="text-slate-600">' + nama + '</span><span class="font-medium">' + isi + '</span></div>';
                     // Semua teks baris sudah di-escape server (e()).
-                    L.marker([row.swk.lat, row.swk.lng], {
-                        icon: L.divIcon({ className: '', html: pin.outerHTML, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -14] }),
-                        title: row.device.code + ', ' + label[row.status] + ', ' + row.baca.pct,
-                        zIndexOffset: row.status === 'red' ? 1000 : 0,
-                    }).bindPopup(
+                    const posisi = [row.swk.lat, row.swk.lng];
+                    const judul = row.device.code + ', ' + label[row.status] + ', ' + row.baca.pct;
+                    const zIndexOffset = row.status === 'red' ? 1000 : 0;
+                    const popup =
                         '<div class="text-base font-semibold leading-snug">' + row.swk.name + '</div>' +
                         '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', SIMULASI' : '') + '</div>' +
                         baris(@js(__('Status')), label[row.status]) +
                         baris(@js(__('Isi')), row.baca.pct + ' (' + row.baca.liter + ')') +
                         baris(@js(__('Sync terakhir')), row.baca.sync) +
                         baris(@js(__('Prediksi penuh')), row.baca.penuh) +
-                        '<a href="/devices/' + row.device.id + '" class="btn-primary mt-3 w-full !text-white">' + @js(__('Buka detail mesin')) + '</a>',
-                        { minWidth: 230, autoPanPaddingTopLeft: [kiri + 8, 16], autoPanPaddingBottomRight: [64, 16] }
-                    ).addTo(layer);
+                        '<a href="/devices/' + row.device.id + '" class="btn-primary mt-3 w-full !text-white">' + @js(__('Buka detail mesin')) + '</a>';
+
+                    // Marker yang sudah ada diperbarui di tempat: tidak berkedip, dan popup yang terbuka tetap terbuka.
+                    lama.delete(row.device.id);
+                    let m = penanda.get(row.device.id);
+                    if (! m) {
+                        m = L.marker(posisi, { icon: L.divIcon(), title: judul, zIndexOffset })
+                            .bindPopup(popup, { minWidth: 230, autoPanPaddingTopLeft: jarakPopup(), autoPanPaddingBottomRight: [64, 16] })
+                            .addTo(layer);
+                        penanda.set(row.device.id, m);
+                    } else if (m.getPopup().getContent() !== popup) m.setPopupContent(popup);
+                    if (! m.getLatLng().equals(posisi)) m.setLatLng(posisi);
+                    if (m.rupa !== pin.outerHTML) {
+                        m.rupa = pin.outerHTML;
+                        m.setIcon(L.divIcon({ className: '', html: pin.outerHTML, iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -14] }));
+                        m.setZIndexOffset(zIndexOffset);
+                    }
+                    m.getElement().title = judul;
                 });
+                lama.forEach((id) => { penanda.get(id).remove(); layer.removeLayer(penanda.get(id)); penanda.delete(id); });
 
                 // Hanya sekali, supaya zoom pengguna tidak direset tiap poll. Jarak: panel di kiri, tombol zoom di kanan, legenda di bawah.
                 if (pas || ! layer.getLayers().length) return;
                 pas = true;
-                map.fitBounds(layer.getBounds(), { paddingTopLeft: [kiri + 24, 24], paddingBottomRight: [64, kiri ? 80 : 24], animate: false });
+                map.fitBounds(layer.getBounds(), { paddingTopLeft: [kiri() + 24, 24], paddingBottomRight: [64, kiri() ? 80 : 24], animate: false });
             }
 
             // Saat pindah halaman lewat menu, <script src> tidak ditunggu, jadi Leaflet dimuat dari sini.

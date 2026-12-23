@@ -61,7 +61,7 @@
                                     <span class="block font-semibold leading-snug">{{ $s['swk_name'] ?? $s['device_code'] }}</span>
                                     <span class="block text-sm text-slate-600">{{ $picked ? __('label.stop.picked_up') : number_format((float) $s['load_l'], 1, ',', '.').' L · '.__('level').' '.number_format((float) $s['predicted_level_pct'], 0).'%' }}</span>
                                 </span>
-                                <x-icon name="next" class="h-5 w-5 text-slate-500 transition-transform duration-200 group-open:rotate-90" />
+                                <x-icon name="next" class="h-5 w-5 text-slate-500 transition-transform group-open:rotate-90" />
                             </summary>
                             <div class="space-y-2 px-4 pb-4">
                                 <p class="text-sm text-slate-600">

@@ -1,6 +1,6 @@
 @props(['id', 'label'])
 {{-- Popover bawaan browser: tidak terpotong wadah tabel, tertutup dengan Escape atau klik di luar. --}}
-<button type="button" popovertarget="{{ $id }}" aria-label="{{ $label }}" class="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors duration-150 hover:bg-slate-200 hover:text-slate-900 lg:h-9 lg:w-9">
+<button type="button" popovertarget="{{ $id }}" aria-label="{{ $label }}" class="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900 lg:h-9 lg:w-9">
     <x-icon name="more" />
 </button>
 <div id="{{ $id }}" popover x-data

@@ -38,14 +38,14 @@ it('halaman yang sudah dirombak hanya memakai komponen dan skala design system',
     expect($checked)->toBeGreaterThan(2);
 });
 
-it('transisi hanya 150 atau 200 ms', function () {
+it('semua gerak memakai satu durasi: bawaan 250 ms', function () {
     $files = [...\Illuminate\Support\Facades\File::allFiles(resource_path('views/components')), ...\Illuminate\Support\Facades\File::allFiles(resource_path('views/livewire')), new SplFileInfo(resource_path('css/app.css'))];
     foreach ($files as $file) {
         if (str_contains($file->getPathname(), 'welcome')) {
             continue;
         }
         preg_match_all('/duration[-.](\d+)/', file_get_contents($file->getPathname()), $m);
-        expect(array_diff($m[1], ['150', '200']))->toBe([], $file->getPathname());
+        expect(array_diff($m[1], ['250']))->toBe([], $file->getPathname());
     }
 });
 

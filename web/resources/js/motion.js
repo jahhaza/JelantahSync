@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
 
 /**
  * Gerak halaman. Penanda di Blade:
@@ -8,7 +9,9 @@ import { gsap } from 'gsap';
  */
 const kalem = matchMedia('(prefers-reduced-motion: reduce)');
 // lazy: false, supaya posisi awal langsung tertulis dan isi tidak sempat terlihat satu frame sebelum bergerak.
-const gaya = { duration: 0.25, ease: 'power2.out', clearProps: 'opacity,transform', lazy: false };
+gsap.registerPlugin(CustomEase);
+// Durasi dan easing sama dengan --gerak di app.css.
+const gaya = { duration: 0.25, ease: CustomEase.create('gerak', '0.4,0,0.2,1'), clearProps: 'opacity,transform', lazy: false };
 let animasi = null;
 let lenis = null;
 let kunjungan = 0;

@@ -66,18 +66,12 @@ new class extends Component
 
 <div x-data="{
         open: false,
-        grup: [...$el.querySelectorAll('[data-grup][aria-expanded=true]')].map((b) => b.dataset.grup),
+        grup: $el.querySelector('[data-grup][aria-expanded=true]')?.dataset.grup,
         terlipat: document.documentElement.hasAttribute('data-lipat'),
-        simpan(kunci, nilai) { try { localStorage.setItem(kunci, nilai) } catch {} },
-        lipat() {
-            this.terlipat = document.documentElement.toggleAttribute('data-lipat');
-            this.simpan('menu-lipat', this.terlipat ? '1' : '');
-        },
         tekanGrup(nama, li) {
             {{-- Saat terlipat isi grup ada di panel melayang, bukan di accordion. --}}
             if (this.terlipat && matchMedia('(min-width: 1280px)').matches) return li.querySelector('.menu-melayang a').focus();
-            this.grup = this.grup.includes(nama) ? this.grup.filter((g) => g !== nama) : [...this.grup, nama];
-            this.simpan('menu-grup', JSON.stringify(this.grup));
+            this.grup = this.grup === nama ? null : nama;
         },
         {{-- Panel melayang saat terlipat: tampil lewat CSS pada hover atau fokus keyboard, Escape menutupnya. --}}
         tip: {
@@ -92,7 +86,7 @@ new class extends Component
         },
      }" x-on:keydown.escape.window="open = false">
     <div class="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-2 text-navy-950 xl:hidden">
-        <button type="button" x-on:click="open = true" :aria-expanded="open" aria-controls="menu" aria-label="{{ __('Buka menu') }}" class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-slate-100">
+        <button type="button" x-on:click="open = true" :aria-expanded="open" aria-controls="menu" aria-label="{{ __('Buka menu') }}" class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-slate-100">
             <x-icon name="menu" class="h-6 w-6" />
         </button>
         <a href="{{ route('dashboard') }}" wire:navigate class="flex min-h-[44px] items-center gap-2 font-bold">
@@ -100,21 +94,22 @@ new class extends Component
         </a>
     </div>
 
-    <div x-show="open" x-cloak x-transition.opacity.duration.200ms x-on:click="open = false" class="fixed inset-0 z-40 bg-navy-950/50 xl:hidden"></div>
+    <div x-show="open" x-cloak x-transition.opacity.duration.250ms x-on:click="open = false" class="fixed inset-0 z-40 bg-navy-950/50 xl:hidden"></div>
 
     <aside id="menu" x-trap.noscroll="open" :class="open && 'menu-buka'">
-        <div class="menu-tip shrink-0" x-bind="tip">
-            <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] items-center gap-3 overflow-hidden px-5 font-bold tracking-tight text-navy-950 focus-visible:-outline-offset-2">
-                <x-application-logo class="h-8 w-8 shrink-0" /><span class="menu-label">JelantahSync</span>
-            </a>
-            <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">JelantahSync</div></div>
-        </div>
         <div class="menu-tip" x-bind="tip">
-            <button type="button" x-on:click="lipat()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
-                    class="menu-lipat absolute -right-3 top-6 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-navy-800 shadow-panel transition-colors duration-200 hover:bg-navy-50 xl:flex">
+            <button type="button" x-on:click="terlipat = lipatMenu()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
+                    class="menu-lipat absolute -right-3 top-6 z-10 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-navy-800 shadow-panel hover:bg-navy-50 xl:flex">
                 <x-icon name="next" class="menu-panah h-4 w-4" />
             </button>
             <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Bentangkan menu') }}</div></div>
+        </div>
+        <div class="menu-bingkai"><div class="flex h-full flex-col">
+        <div class="menu-tip shrink-0" x-bind="tip">
+            <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] items-center gap-3 overflow-hidden whitespace-nowrap px-5 font-bold tracking-tight text-navy-950 focus-visible:-outline-offset-2">
+                <x-application-logo class="h-8 w-8 shrink-0" /><span class="menu-label">JelantahSync</span>
+            </a>
+            <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">JelantahSync</div></div>
         </div>
 
         <nav aria-label="{{ __('Menu utama') }}" class="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4">
@@ -124,9 +119,9 @@ new class extends Component
                     <li x-bind="tip">
                         @isset($m['isi'])
                             @php($aktif = request()->routeIs(...array_column($m['isi'], 2)))
-                            <button type="button" data-grup="{{ $label }}" x-on:click="tekanGrup(@js($label), $el.parentElement)" aria-expanded="{{ $aktif ? 'true' : 'false' }}" :aria-expanded="grup.includes(@js($label))"
+                            <button type="button" data-grup="{{ $label }}" x-on:click="tekanGrup(@js($label), $el.parentElement)" aria-expanded="{{ $aktif ? 'true' : 'false' }}" :aria-expanded="grup === @js($label)"
                                     aria-controls="grup-{{ Str::slug($label) }}" class="menu-baris {{ $aktif ? 'menu-grup-aktif' : '' }}">
-                                <x-icon :name="$icon" /><span class="menu-label flex-1 text-left">{{ $label }}</span><x-icon name="next" class="menu-label menu-panah-grup h-4 w-4" />
+                                <x-icon :name="$icon" /><span class="menu-label">{{ $label }}</span><span class="menu-ujung"><x-icon name="next" class="menu-panah-grup h-4 w-4" /></span>
                             </button>
                             <div id="grup-{{ Str::slug($label) }}" class="menu-isi">
                                 <ul>
@@ -146,10 +141,10 @@ new class extends Component
                         @else
                             @php($jumlah = $label === 'Anomali' ? $anomali : 0)
                             <a href="{{ route($m[2]) }}" wire:navigate @if (request()->routeIs($m[3])) aria-current="page" @endif class="menu-baris">
-                                <x-icon :name="$icon" /><span class="menu-label flex-1">{{ $label }}</span>
+                                <x-icon :name="$icon" /><span class="menu-label">{{ $label }}</span>
                                 @if ($jumlah)
                                     <span class="menu-titik" aria-hidden="true"></span>
-                                    <span class="menu-label rounded-full bg-status-red px-2 text-xs font-semibold leading-6 text-white">{{ Format::angka($jumlah) }}<span class="sr-only"> {{ __('anomali terbuka') }}</span></span>
+                                    <span class="menu-ujung rounded-full bg-status-red px-2 text-xs font-semibold leading-6 text-white">{{ Format::angka($jumlah) }}<span class="sr-only"> {{ __('anomali terbuka') }}</span></span>
                                 @endif
                             </a>
                             <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ $label }}{{ $jumlah ? ', '.Format::angka($jumlah).' '.__('terbuka') : '' }}</div></div>
@@ -175,6 +170,7 @@ new class extends Component
                 <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Keluar') }}</div></div>
             </li>
         </ul>
+        </div></div>
     </aside>
 
     @if (auth()->user()->role === 'collector')

@@ -71,8 +71,8 @@ it('panel Rekomendasi Hari Ini tampil di dashboard', function () {
     actingAs($admin)->get('/dashboard')
         ->assertStatus(200)
         ->assertSee('Rekomendasi Hari Ini')
-        ->assertSee('Perlu diangkut hari ini')
-        ->assertSee('Anomali prioritas tinggi');
+        ->assertSee('perlu diangkut')
+        ->assertSee('Anomali');
 });
 
 it('collector ditolak dari rekomendasi kebijakan', function () {

@@ -16,6 +16,8 @@ export default {
             fontFamily: {
                 sans: ['"Public Sans"', ...defaultTheme.fontFamily.sans],
             },
+            // Satu durasi untuk semua gerak, sama dengan --gerak di app.css. Easing bawaan Tailwind sudah sama.
+            transitionDuration: { DEFAULT: '250ms' },
             boxShadow: { panel: '0 1px 2px rgb(11 25 53 / 0.06), 0 6px 20px rgb(11 25 53 / 0.10)' },
             colors: {
                 navy: {
