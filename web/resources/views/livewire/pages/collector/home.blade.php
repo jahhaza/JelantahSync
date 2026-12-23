@@ -5,6 +5,10 @@
 @endphp
 <div wire:poll.30s>
 <x-page :title="__('Rencana Angkut Hari Ini')" :subtitle="now(config('jelantahsync.timezone.display'))->translatedFormat('l, j F Y')">
+    @if ($stops->contains(fn ($stop) => in_array($stop->device?->source, ['simulator', 'wokwi'], true)))
+        <x-slot name="actions"><x-simulasi /></x-slot>
+    @endif
+
     <div class="mx-auto max-w-xl lg:mx-0">
         @if ($stops->isEmpty())
             <div class="card p-6 text-center">
