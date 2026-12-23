@@ -18,3 +18,8 @@
 - **venv tidak bisa disalin**; buat ulang per worktree dengan `uv venv -p 3.13` (Python 3.13 sistem tidak punya `ensurepip`).
 - **Jangan `pkill -f <path worktree>` dari shell yang command line-nya memuat path itu** — shell ikut terbunuh (SIGTERM). Matikan PID spesifik.
 - **Copy `vendor`/`node_modules` dari `/mnt/d` ke `~` sangat lambat** (ribuan file kecil lewat drvfs). Lebih cepat `composer install` / `npm ci` langsung di worktree.
+
+## 2026-12-23: PostGIS diam-diam memakai DLL dari Git Bash
+- **What happened:** `postgis-3.dll` butuh `libbrotlidec.dll`, `libbrotlicommon.dll`, dan `libnghttp2-14.dll` yang tidak ada di `C:\Users\asus\pgsql\bin`. Selama PostgreSQL dijalankan dari Git Bash, DLL itu terbaca dari `/mingw64/bin` Git. Dijalankan dari PowerShell, semua migrasi gagal: `could not load library postgis-3.dll`.
+- **Fix:** ketiga DLL disalin dari `C:\Program Files\Git\mingw64\bin` ke `C:\Users\asus\pgsql\bin`.
+- **Prevention:** cek dengan `ldd C:/Users/asus/pgsql/lib/postgis-3.dll | grep mingw64` (Git Bash); hasilnya harus kosong. Jangan jalankan PostgreSQL sebagai background task Claude Code: task itu bisa dihentikan saat memori menipis dan server ikut mati (perlu crash recovery).
