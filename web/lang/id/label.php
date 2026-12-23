@@ -3,6 +3,7 @@
 // Teks tampilan untuk nilai mentah dari database.
 return [
     'device' => ['green' => 'Aman', 'yellow' => 'Waspada', 'red' => 'Penuh', 'offline' => 'Offline'],
+    'lifecycle' => ['active' => 'Aktif', 'inactive' => 'Nonaktif', 'maintenance' => 'Perawatan'],
     'severity' => ['high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah'],
     'anomaly' => [
         'WATER_REJECT_REPEAT' => 'Setoran bercampur air berulang',

@@ -16,7 +16,7 @@
     <div class="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,720px)]">
         <section class="card overflow-hidden lg:sticky lg:top-5" aria-label="{{ __('Ringkasan rute') }}">
             <div class="bg-navy-900 p-4 text-white">
-                <p class="flex items-baseline justify-between gap-2"><span class="text-sm text-navy-100">{{ __('Titik sudah diangkut') }}</span><span class="font-mono text-2xl font-semibold">{{ $done }} / {{ $all->count() }}</span></p>
+                <p class="flex items-baseline justify-between gap-2"><span class="text-sm text-navy-100">{{ __('Titik sudah diangkut') }}</span><span class="text-2xl font-semibold">{{ $done }} / {{ $all->count() }}</span></p>
                 <x-progress :value="$done" :max="$all->count()" class="mt-2" />
             </div>
             <dl class="grid grid-cols-3 divide-x divide-slate-200 lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
@@ -25,7 +25,7 @@
                     [__('Jarak'), $route->total_distance_m ? number_format($route->total_distance_m / 1000, 1, ',', '.').' km' : '-'],
                     [__('Hemat'), number_format((float) $route->saving_pct, 1, ',', '.').'%'],
                 ] as [$term, $value])
-                    <div class="px-4 py-3 lg:flex lg:items-baseline lg:justify-between"><dt class="text-sm text-slate-600">{{ $term }}</dt><dd class="font-mono font-semibold">{{ $value }}</dd></div>
+                    <div class="px-4 py-3 lg:flex lg:items-baseline lg:justify-between"><dt class="text-sm text-slate-600">{{ $term }}</dt><dd class="font-semibold">{{ $value }}</dd></div>
                 @endforeach
             </dl>
             <p class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
@@ -53,7 +53,7 @@
                     <li wire:key="titik-{{ $s['id'] }}-{{ $s['status'] }}-{{ $isNext ? 1 : 0 }}" class="card {{ $isNext ? '!border-2 !border-navy-800' : '' }}">
                         <details @if ($isNext) open @endif class="group">
                             <summary class="flex min-h-[64px] list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-mono font-semibold {{ $picked ? 'bg-slate-200 text-slate-700' : ($isNext ? 'bg-navy-800 text-white' : 'border-2 border-navy-800 text-navy-800') }}">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold {{ $picked ? 'bg-slate-200 text-slate-700' : ($isNext ? 'bg-navy-800 text-white' : 'border-2 border-navy-800 text-navy-800') }}">
                                     @if ($picked)<x-icon name="check" /><span class="sr-only">{{ $s['sequence'] }}</span>@else{{ $s['sequence'] }}@endif
                                 </span>
                                 <span class="min-w-0 flex-1">
@@ -65,7 +65,7 @@
                             </summary>
                             <div class="space-y-2 px-4 pb-4">
                                 <p class="text-sm text-slate-600">
-                                    <span class="font-mono">{{ $s['device_code'] }} · {{ $s['swk_code'] }}</span><br>
+                                    <span class="">{{ $s['device_code'] }} · {{ $s['swk_code'] }}</span><br>
                                     {{ __('Prediksi level') }} {{ number_format((float) $s['predicted_level_pct'], 0) }}%, {{ __('muatan') }} {{ number_format((float) $s['load_l'], 1, ',', '.') }} L. {{ __('label.stop.'.$s['status']) }}.
                                 </p>
                                 @if ($s['lat'] !== null && $s['lng'] !== null)

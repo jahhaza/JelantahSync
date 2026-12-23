@@ -20,13 +20,13 @@
         @else
             <div class="card overflow-hidden">
                 <div class="bg-navy-900 p-5 text-white">
-                    <p class="font-mono text-4xl font-semibold">{{ $done }}<span class="text-xl text-navy-200"> / {{ $stops->count() }}</span></p>
+                    <p class="text-4xl font-semibold">{{ $done }}<span class="text-xl text-navy-200"> / {{ $stops->count() }}</span></p>
                     <p class="mt-1 text-sm text-navy-100">{{ __('titik sudah diangkut') }}</p>
                     <x-progress :value="$done" :max="$stops->count()" class="mt-3" />
                 </div>
                 <dl class="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
-                    <div class="p-4"><dt class="text-sm text-slate-600">{{ __('Sisa muatan') }}</dt><dd class="font-mono text-xl font-semibold">{{ number_format($stops->where('status', 'planned')->sum('load_l'), 0, ',', '.') }} L</dd></div>
-                    <div class="p-4"><dt class="text-sm text-slate-600">{{ __('Jarak rute') }}</dt><dd class="font-mono text-xl font-semibold">{{ $route->total_distance_m ? number_format($route->total_distance_m / 1000, 1, ',', '.').' km' : '-' }}</dd></div>
+                    <div class="p-4"><dt class="text-sm text-slate-600">{{ __('Sisa muatan') }}</dt><dd class="text-xl font-semibold">{{ number_format($stops->where('status', 'planned')->sum('load_l'), 0, ',', '.') }} L</dd></div>
+                    <div class="p-4"><dt class="text-sm text-slate-600">{{ __('Jarak rute') }}</dt><dd class="text-xl font-semibold">{{ $route->total_distance_m ? number_format($route->total_distance_m / 1000, 1, ',', '.').' km' : '-' }}</dd></div>
                 </dl>
                 <div class="p-4">
                     @if ($next)

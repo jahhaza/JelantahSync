@@ -14,9 +14,9 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Fira Sans"', ...defaultTheme.fontFamily.sans],
-                mono: ['"Fira Code"', ...defaultTheme.fontFamily.mono],
+                sans: ['"Public Sans"', ...defaultTheme.fontFamily.sans],
             },
+            boxShadow: { panel: '0 1px 2px rgb(11 25 53 / 0.06), 0 6px 20px rgb(11 25 53 / 0.10)' },
             colors: {
                 navy: {
                     50: '#EFF4FB', 100: '#DCE6F5', 200: '#B9CDEA', 300: '#8BABD9', 400: '#5B84C4', 500: '#3863AB',

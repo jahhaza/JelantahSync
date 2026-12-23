@@ -2,18 +2,21 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\ReadsMachineState;
+use App\Models\Anomaly;
+use App\Models\Deposit;
 use App\Models\Device;
 use App\Models\Route;
 use App\Models\Swk;
-use App\Models\Telemetry;
 use App\Services\RecommendationService;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 
 #[Layout('layouts.app')]
 class Dashboard extends Component
 {
+    use ReadsMachineState;
+
     public bool $includeSimulation = true;
 
     /** SWK + device terbaru (array polos), difilter per peran dan opsi simulasi. */
@@ -29,6 +32,7 @@ class Dashboard extends Component
 
         $deviceIds = $swks->flatMap->devices->pluck('id')->unique()->values()->all();
         $latest = $this->latestTelemetry($deviceIds);
+        $predictions = $this->latestPredictions($deviceIds);
 
         $out = [];
         foreach ($swks as $swk) {
@@ -59,56 +63,12 @@ class Dashboard extends Component
                     'status' => e($this->status($device, $telemetry, $offline)),
                     'offline' => $offline,
                     'simulasi' => $simulasi,
+                    'baca' => array_map(e(...), $this->readings($device, $telemetry, $predictions[$device->id] ?? null)),
                 ];
             }
         }
 
         return $out;
-    }
-
-    protected function latestTelemetry(array $deviceIds): array
-    {
-        if (empty($deviceIds)) {
-            return [];
-        }
-        $sub = Telemetry::whereIn('device_id', $deviceIds)
-            ->selectRaw('device_id, MAX(device_ts) as max_ts')
-            ->groupBy('device_id');
-
-        return Telemetry::whereIn('telemetry.device_id', $deviceIds)
-            ->joinSub($sub, 'm', function ($join) {
-                $join->on('telemetry.device_id', '=', 'm.device_id')
-                    ->on('telemetry.device_ts', '=', 'm.max_ts');
-            })
-            ->leftJoin('device_events as e', 'telemetry.event_id', '=', 'e.id')
-            ->select('telemetry.*', 'e.is_simulated')
-            ->get()
-            ->keyBy('device_id')
-            ->all();
-    }
-
-    protected function isOffline($device): bool
-    {
-        if (! $device->last_seen_at) {
-            return true;
-        }
-        $offlineHours = (int) config('jelantahsync.thresholds.offline_hours', 6);
-        return $device->last_seen_at->diffInHours() > $offlineHours;
-    }
-
-    public function status($device, $telemetry, bool $offline): string
-    {
-        if ($offline) {
-            return 'offline';
-        }
-        $pct = $telemetry?->level_pct ?? 0;
-        if ($pct <= (int) config('jelantahsync.thresholds.green_max', 50)) {
-            return 'green';
-        }
-        if ($pct <= (int) config('jelantahsync.thresholds.yellow_max', 80)) {
-            return 'yellow';
-        }
-        return 'red';
     }
 
     public function summary(?array $rows = null): array
@@ -121,15 +81,40 @@ class Dashboard extends Component
         return $counts;
     }
 
-    /** FR-110 dibatasi ke mesin yang terlihat oleh peran (operator = SWK sendiri). */
-    protected function recommendations(): array
+    /** Angka bilah atas, hanya dari mesin yang terlihat di peta. */
+    protected function stats(array $rows, array $summary): array
+    {
+        $ids = array_column(array_column($rows, 'device'), 'id');
+        $monthStart = now()->timezone(config('jelantahsync.timezone.display'))->startOfMonth()->utc();
+
+        return [
+            'liters' => Deposit::query()
+                ->join('device_events', 'device_events.id', '=', 'deposits.event_id')
+                ->whereIn('deposits.device_id', $ids)
+                ->where('deposits.accepted', true)
+                ->where('deposits.device_ts', '>=', $monthStart)
+                ->when(! $this->includeSimulation, fn ($q) => $q->where('device_events.is_simulated', false))
+                ->sum('deposits.volume_ml') / 1000,
+            'red' => $summary['red'],
+            'offline' => $summary['offline'],
+            'anomalies' => Anomaly::query()->where('status', 'terbuka')
+                ->where(fn ($q) => $q->whereIn('device_id', $ids)
+                    ->when(auth()->user()->isAdmin(), fn ($q) => $q->orWhereNull('device_id')))
+                ->count(),
+        ];
+    }
+
+    /** FR-110 dibatasi ke mesin yang terlihat oleh peran (operator = SWK sendiri) dan filter simulasi. */
+    protected function recommendations(array $rows): array
     {
         $daily = app(RecommendationService::class)->daily();
-        if (auth()->user()->isAdmin()) {
+        if (auth()->user()->isAdmin() && $this->includeSimulation) {
             return $daily;
         }
 
-        $devices = Device::query()->visibleTo(auth()->user())->get(['id', 'code']);
+        $devices = Device::query()->visibleTo(auth()->user())
+            ->when(! $this->includeSimulation, fn ($q) => $q->whereIn('id', array_column(array_column($rows, 'device'), 'id')))
+            ->get(['id', 'code']);
         $ids = $devices->pluck('id')->all();
         $codes = $devices->pluck('code')->all();
 
@@ -153,8 +138,9 @@ class Dashboard extends Component
         $rows = $this->swks();
         return view('livewire.pages.dashboard', [
             'rows' => $rows,
-            'summary' => $this->summary($rows),
-            'recommendations' => $this->recommendations(),
+            'summary' => $summary = $this->summary($rows),
+            'stats' => $this->stats($rows, $summary),
+            'recommendations' => $this->recommendations($rows),
         ])->title('Dashboard');
     }
 }

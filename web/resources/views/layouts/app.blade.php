@@ -4,12 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <meta name="theme-color" content="#0B1935">
+        <meta name="theme-color" content="#FFFFFF">
 
         <title>{{ isset($title) ? $title.' · ' : '' }}JelantahSync</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=fira-sans:400,500,600|fira-code:500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=public-sans:400,500,600,700&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
@@ -24,5 +24,22 @@
             @endif
             {{ $slot }}
         </main>
+
+        {{-- Gagal terhubung saat memuat ulang data: pesan di sini, isi halaman terakhir tetap tampil. --}}
+        <div x-data="{ gagal: false }" x-on:muat-gagal.window="gagal = true" x-on:muat-pulih.window="gagal = false" x-on:livewire:navigated.window="gagal = false" role="alert" class="fixed inset-x-4 bottom-20 z-50 lg:bottom-4 lg:left-auto lg:right-4">
+            <div x-show="gagal" x-cloak class="panel flex items-center gap-3 p-3 pl-4 text-sm lg:w-[440px]">
+                <x-icon name="offline" class="h-5 w-5 text-status-red" />
+                <p class="flex-1">{{ __('Data gagal dimuat, yang tampil adalah data terakhir. Periksa koneksi, lalu muat ulang.') }}</p>
+                <button type="button" onclick="location.reload()" class="btn-secondary btn-sm">{{ __('Muat ulang') }}</button>
+            </div>
+        </div>
+        <script data-navigate-once>
+            document.addEventListener('livewire:init', () => Livewire.interceptRequest(({ onFailure, onError, onSuccess }) => {
+                const kirim = (nama) => window.dispatchEvent(new Event(nama));
+                onFailure(() => kirim('muat-gagal'));
+                onError(({ response, preventDefault }) => { if (response.status >= 500) { preventDefault(); kirim('muat-gagal'); } });
+                onSuccess(() => kirim('muat-pulih'));
+            }));
+        </script>
     </body>
 </html>

@@ -24,9 +24,9 @@
                         <p class="text-sm text-slate-600">{{ $r['date'] === $today ? __('Hari ini').' · ' : '' }}{{ __('Rencana') }} #{{ $r['id'] }}</p>
                     </div>
                     <dl class="grid grid-cols-3 gap-3 text-sm">
-                        <div><dt class="text-slate-600">{{ __('Diangkut') }}</dt><dd class="font-mono font-semibold">{{ $r['picked_count'] }}/{{ $r['stops_count'] }}</dd></div>
-                        <div><dt class="text-slate-600">{{ __('Jarak') }}</dt><dd class="font-mono font-semibold">{{ $r['total_distance_m'] ? number_format($r['total_distance_m'] / 1000, 1, ',', '.').' km' : '-' }}</dd></div>
-                        <div><dt class="text-slate-600">{{ __('Hemat') }}</dt><dd class="font-mono font-semibold">{{ number_format((float) $r['saving_pct'], 1, ',', '.') }}%</dd></div>
+                        <div><dt class="text-slate-600">{{ __('Diangkut') }}</dt><dd class="font-semibold">{{ $r['picked_count'] }}/{{ $r['stops_count'] }}</dd></div>
+                        <div><dt class="text-slate-600">{{ __('Jarak') }}</dt><dd class="font-semibold">{{ $r['total_distance_m'] ? number_format($r['total_distance_m'] / 1000, 1, ',', '.').' km' : '-' }}</dd></div>
+                        <div><dt class="text-slate-600">{{ __('Hemat') }}</dt><dd class="font-semibold">{{ number_format((float) $r['saving_pct'], 1, ',', '.') }}%</dd></div>
                     </dl>
                     <a href="{{ route('routes.show', $r['id']) }}" wire:navigate class="{{ $r['date'] === $today ? 'btn-primary' : 'btn-secondary' }}">{{ __('Lihat detail') }}<x-icon name="next" /></a>
                     @if ($r['warnings'])
