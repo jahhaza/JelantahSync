@@ -18,7 +18,7 @@
                 <a href="{{ route('routes.index') }}" wire:navigate class="btn-primary mt-5 w-full">{{ __('Buka Rencana Angkut') }}</a>
             </div>
         @else
-            <div class="card overflow-hidden">
+            <div data-masuk class="card card-angkat overflow-hidden">
                 <div class="bg-navy-900 p-5 text-white">
                     <p class="text-4xl font-semibold">{{ $done }}<span class="text-xl text-navy-200"> / {{ $stops->count() }}</span></p>
                     <p class="mt-1 text-sm text-navy-100">{{ __('titik sudah diangkut') }}</p>

@@ -12,7 +12,7 @@
         </x-slot>
     @endif
 
-    <div class="card">
+    <div data-masuk class="card">
         <x-tabs :items="$tabs" model="tab" :active="$tab" :label="__('Saring menurut kondisi')" />
 
         <x-filters :placeholder="__('Cari kode mesin atau SWK')" :active="$filtered">

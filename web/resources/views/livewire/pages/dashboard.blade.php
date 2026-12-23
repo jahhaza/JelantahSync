@@ -56,7 +56,7 @@
 
 <x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('l, j M Y')" :simulasi="$simulasi ? $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin') : null" fill>
     <x-slot name="stats">
-        <dl aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:w-auto lg:order-none sm:grid-cols-4 lg:divide-x lg:divide-slate-200">
+        <dl data-masuk aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 gap-x-6 gap-y-3 sm:w-auto lg:order-none sm:grid-cols-4 lg:divide-x lg:divide-slate-200">
             @foreach ([
                 [__('Terkumpul bulan ini'), Format::liter($stats['liters'], 0), null],
                 [__('Mesin merah'), $stats['red'], 'red'],
@@ -118,7 +118,7 @@
         </div>
 
         {{-- Di HP blok berikut mengalir di bawah peta, di desktop mengambang di atasnya. --}}
-        <div class="border-b border-slate-200 bg-white px-4 py-3 lg:absolute lg:bottom-8 lg:right-3 lg:rounded-xl lg:border lg:py-2 lg:shadow-panel">
+        <div data-masuk class="border-b border-slate-200 bg-white px-4 py-3 lg:absolute lg:bottom-8 lg:right-3 lg:rounded-xl lg:border lg:py-2 lg:shadow-panel">
             <ul aria-label="{{ __('Legenda warna dan jumlah mesin') }}" class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:flex lg:grid xl:flex">
                 @foreach ($batas as $key => $rentang)
                     <li class="flex items-center gap-2 whitespace-nowrap">
@@ -129,7 +129,7 @@
             </ul>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-3 border-b border-slate-200 bg-white px-4 lg:absolute lg:right-3 lg:top-3 lg:rounded-xl lg:border lg:px-3 lg:shadow-panel">
+        <div data-masuk class="flex flex-wrap items-center gap-x-3 border-b border-slate-200 bg-white px-4 lg:absolute lg:right-3 lg:top-3 lg:rounded-xl lg:border lg:px-3 lg:shadow-panel">
             <label for="include-simulation" class="flex min-h-[44px] items-center gap-2 text-sm lg:min-h-[38px]">
                 <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-5 w-5 rounded border-slate-400 text-navy-800 focus:ring-navy-500 lg:h-4 lg:w-4" />
                 {{ __('Sertakan data simulasi') }}

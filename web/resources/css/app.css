@@ -16,6 +16,11 @@
 
 /* Gerak: hanya 150 ms (muncul) dan 200 ms (warna, buka-tutup). Indikator memuat berputar terus, jadi dikecualikan. */
 @keyframes muncul { from { opacity: 0; } }
+/* Menunggu motion.js. Kalau JS gagal atau lambat, isi tetap tampil setelah 800 ms. */
+@keyframes tampil { to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.siap) [data-masuk] { opacity: 0; animation: tampil 1ms 800ms forwards; }
+}
 
 @layer components {
     /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
@@ -35,6 +40,11 @@
     .page-btn[aria-current='page'] { @apply bg-navy-50 font-semibold text-navy-800; }
     /* clip, bukan hidden: sudut tetap membulat dan header tabel tetap bisa menempel. */
     .card { @apply overflow-clip rounded-xl border border-slate-200 bg-white; }
+    /* Properti translate, bukan transform, supaya tidak berebut dengan GSAP. */
+    .card-angkat { transition: translate 200ms ease-out, box-shadow 200ms ease-out; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .card-angkat:hover { translate: 0 -2px; @apply shadow-panel; }
+    }
     .card-head { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-200 px-4 py-3; }
     .panel { @apply rounded-xl border border-slate-200 bg-white shadow-panel; }
     .link { @apply font-medium text-navy-600 underline-offset-2 hover:underline; }
@@ -47,7 +57,7 @@
     .data-table td { @apply h-12 border-b border-slate-100 px-3 py-1; }
     .data-table th:first-child, .data-table td:first-child { @apply pl-4; }
     .data-table th:last-child, .data-table td:last-child { @apply pr-4; }
-    .data-table tbody tr { animation: muncul 150ms ease-out; @apply transition-colors duration-200 hover:bg-navy-50; }
+    .data-table tbody tr { @apply transition-colors duration-200 hover:bg-navy-50; }
     .data-table .num { @apply whitespace-nowrap text-right; }
     .th-sort { @apply inline-flex min-h-[40px] items-center gap-1 font-semibold transition-colors duration-200 hover:text-navy-800 focus-visible:-outline-offset-2; }
     .th-sort[data-loading] { @apply text-navy-800; }

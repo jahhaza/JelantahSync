@@ -37,3 +37,5 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px.
 - **Dashboard**: peta memenuhi layar sampai bawah, panel mengambang berisi satu daftar bertab, maksimal 5 item.
 - **Gerak**: hanya hover, pergantian tab, buka-tutup, dan indikator memuat. 150 ms untuk yang muncul, 200 ms untuk warna dan buka-tutup, CSS saja. `prefers-reduced-motion` mematikan semuanya, termasuk geseran peta.
+- **Animasi halaman** (`web/resources/js/motion.js`, GSAP dan Lenis): `data-masuk` untuk elemen yang muncul saat halaman dibuka, `data-gulir` pada pembungkus halaman panjang (Laporan, Rekomendasi Kebijakan, Metrik SWK), `data-muncul` untuk isi di bawah layar pada halaman itu, `card-angkat` untuk kartu yang naik saat hover. Tidak ada yang terulang saat poll atau update Livewire.
+- **Jangan** memberi `data-masuk` pada panel rekomendasi di dashboard: terukur menambah jeda sekitar 200 ms pada kunjungan pertama.

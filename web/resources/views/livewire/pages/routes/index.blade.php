@@ -18,7 +18,7 @@
     @else
         <ul class="space-y-3">
             @foreach ($routes as $r)
-                <li wire:key="rute-{{ $r['id'] }}" class="card {{ $r['date'] === $today ? 'border-l-4 border-l-navy-800' : '' }} grid gap-4 p-4 sm:grid-cols-[minmax(200px,1fr)_2fr_auto] sm:items-center">
+                <li wire:key="rute-{{ $r['id'] }}" class="card card-angkat {{ $r['date'] === $today ? 'border-l-4 border-l-navy-800' : '' }} grid gap-4 p-4 sm:grid-cols-[minmax(200px,1fr)_2fr_auto] sm:items-center">
                     <div>
                         <p class="font-semibold">{{ \Illuminate\Support\Carbon::parse($r['date'])->translatedFormat('l, j F Y') }}</p>
                         <p class="text-sm text-slate-600">{{ $r['date'] === $today ? __('Hari ini').' · ' : '' }}{{ __('Rencana') }} #{{ $r['id'] }}</p>

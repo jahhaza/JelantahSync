@@ -1,6 +1,6 @@
-<div class="py-6">
+<div class="py-6" data-gulir>
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <div data-masuk class="flex flex-wrap items-center justify-between gap-4 mb-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Laporan Bulanan') }}</h2>
             <div class="flex items-end gap-3">
                 <div>
@@ -13,28 +13,28 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-            <div class="bg-white shadow sm:rounded-lg p-4">
+            <div data-masuk class="card-angkat bg-white shadow sm:rounded-lg p-4">
                 <p class="text-xs text-gray-500 uppercase">{{ __('Liter terkumpul') }}</p>
                 <p class="text-xl font-semibold">{{ number_format($report['totals']['volume_l'] ?? 0, 1) }} L</p>
             </div>
-            <div class="bg-white shadow sm:rounded-lg p-4">
+            <div data-masuk class="card-angkat bg-white shadow sm:rounded-lg p-4">
                 <p class="text-xs text-gray-500 uppercase">{{ __('Liter terjual') }}</p>
                 <p class="text-xl font-semibold">{{ number_format($report['totals']['sold_l'] ?? 0, 1) }} L</p>
                 @if (($report['totals']['sold_l'] ?? 0) == 0)
                     <p class="text-xs text-gray-400">{{ __('Belum ada penjualan') }}</p>
                 @endif
             </div>
-            <div class="bg-white shadow sm:rounded-lg p-4">
+            <div data-masuk class="card-angkat bg-white shadow sm:rounded-lg p-4">
                 <p class="text-xs text-gray-500 uppercase">{{ __('Setoran ditolak') }}</p>
                 <p class="text-xl font-semibold">{{ $report['totals']['rejected_deposits'] ?? 0 }}</p>
             </div>
-            <div class="bg-white shadow sm:rounded-lg p-4">
+            <div data-masuk class="card-angkat bg-white shadow sm:rounded-lg p-4">
                 <p class="text-xs text-gray-500 uppercase">{{ __('Estimasi nilai') }}</p>
                 <p class="text-xl font-semibold">Rp {{ number_format($report['totals']['estimated_value'] ?? 0, 0, ',', '.') }}</p>
             </div>
         </div>
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
+        <div data-masuk class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-medium text-gray-900">{{ __('Per SWK') }}</h3>
             </div>
@@ -70,7 +70,7 @@
             </div>
         </div>
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
+        <div data-muncul class="bg-white shadow sm:rounded-lg overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-medium text-gray-900">{{ __('Per Pedagang') }}</h3>
             </div>
