@@ -134,26 +134,33 @@
                 <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-5 w-5 rounded border-slate-400 text-navy-800 focus:ring-navy-500 lg:h-4 lg:w-4" />
                 {{ __('Sertakan data simulasi') }}
             </label>
-            <span wire:loading.delay wire:target="includeSimulation" role="status" class="text-xs text-slate-600">{{ __('Memuat...') }}</span>
+            <span wire:loading.delay wire:target="includeSimulation" role="status" class="muncul text-xs text-slate-600">{{ __('Memuat...') }}</span>
         </div>
 
-        <section x-data="{ daftar: 'angkut' }" id="recommendations" aria-labelledby="judul-rekomendasi"
+        <section x-data="{ daftar: 'angkut', buka: true }" id="recommendations" aria-labelledby="judul-rekomendasi"
                  class="bg-white lg:absolute lg:left-3 lg:top-3 lg:w-[384px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-slate-200 lg:shadow-panel">
-            <h2 id="judul-rekomendasi" class="px-4 pt-3">{{ __('Rekomendasi Hari Ini') }}</h2>
+            <div class="flex items-center justify-between gap-2 py-1 pl-4 pr-1">
+                <h2 id="judul-rekomendasi">{{ __('Rekomendasi Hari Ini') }}</h2>
+                <button type="button" x-on:click="buka = ! buka" x-bind:aria-expanded="buka" aria-expanded="true" aria-controls="isi-rekomendasi" aria-label="{{ __('Daftar rekomendasi') }}"
+                        class="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 lg:h-9 lg:w-9">
+                    <x-icon name="next" class="h-4 w-4 rotate-90 transition-transform duration-200" x-bind:class="buka && '!-rotate-90'" />
+                </button>
+            </div>
+            <div id="isi-rekomendasi" class="lipat" x-bind:class="buka || 'lipat-tutup'"><div>
             <x-tabs :items="array_map(fn ($l) => $l['tab'], $lists)" model="daftar" active="angkut" :label="__('Jenis rekomendasi')" client class="!gap-0" />
             @foreach ($lists as $key => $list)
-                <div x-show="daftar === '{{ $key }}'" @if (! $loop->first) x-cloak @endif>
+                <div class="muncul" x-show="daftar === '{{ $key }}'" @if (! $loop->first) x-cloak @endif>
                     <h3 class="px-4 pb-1 pt-3 !font-normal text-slate-600">{{ $list['judul'] }}</h3>
                     <ol>
                         @forelse ($list['items'] as $item)
                             <li wire:key="{{ $key }}-{{ $loop->index }}">
-                                <a href="{{ $item['url'] }}" wire:navigate class="flex min-h-[56px] items-center gap-4 px-4 py-2 transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
+                                <a href="{{ $item['url'] }}" wire:navigate class="group flex min-h-[56px] items-center gap-4 px-4 py-2 transition-colors duration-200 hover:bg-navy-50 focus-visible:-outline-offset-2">
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold text-slate-900">{!! $item['nama'] !!}</span>
                                         <span class="block truncate text-xs text-slate-600" title="{{ $item['ket'] }}">{{ $item['ket'] }}</span>
                                     </span>
                                     <span class="whitespace-nowrap text-sm font-semibold text-navy-950">{{ $item['nilai'] }}</span>
-                                    <x-icon name="next" class="h-4 w-4 text-slate-400" />
+                                    <x-icon name="next" class="h-4 w-4 text-slate-400 transition duration-200 group-hover:translate-x-1 group-hover:text-navy-800" />
                                 </a>
                             </li>
                         @empty
@@ -165,6 +172,7 @@
                     </div>
                 </div>
             @endforeach
+            </div></div>
         </section>
     </section>
 </x-page>
@@ -175,6 +183,7 @@
             // Semua mesin simulasi: cukup penanda di header. Campuran: popup menyebut sumbernya.
             const campuran = @js($simulasi > 0 && $simulasi < count($rows));
             let map = null, layer = null, last = null;
+            const kalem = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const tampil = (id, ya) => { document.getElementById(id).hidden = ! ya; };
 
             function render() {
@@ -185,7 +194,9 @@
                 // Panel rekomendasi menutupi sisi kiri peta di desktop.
                 const kiri = innerWidth >= 1024 ? 408 : 0;
                 if (first) {
-                    map = L.map(el, { zoomControl: false }).setView([-7.2575, 112.7521], 12);
+                    map = L.map(el, { zoomControl: false, zoomAnimation: ! kalem, inertia: ! kalem }).setView([-7.2575, 112.7521], 12);
+                    // Geseran peta saat popup dibuka dianimasikan lewat JS, jadi tidak ikut aturan CSS.
+                    if (kalem) map.panBy = (jarak) => L.Map.prototype.panBy.call(map, jarak, { animate: false });
                     L.control.zoom({ position: 'topright', zoomInTitle: @js(__('Perbesar')), zoomOutTitle: @js(__('Perkecil')) }).addTo(map);
                     let ubin = 0;
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

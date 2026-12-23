@@ -27,7 +27,7 @@
 
         {{-- Gagal terhubung saat memuat ulang data: pesan di sini, isi halaman terakhir tetap tampil. --}}
         <div x-data="{ gagal: false }" x-on:muat-gagal.window="gagal = true" x-on:muat-pulih.window="gagal = false" x-on:livewire:navigated.window="gagal = false" role="alert" class="fixed inset-x-4 bottom-20 z-50 lg:bottom-4 lg:left-auto lg:right-4">
-            <div x-show="gagal" x-cloak class="panel flex items-center gap-3 p-3 pl-4 text-sm lg:w-[440px]">
+            <div x-show="gagal" x-cloak x-transition.opacity.duration.200ms class="panel flex items-center gap-3 p-3 pl-4 text-sm lg:w-[440px]">
                 <x-icon name="offline" class="h-5 w-5 text-status-red" />
                 <p class="flex-1">{{ __('Data gagal dimuat, yang tampil adalah data terakhir. Periksa koneksi, lalu muat ulang.') }}</p>
                 <x-button variant="secondary" onclick="location.reload()">{{ __('Muat ulang') }}</x-button>

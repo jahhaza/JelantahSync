@@ -36,3 +36,4 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **Tabel**: bergulir bersama halaman, header menempel, angka rata kanan. Nilai yang sama untuk hampir semua baris tidak ditulis di tabel, hanya di detail.
 - **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px.
 - **Dashboard**: peta memenuhi layar sampai bawah, panel mengambang berisi satu daftar bertab, maksimal 5 item.
+- **Gerak**: hanya hover, pergantian tab, buka-tutup, dan indikator memuat. 150 ms untuk yang muncul, 200 ms untuk warna dan buka-tutup, CSS saja. `prefers-reduced-motion` mematikan semuanya, termasuk geseran peta.

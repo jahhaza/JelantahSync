@@ -14,6 +14,9 @@
 
 [x-cloak], [hidden] { display: none !important; }
 
+/* Gerak: hanya 150 ms (muncul) dan 200 ms (warna, buka-tutup). Indikator memuat berputar terus, jadi dikecualikan. */
+@keyframes muncul { from { opacity: 0; } }
+
 @layer components {
     /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
     .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors duration-200 disabled:opacity-50 lg:min-h-[40px]; }
@@ -23,9 +26,12 @@
 
     .tab { @apply -mb-px flex min-h-[48px] shrink-0 items-center gap-2 border-b-2 border-transparent px-2 text-sm text-slate-600 transition-colors duration-200 hover:text-slate-900 focus-visible:-outline-offset-2; }
     .tab[aria-pressed='true'] { @apply border-navy-800 font-semibold text-navy-800; }
-    .tab-count { @apply rounded-full bg-slate-200 px-2 text-xs font-semibold leading-6 text-slate-700; }
+    .tab-count { @apply rounded-full bg-slate-200 px-2 text-xs font-semibold leading-6 text-slate-700 transition-colors duration-200; }
+    /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tekanan langsung terlihat. */
+    .tab[data-loading] { @apply border-navy-300 text-navy-800; }
     .tab[aria-pressed='true'] .tab-count { @apply bg-navy-800 text-white; }
     .page-btn { @apply inline-flex h-11 min-w-[44px] items-center justify-center rounded-lg px-2 text-sm text-slate-700 transition-colors duration-200 hover:bg-slate-100 disabled:opacity-40 lg:h-8 lg:min-w-[32px]; }
+    .page-btn[data-loading] { @apply bg-navy-100; }
     .page-btn[aria-current='page'] { @apply bg-navy-50 font-semibold text-navy-800; }
     /* clip, bukan hidden: sudut tetap membulat dan header tabel tetap bisa menempel. */
     .card { @apply overflow-clip rounded-xl border border-slate-200 bg-white; }
@@ -33,7 +39,7 @@
     .panel { @apply rounded-xl border border-slate-200 bg-white shadow-panel; }
     .link { @apply font-medium text-navy-600 underline-offset-2 hover:underline; }
     .field { @apply min-h-[44px] rounded-lg border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-500 focus:border-navy-600 focus:ring-navy-600 lg:min-h-[40px] lg:text-sm; }
-    .menu-item { @apply flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-800 hover:bg-slate-100 lg:min-h-[36px]; }
+    .menu-item { @apply flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-800 transition-colors duration-200 hover:bg-slate-100 lg:min-h-[36px]; }
 
     /* Tabel ikut bergulir bersama halaman, header menempel di tepi atas layar. */
     .data-table { @apply w-full text-sm transition-opacity duration-200; }
@@ -41,10 +47,26 @@
     .data-table td { @apply h-12 border-b border-slate-100 px-3 py-1; }
     .data-table th:first-child, .data-table td:first-child { @apply pl-4; }
     .data-table th:last-child, .data-table td:last-child { @apply pr-4; }
-    .data-table tbody tr { @apply transition-colors duration-200 hover:bg-slate-50; }
+    .data-table tbody tr { animation: muncul 150ms ease-out; @apply transition-colors duration-200 hover:bg-navy-50; }
     .data-table .num { @apply whitespace-nowrap text-right; }
-    .th-sort { @apply inline-flex min-h-[40px] items-center gap-1 font-semibold hover:text-navy-800 focus-visible:-outline-offset-2; }
+    .th-sort { @apply inline-flex min-h-[40px] items-center gap-1 font-semibold transition-colors duration-200 hover:text-navy-800 focus-visible:-outline-offset-2; }
+    .th-sort[data-loading] { @apply text-navy-800; }
+
+    /* Animasi CSS terulang tiap kali elemen tampil lagi, jadi cukup untuk isi tab dan <details>. */
+    .muncul, details[open] > :not(summary) { animation: muncul 150ms ease-out; }
+
+    /* Buka-tutup setinggi isinya. Saat tertutup, isinya juga lepas dari urutan Tab. */
+    .lipat { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 200ms ease-out, visibility 200ms; }
+    .lipat > * { min-height: 0; overflow: hidden; }
+    .lipat-tutup { grid-template-rows: 0fr; visibility: hidden; }
+
+    [popover] { opacity: 0; transform: translateY(-4px); transition: opacity 150ms ease-out, transform 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete; }
+    [popover]:popover-open { opacity: 1; transform: none; }
+    @starting-style { [popover]:popover-open { opacity: 0; transform: translateY(-4px); } }
 }
+
+/* Bilah kemajuan pindah halaman bawaan Livewire. */
+#nprogress .bar { background: theme('colors.navy.600') !important; }
 
 /* Di bawah lg tiap baris menjadi kartu, label diambil dari data-label. */
 @media (max-width: 1023px) {
@@ -71,5 +93,5 @@
 @media (min-width: 1024px) { #map .leaflet-top.leaflet-right { top: 56px; } }
 
 @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
