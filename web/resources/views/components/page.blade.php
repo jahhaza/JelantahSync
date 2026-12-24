@@ -3,8 +3,8 @@
 <div class="{{ $fill ? 'lg:flex lg:h-[calc(100dvh-56px)] lg:flex-col xl:h-dvh' : '' }}">
     <header class="m-4 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-kartu sm:gap-x-4 lg:min-h-[72px] {{ $fill ? '' : 'mb-0' }}">
         <div data-masuk>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1>{{ $title }}</h1>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h1 class="judul-halaman">{{ $title }}</h1>
                 @if ($simulasi)<x-simulasi>{{ $simulasi }}</x-simulasi>@endif
             </div>
             @if ($subtitle)<p class="text-xs text-slate-600">{{ $subtitle }}</p>@endif

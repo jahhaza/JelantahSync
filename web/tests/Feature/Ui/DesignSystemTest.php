@@ -31,6 +31,14 @@ it('semua halaman hanya memakai komponen dan skala design system', function () {
     expect($checked)->toBeGreaterThan(20);
 });
 
+it('aksen kuning sama dengan logo dan hanya dipakai di komponen bersama', function () {
+    expect(file_get_contents(base_path('tailwind.config.js')))->toContain("aksen: '#E9B44C'")
+        ->and(file_get_contents(public_path('logo/'.collect(scandir(public_path('logo')))->first(fn ($f) => str_ends_with($f, '.svg')))))->toContain('#E9B44C');
+    foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views/livewire')) as $file) {
+        expect($file->getContents())->not->toContain('aksen', $file->getRelativePathname());
+    }
+});
+
 it('teks kecil tetap terbaca: tanpa bobot 600 di bawah 16 px, tanpa ukuran di bawah 14 px', function () {
     // Barlow 600 di 15 px pada layar skala 125%: titik huruf i menyatu, "Anomali" terbaca "Anomall". Pakai text-kuat.
     foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views')) as $file) {

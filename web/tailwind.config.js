@@ -40,6 +40,8 @@ export default {
                     50: '#EFF4FB', 100: '#DCE6F5', 200: '#B9CDEA', 300: '#8BABD9', 400: '#5B84C4', 500: '#3863AB',
                     600: '#274E93', 700: '#1E3F7A', 800: '#183262', 900: '#12264B', 950: '#0B1935',
                 },
+                // Kuning logo, hanya untuk aksen kecil: garis menu aktif, garis judul, garis tab aktif, ikon tambah. Bukan untuk teks, latar, atau status.
+                aksen: '#E9B44C',
                 // Hanya untuk status mesin/anomali, jangan dipakai sebagai warna hiasan.
                 status: { green: '#15803D', yellow: '#B45309', red: '#B91C1C', offline: '#475569' },
             },

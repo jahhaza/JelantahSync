@@ -26,7 +26,7 @@
 ::-ms-reveal { display: none; }
 
 /* Satu standar gerak, semuanya ease-out: 250 ms, kecuali panel dropdown yang buka 150 ms dan tutup 100 ms, dan menu samping 220 ms (--lipat). Indikator memuat berputar terus, jadi dikecualikan. */
-:root { --ease: cubic-bezier(0, 0, 0.2, 1); --gerak: 250ms var(--ease); --lipat: 220ms var(--ease); }
+:root { --aksen: theme('colors.aksen'); --ease: cubic-bezier(0, 0, 0.2, 1); --gerak: 250ms var(--ease); --lipat: 220ms var(--ease); }
 /* Lebar menu samping, satu-satunya sumber untuk menu, isi halaman, dan peta. Tidak diwariskan, supaya melipat menu tidak menghitung ulang gaya seluruh halaman. */
 @property --menu { syntax: '<length>'; inherits: false; initial-value: 260px; }
 [data-lipat] :is(#menu, #konten, #map) { --menu: 72px; }
@@ -69,10 +69,12 @@
 }
 
 @layer components {
+    .judul-halaman::after { content: ''; @apply mt-px block h-[3px] w-8 rounded-full bg-aksen; }
     /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
     .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-kuat disabled:opacity-50 lg:min-h-[40px]; }
     .btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 active:bg-navy-900; }
     .btn-secondary { @apply btn border border-slate-300 bg-white text-navy-800 hover:border-navy-300 hover:bg-navy-50; }
+    .btn-primary [data-ikon='plus'] { @apply text-aksen; }
     .btn-danger { @apply btn border border-red-700 bg-white text-red-700 hover:bg-red-50; }
 
     .btn-ikon { @apply flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 hover:text-slate-900; }
@@ -83,7 +85,7 @@
     /* Pil tab aktif digambar ::after di belakang teks supaya bisa bergeser (resources/js/panel.js). */
     .tabs { @apply isolate flex rounded-full bg-slate-100 p-1; }
     .tab { @apply relative flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-kuat text-slate-700 transition-colors hover:text-navy-950 focus-visible:outline-offset-1 max-sm:gap-1 max-sm:px-3 lg:min-h-[32px]; }
-    .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; }
+    .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; background-image: linear-gradient(var(--aksen) 0 0); background-size: 16px 2px; background-position: 50% calc(100% - 3px); background-repeat: no-repeat; }
     /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tab yang ditekan langsung ditandai. */
     .tab:is([aria-pressed='true'], [data-loading]) { @apply text-white; }
     .tab:is([aria-pressed='true'], [data-loading])::after { opacity: 1; }
@@ -187,6 +189,8 @@
     /* Halaman aktif: kartu putih terangkat. */
     .menu-baris[aria-current], .menu-baris.menu-grup-aktif[aria-expanded='false'] { --latar: white; }
     .menu-baris[aria-current]::after, .menu-grup-aktif[aria-expanded='false']::after { @apply border-slate-200 shadow-kartu; }
+    /* Garis aksen di tepi kiri kartu, bagian dari latarnya supaya ikut bergeser. Penanda utamanya tetap kartu, warna, dan bobot teks. */
+    :is(.menu-baris[aria-current], .menu-grup-aktif[aria-expanded='false'], [data-lipat] .menu-grup-aktif)::after { background: linear-gradient(var(--aksen) 0 0) 0 50% / 3px 20px no-repeat, var(--latar); }
     .menu-label { @apply min-w-0 flex-1 overflow-hidden text-left; }
     .menu-ujung { @apply shrink-0; pointer-events: none; }
     /* Saat dibuka muncul setelah tempatnya ada, saat dilipat hilang lebih dulu: teks tidak terlihat terpotong tepi menu. */
