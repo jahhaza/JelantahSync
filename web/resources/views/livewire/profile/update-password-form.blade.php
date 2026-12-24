@@ -38,42 +38,18 @@ new class extends Component
     }
 }; ?>
 
-<section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
-        </p>
-    </header>
-
-    <form wire:submit="updatePassword" class="mt-6 space-y-6">
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input wire:model="current_password" id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input wire:model="password" id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input wire:model="password_confirmation" id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            <x-action-message class="me-3" on="password-updated">
-                {{ __('Saved.') }}
-            </x-action-message>
+<section class="card">
+    <div class="card-head"><div>
+        <h2>{{ __('Ganti password') }}</h2>
+        <p class="text-sm text-slate-600">{{ __('Pakai password panjang yang tidak dipakai di tempat lain.') }}</p>
+    </div></div>
+    <form wire:submit="updatePassword" class="grid gap-4 p-4 sm:grid-cols-2">
+        <x-field name="current_password" id="update_password_current_password" :label="__('Password sekarang')" type="password" wajib autocomplete="current-password" class="sm:col-span-2 sm:w-[calc(50%-8px)]" />
+        <x-field name="password" id="update_password_password" :label="__('Password baru')" type="password" wajib autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
+        <x-field name="password_confirmation" id="update_password_password_confirmation" :label="__('Ulangi password baru')" type="password" wajib autocomplete="new-password" />
+        <div class="flex items-center gap-4 sm:col-span-2">
+            <x-button type="submit" wire:loading.attr="disabled">{{ __('Ganti password') }}</x-button>
+            <x-action-message on="password-updated">{{ __('Password sudah diganti') }}</x-action-message>
         </div>
     </form>
 </section>
