@@ -66,6 +66,7 @@ class RouteIndex extends Component
                 'warnings' => $r->warnings ?? [],
                 'urut' => [
                     'tanggal' => $r->date?->toDateString(),
+                    'nomor' => $r->id,
                     'diangkut' => $r->stops_count ? $r->picked_count / $r->stops_count : null,
                     'jarak' => $r->total_distance_m,
                     'hemat' => (float) $r->saving_pct,
@@ -73,11 +74,12 @@ class RouteIndex extends Component
             ]);
 
         $columns = [
-            'tanggal' => ['label' => __('Rencana')],
+            'tanggal' => ['label' => __('Tanggal')],
+            'nomor' => ['label' => __('Rencana')],
             'diangkut' => ['label' => __('Diangkut'), 'num' => true],
             'jarak' => ['label' => __('Jarak'), 'num' => true],
             'hemat' => ['label' => __('Hemat jarak'), 'num' => true],
-            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+            'menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true],
         ];
 
         return view('livewire.pages.routes.index', ['columns' => $columns, 'hariIni' => $hariIni, 'simulasi' => RouteStop::whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(), 'rows' => $this->table($rows, $columns)])->title('Rencana Angkut');
