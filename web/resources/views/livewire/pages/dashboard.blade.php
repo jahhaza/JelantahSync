@@ -12,6 +12,7 @@
     $anomalies = collect($recommendations['high_anomalies'])->groupBy('device_code')->sortByDesc->count();
     // Nama SWK di $rows sudah di-escape komponen.
     $nama = fn ($row, $code) => $row['swk']['name'] ?? e($code ?? __('Perangkat tidak dikenal'));
+    $tinjau = fn (array $lain = []) => route('anomalies.index', ['status' => 'terbuka', 'tingkat' => 'high'] + $lain);
 
     $lists = [
         'angkut' => [
@@ -33,9 +34,9 @@
             'items' => $anomalies->take(5)->map(fn ($g) => [
                 'nama' => $nama($byCode->get($g[0]['device_code']), $g[0]['device_code']),
                 'ket' => $g->pluck('code')->unique()->map(fn ($c) => __('label.anomaly.'.$c))->implode(', '),
-                'nilai' => $g->count().' '.__('anomali'), 'url' => $g[0]['url'],
+                'nilai' => $g->count().' '.__('anomali'), 'url' => $tinjau(['cari' => $g[0]['device_code']]),
             ]),
-            'semua' => [route('anomalies.index'), __('Tinjau semua anomali')],
+            'semua' => [$tinjau(), __('Tinjau semua anomali')],
         ],
     ];
     [$hijau, $merah] = [config('jelantahsync.thresholds.green_max'), config('jelantahsync.thresholds.yellow_max')];

@@ -2,17 +2,29 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\Anomaly;
+use App\Models\Device;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** FR-80: daftar anomali + filter + ubah status & catatan peninjau. */
 #[Layout('layouts.app')]
 class AnomalyIndex extends Component
 {
+    use SortsAndPaginates;
+
+    private const STATUSES = ['terbuka' => 'Terbuka', 'ditinjau' => 'Ditinjau', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'];
+
+    #[Url(except: '')]
     public string $status = '';
+
+    #[Url(as: 'tingkat', except: '')]
     public string $severity = '';
-    public array $rows = [];
+
+    #[Url(as: 'cari', except: '')]
+    public string $search = '';
 
     public ?int $editingId = null;
     public string $newStatus = 'terbuka';
@@ -21,7 +33,6 @@ class AnomalyIndex extends Component
     public function mount(): void
     {
         $this->authorize('viewAny', Anomaly::class);
-        $this->load();
     }
 
     /** @return \Illuminate\Database\Eloquent\Builder<Anomaly> */
@@ -36,37 +47,10 @@ class AnomalyIndex extends Component
         return $q;
     }
 
-    public function load(): void
+    public function resetFilters(): void
     {
-        $q = $this->scopedQuery()->orderByDesc('id');
-        if ($this->status !== '') {
-            $q->where('status', $this->status);
-        }
-        if ($this->severity !== '') {
-            $q->where('severity', $this->severity);
-        }
-
-        $this->rows = $q->get()->map(fn (Anomaly $a) => [
-            'id' => $a->id,
-            'code' => $a->code,
-            'severity' => $a->severity,
-            'status' => $a->status,
-            'device_code' => $a->device?->code,
-            'swk_code' => $a->device?->swk?->code,
-            'notes' => $a->notes,
-            'detail' => $a->detail,
-            'created_at' => $a->created_at?->timezone(config('jelantahsync.timezone.display'))->format('d M Y H:i'),
-        ])->toArray();
-    }
-
-    public function updatedStatus(): void
-    {
-        $this->load();
-    }
-
-    public function updatedSeverity(): void
-    {
-        $this->load();
+        $this->reset('status', 'severity', 'search');
+        $this->resetPage();
     }
 
     public function edit(int $id): void
@@ -103,15 +87,52 @@ class AnomalyIndex extends Component
         ]);
 
         $this->cancel();
-        $this->load();
         $this->dispatch('anomaly-updated');
     }
 
     public function render()
     {
+        $rows = $this->scopedQuery()
+            ->when($this->severity !== '', fn ($q) => $q->where('severity', $this->severity))
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Anomaly $a) {
+                // Jenis yang belum punya label tetap tampil dengan kodenya.
+                $jenis = __('label.anomaly')[$a->code] ?? $a->code;
+
+                return [
+                    'anomali' => $a,
+                    'jenis' => $jenis,
+                    'urut' => [
+                        'jenis' => $jenis,
+                        'mesin' => $a->device?->swk?->name,
+                        'tingkat' => array_search($a->severity, ['high', 'medium', 'low'], true),
+                        'status' => array_search($a->status, array_keys(self::STATUSES), true),
+                        'waktu' => $a->created_at?->timestamp,
+                        'catatan' => $a->notes ?: null,
+                    ],
+                ];
+            })
+            ->filter(fn (array $r) => $this->matches($r['jenis'], $r['anomali']->code, $r['anomali']->device?->code, $r['anomali']->device?->swk?->code, $r['anomali']->device?->swk?->name));
+
+        $columns = [
+            'jenis' => ['label' => __('Anomali')],
+            'mesin' => ['label' => __('Mesin')],
+            'tingkat' => ['label' => __('Tingkat')],
+            'status' => ['label' => __('Status')],
+            'waktu' => ['label' => __('Waktu'), 'num' => true],
+            ...($rows->contains('urut.catatan', '!==', null) ? ['catatan' => ['label' => __('Catatan')]] : []),
+            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+        ];
+
         return view('livewire.pages.anomalies.index', [
-            'rows' => $this->rows,
-            'statuses' => ['terbuka' => 'Terbuka', 'ditinjau' => 'Ditinjau', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'],
-        ]);
+            'total' => $this->scopedQuery()->count(),
+            'counts' => ['' => $rows->count()] + $rows->countBy('anomali.status')->all(),
+            'columns' => $columns,
+            'rows' => $this->table($this->status === '' ? $rows : $rows->where('anomali.status', $this->status), $columns),
+            'statuses' => self::STATUSES,
+            'editing' => $this->editingId ? $this->scopedQuery()->find($this->editingId) : null,
+            'simulasi' => Device::query()->visibleTo(auth()->user())->whereIn('source', ['simulator', 'wokwi'])->exists(),
+        ])->title('Anomali');
     }
 }

@@ -100,3 +100,18 @@ it('menolak status anomali di luar daftar', function () {
         ->call('save')
         ->assertHasErrors('newStatus');
 });
+
+it('tab status, tingkat, dan pencarian per mesin menyaring anomali', function () {
+    $admin = anomalyUser('admin@jelantahsync.test');
+    Anomaly::query()->delete();
+    $a = anomalyFor($admin);
+    $lain = Device::whereKeyNot($a->device_id)->firstOrFail();
+    Anomaly::create(['code' => 'SEQ_GAP', 'severity' => 'high', 'device_id' => $lain->id, 'status' => 'selesai', 'detail' => []]);
+
+    $ids = fn ($rows) => $rows->pluck('anomali.id')->all();
+    Livewire::actingAs($admin)->test(\App\Livewire\Pages\AnomalyIndex::class)
+        ->assertViewHas('counts', ['' => 2, 'terbuka' => 1, 'selesai' => 1])
+        ->set('status', 'terbuka')->assertViewHas('rows', fn ($r) => $ids($r) === [$a->id])
+        ->set('severity', 'high')->assertSee('Tidak ada anomali yang cocok')
+        ->call('resetFilters')->set('search', $a->device->code)->assertViewHas('rows', fn ($r) => $ids($r) === [$a->id]);
+});
