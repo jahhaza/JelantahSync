@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest')] class extends Component
+new #[Layout('layouts.guest', ['title' => 'Lupa password'])] class extends Component
 {
     public string $email = '';
 
@@ -36,26 +36,15 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+<div class="w-full max-w-sm">
+    <h1 class="judul-besar">{{ __('Lupa password') }}</h1>
+    <p class="mt-4 text-base text-slate-600">{{ __('Tulis email akun Anda. Kami kirim tautan untuk membuat password baru.') }}</p>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if (session('status'))<x-notice role="status" class="mt-6">{{ session('status') }}</x-notice>@endif
 
-    <form wire:submit="sendPasswordResetLink">
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+    <form wire:submit="sendPasswordResetLink" class="mt-8 space-y-4">
+        <x-field name="email" :label="__('Email')" type="email" required autofocus autocomplete="username" />
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Kirim tautan') }}</x-button>
+        <a href="{{ route('login') }}" wire:navigate class="link flex min-h-[44px] items-center justify-center text-sm">{{ __('Kembali ke halaman masuk') }}</a>
     </form>
 </div>
