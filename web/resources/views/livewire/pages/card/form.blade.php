@@ -1,6 +1,6 @@
 <div>
 <x-form-page :title="$isEdit ? __('Ubah Kartu') : __('Tambah Kartu')" :back="route('cards.index')" :edit="$isEdit">
-    <x-field name="uid" :label="__('UID Kartu')" wajib :hint="__('Ketik angka dan huruf A-F di kartu, contoh 04A10001. Pembaca kartu belum tersedia.')" class="sm:col-span-2" />
+    <x-field name="uid" :label="__('UID kartu')" wajib :hint="__('Ketik angka dan huruf A-F di kartu, contoh 04A10001. Pembaca kartu belum tersedia.')" class="sm:col-span-2" />
     @if (count($collectors))
         <x-field name="holder_type" :label="__('Pemegang kartu')" wajib><x-select wire:model.live="holder_type" :label="__('Pemegang kartu')" :options="['vendor' => __('Pedagang'), 'collector' => __('Collector (petugas angkut)')]" /></x-field>
     @endif
