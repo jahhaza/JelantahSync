@@ -20,12 +20,8 @@ new #[Layout('layouts.guest', ['title' => 'Masuk'])] class extends Component
 
         Session::regenerate();
 
-        // Redirect setelah login sesuai peran.
-        $target = match (auth()->user()->role) {
-            'admin' => route('swk.index', absolute: false),
-            default => route('dashboard', absolute: false),
-        };
-        $this->redirect($target, navigate: true);
+        // Dashboard menyesuaikan isinya dengan peran.
+        $this->redirect(route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 

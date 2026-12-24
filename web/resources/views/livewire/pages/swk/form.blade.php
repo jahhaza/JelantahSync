@@ -7,7 +7,7 @@
     <x-field name="district" :label="__('Kecamatan')" />
     <x-field name="active_stalls" :label="__('Lapak aktif')" type="number" min="0" />
     <x-field name="open_hours" :label="__('Jam Buka')" :hint="__('Contoh 16:00-23:00')" />
-    <x-field name="signal_quality" :label="__('Kualitas Sinyal')" />
+    <x-field name="signal_quality" :label="__('Kualitas Sinyal')"><x-select wire:model="signal_quality" :label="__('Kualitas Sinyal')" :all="__('Belum diketahui')" :options="__('label.signal')" /></x-field>
     <x-field name="data_source" :label="__('Sumber Data')" />
     <x-switch wire:model="is_active" :label="__('Aktif')" class="sm:mt-6" />
 

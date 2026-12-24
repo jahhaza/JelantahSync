@@ -42,6 +42,7 @@
                 @else
                     <p class="mt-4 flex items-center gap-2 font-semibold"><x-icon name="check" />{{ __('Semua titik hari ini sudah selesai.') }}</p>
                 @endif
+                <x-perjalanan :liter="$planned->sum('load_l')" class="mt-4" />
                 <x-button :href="route('routes.show', $route->id)" wire:navigate class="mt-4 min-h-[52px] w-full">{{ __('Buka Rencana Angkut') }}<x-icon name="next" /></x-button>
             </div>
         @endif

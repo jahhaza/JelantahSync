@@ -1,13 +1,14 @@
 @php
     use App\Support\Format;
+
+    $chain = collect($chain);
 @endphp
 <div>
-<x-page :title="$batch->code" :subtitle="__('Batch pengangkutan')">
+<x-page :title="$batch->code" :subtitle="__('Batch pengangkutan')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan batch')" :items="[
             [__('Volume'), Format::liter($batch->volume_l), true],
             [__('Pengangkutan'), $rows->total(), false],
-            [__('Status'), __('label.batch')[$batch->status] ?? $batch->status, false],
         ]" />
     </x-slot>
     <x-slot name="actions">
@@ -22,6 +23,23 @@
                     <p class="text-xs text-slate-600">{{ __('Asal minyak: mesin, setoran, dan pedagang penyetornya') }}</p>
                 </div>
             </div>
+            <ol aria-label="{{ __('Perjalanan minyak, dari pedagang sampai pembeli') }}" class="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4">
+                @foreach ([
+                    ['users', __('Pedagang'), Format::angka($chain->pluck('vendor_codes')->flatten()->unique()->count())],
+                    ['device', __('Mesin'), Format::angka($chain->unique('device_code')->count())],
+                    ['truck', __('Pengangkutan'), Format::angka($chain->count())],
+                    ['building', __('Pembeli'), $sale['offtaker'] ?? __('Belum dijual')],
+                ] as [$ikon, $tahap, $isi])
+                    <li class="flex items-center gap-3 rounded-lg bg-slate-100 px-3 py-2">
+                        <x-icon :name="$ikon" class="h-5 w-5 text-navy-700" />
+                        <span class="min-w-0"><span class="block text-xs text-slate-600">{{ $tahap }}</span><span class="block truncate font-semibold" title="{{ $isi }}">{{ $isi }}</span></span>
+                        @unless ($loop->last)<x-icon name="next" class="ml-auto h-4 w-4 text-slate-500" />@endunless
+                    </li>
+                @endforeach
+            </ol>
+            @if ($tanpaAsal = $chain->where('deposits_count', 0)->count())
+                <p class="-mt-2 px-4 pb-4 text-sm text-slate-600">{{ Format::angka($tanpaAsal) }} {{ __('pengangkutan tidak punya setoran tercatat, jadi pedagangnya tidak diketahui.') }}</p>
+            @endif
             @if ($rows->isEmpty())
                 <x-empty icon="truck" :title="__('Batch belum berisi pengangkutan.')">{{ __('Pengangkutan masuk ke batch saat batch dibuat.') }}</x-empty>
             @else

@@ -5,6 +5,7 @@ namespace App\Livewire\Pages;
 use App\Livewire\Concerns\SortsAndPaginates;
 use App\Support\Format;
 use App\Models\Batch;
+use App\Models\Pickup;
 use App\Services\BatchService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -45,6 +46,8 @@ class BatchIndex extends Component
             'status' => ['label' => __('Status')],
         ];
 
-        return view('livewire.pages.batches.index', ['columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Batch');
+        $siap = Pickup::query()->whereDoesntHave('batches')->selectRaw('count(*) as jumlah, coalesce(sum(volume_l), 0) as liter')->first();
+
+        return view('livewire.pages.batches.index', ['columns' => $columns, 'siap' => $siap, 'simulasi' => Pickup::whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(), 'rows' => $this->table($rows, $columns)])->title('Batch');
     }
 }

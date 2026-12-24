@@ -69,7 +69,7 @@
     </x-slot>
 
     <section class="relative lg:min-h-0 lg:flex-1" aria-label="{{ __('Peta mesin dan rekomendasi') }}">
-        <div class="relative h-[56dvh] min-h-[320px] lg:absolute lg:inset-0 lg:h-auto">
+        <div class="relative h-[40dvh] min-h-[280px] lg:absolute lg:inset-0 lg:h-auto">
             <div id="map" wire:ignore class="isolate h-full w-full bg-slate-200" role="region" aria-label="{{ __('Peta mesin') }}"></div>
 
             <div wire:ignore>
@@ -228,7 +228,8 @@
                     // Semua teks baris sudah di-escape server (e()).
                     const posisi = [row.swk.lat, row.swk.lng];
                     const judul = row.device.code + ', ' + label[row.status] + ', ' + row.baca.pct;
-                    const zIndexOffset = row.status === 'red' ? 1000 : 0;
+                    // Titik yang berdekatan: yang paling penuh di atas.
+                    const zIndexOffset = row.status === 'offline' ? 0 : Math.round(row.level_pct ?? 0) * 20;
                     const popup =
                         '<div class="text-base font-semibold leading-snug">' + row.swk.name + '</div>' +
                         '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', SIMULASI' : '') + '</div>' +
@@ -242,7 +243,7 @@
                     lama.delete(row.device.id);
                     let m = penanda.get(row.device.id);
                     if (! m) {
-                        m = L.marker(posisi, { icon: L.divIcon(), title: judul, zIndexOffset })
+                        m = L.marker(posisi, { icon: L.divIcon(), title: judul, zIndexOffset, riseOnHover: true, riseOffset: 3000 })
                             .bindPopup(popup, { minWidth: 230, autoPanPaddingTopLeft: jarakPopup(), autoPanPaddingBottomRight: [64, 16] })
                             .addTo(layer);
                         penanda.set(row.device.id, m);

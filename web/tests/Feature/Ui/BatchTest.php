@@ -82,3 +82,13 @@ it('operator dan collector ditolak dari batch (403)', function () {
             ->assertForbidden();
     }
 });
+
+it('halaman batch menyebut pengangkutan yang siap dibatch dan ringkasan rantainya', function () {
+    $admin = batchUser('admin@jelantahsync.test');
+    unbatchedPickups();
+    actingAs($admin)->get('/batches')->assertSee(['Siap dibatch', '25 L', 'Buat batch dari 2 pengangkutan (25 L)?'])->assertDontSee('disabled="disabled"', false);
+
+    $batch = app(\App\Services\BatchService::class)->createFromUnbatched();
+    actingAs($admin)->get('/batches/'.$batch->id)->assertSeeInOrder(['Rantai Batch', 'Pedagang', 'Mesin', 'Pengangkutan', 'Pembeli', 'Belum dijual', '2 pengangkutan tidak punya setoran tercatat']);
+    actingAs($admin)->get('/batches')->assertSee('disabled="disabled"', false); // tidak ada lagi yang bisa dibatch
+});

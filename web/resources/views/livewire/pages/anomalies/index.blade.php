@@ -27,7 +27,7 @@
                 @foreach ($rows as $r)
                     @php($a = $r['anomali'])
                     <tr wire:key="anomali-{{ $a->id }}">
-                        <x-cell-title :title="$r['jenis']" :code="$a->code" />
+                        <x-cell-title :title="$r['jenis']" :code="\App\Support\Format::bukti($a->code, $a->detail) ?? $a->code" />
                         <td data-label="{{ __('Mesin') }}">
                             @if ($a->device)
                                 <a href="{{ route('devices.show', $a->device_id) }}" wire:navigate class="link block max-lg:py-1">{{ $a->device->swk?->name ?? $a->device->code }}<span class="block text-xs font-normal text-slate-600">{{ $a->device->code }}</span></a>
@@ -53,6 +53,9 @@
         <x-dialog id="tinjau-{{ $editing->id }}" :title="__('label.anomaly.'.$editing->code)" cancel="cancel">
             <form wire:submit="save" class="space-y-4">
                 <p class="text-xs text-slate-600">{{ $editing->device ? ($editing->device->swk?->name ?? '').' ('.$editing->device->code.')' : __('Perangkat tidak dikenal') }}, {{ \App\Support\Format::waktu($editing->created_at) }} WIB</p>
+                <x-notice icon="alert"><strong class="font-semibold">{{ __('Yang tercatat') }}:</strong> {{ \App\Support\Format::bukti($editing->code, $editing->detail) ?? __('tidak ada rincian') }}
+                    <span class="block text-xs text-slate-600">{{ __('Kode') }} {{ $editing->code }}</span>
+                </x-notice>
                 <x-field name="newStatus" :label="__('Status')"><x-select wire:model="newStatus" :label="__('Status')" :options="$statuses" /></x-field>
                 <x-field name="notes" :label="__('Catatan peninjau')">
                     <textarea wire:model="notes" rows="4" aria-label="{{ __('Catatan peninjau') }}" class="field w-full"></textarea>

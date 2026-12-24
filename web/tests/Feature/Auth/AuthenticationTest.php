@@ -11,8 +11,8 @@ test('login screen can be rendered', function () {
         ->assertSeeVolt('pages.auth.login');
 });
 
-test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+test('users can authenticate using the login screen', function (string $role) {
+    $user = User::factory()->create(['role' => $role]);
 
     $component = Volt::test('pages.auth.login')
         ->set('form.email', $user->email)
@@ -25,7 +25,7 @@ test('users can authenticate using the login screen', function () {
         ->assertRedirect(route('dashboard', absolute: false));
 
     $this->assertAuthenticated();
-});
+})->with(['admin', 'operator', 'collector']);
 
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();

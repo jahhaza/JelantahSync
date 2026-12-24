@@ -95,3 +95,14 @@ it('menu samping: badge anomali sesuai hak akses dan grup halaman aktif terbuka'
     $this->actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail())->get('/metrics')
         ->assertSee('Anomali, '.\App\Models\Anomaly::open()->count().' terbuka')->assertSee('Audit Log');
 });
+
+it('tiap event berhasil punya kabar di layar, dan halaman galat berbahasa Indonesia', function () {
+    $dikirim = [];
+    foreach (glob(app_path('Livewire/Pages/*.php')) as $file) {
+        preg_match_all("/dispatch\('([a-z-]+)'\)/", file_get_contents($file), $m);
+        array_push($dikirim, ...$m[1]);
+    }
+    expect(array_diff($dikirim, array_keys(__('label.success'))))->toBe([]);
+
+    $this->get('/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
+});

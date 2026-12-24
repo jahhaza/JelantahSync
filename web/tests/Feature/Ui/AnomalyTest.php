@@ -115,3 +115,18 @@ it('tab status, tingkat, dan pencarian per mesin menyaring anomali', function ()
         ->set('severity', 'high')->assertSee('Tidak ada anomali yang cocok')
         ->call('resetFilters')->set('search', $a->device->code)->assertViewHas('rows', fn ($r) => $ids($r) === [$a->id]);
 });
+
+it('dialog tinjau menampilkan bukti yang tercatat, kode dipakai bila rinciannya tidak lengkap', function () {
+    $admin = anomalyUser('admin@jelantahsync.test');
+    $anomaly = anomalyFor($admin, 'AUTH_FAIL');
+    $anomaly->update(['detail' => ['count' => 5, 'window_minutes' => 60]]);
+
+    Livewire::actingAs($admin)->test(\App\Livewire\Pages\AnomalyIndex::class)
+        ->call('edit', $anomaly->id)
+        ->assertSee(['Yang tercatat', '5 kali gagal dalam 60 menit']);
+
+    expect(\App\Support\Format::bukti('DEPOSIT_OUTLIER', ['volume_ml' => 3228.5, 'mean_ml' => 831.6]))->toBe('Setoran 3,2 L, rata-rata 0,8 L')
+        ->and(\App\Support\Format::bukti('LEVEL_DROP_NO_DRAIN', ['level_before_pct' => 70.17, 'level_after_pct' => 0.57]))->toBe('Isi 70% menjadi 1%')
+        ->and(\App\Support\Format::bukti('DRAIN_UNAUTHORIZED', ['level_before_pct' => 70, 'level_after_pct' => null]))->toBeNull()
+        ->and(\App\Support\Format::bukti('AUTH_FAIL', null))->toBeNull();
+});

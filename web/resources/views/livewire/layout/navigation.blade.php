@@ -161,7 +161,7 @@ new class extends Component
                     <x-icon name="user" />
                     <span class="menu-label">
                         <span class="block text-sm font-semibold text-slate-900" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name">{{ auth()->user()->name }}</span>
-                        <span class="block text-xs text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>
+                        @if (auth()->user()->name !== __('label.role.'.auth()->user()->role))<span class="block text-xs text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>@endif
                     </span>
                 </a>
                 <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Profil') }} {{ auth()->user()->name }}</div></div>

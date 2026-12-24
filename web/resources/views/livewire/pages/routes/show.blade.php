@@ -25,6 +25,7 @@
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,720px)_minmax(240px,320px)]">
         <div class="flex flex-col gap-3">
             <div role="status" class="empty:-mb-3">@if ($message)<x-notice>{{ $message }}</x-notice>@endif</div>
+            <x-perjalanan :liter="$all->where('status', 'planned')->sum('load_l')" />
             @foreach ($route->warnings ?? [] as $w)
                 <x-notice icon="alert"><strong class="font-semibold">{{ __('Catatan') }}:</strong> {{ $w }}</x-notice>
             @endforeach

@@ -23,5 +23,21 @@ return [
     'event' => ['deposit' => 'Setoran', 'drain' => 'Pengurasan', 'telemetry' => 'Telemetri'],
     'ingest' => ['accepted' => 'Diterima', 'rejected' => 'Ditolak'],
     'matrix' => ['osrm' => 'jarak jalan (OSRM)', 'haversine' => 'jarak garis lurus', 'mixed' => 'jarak jalan + garis lurus', 'fallback' => 'urutan cadangan lokal'],
+    'signal' => ['good' => 'Baik', 'fair' => 'Cukup', 'poor' => 'Lemah'],
+    // Kunci: event Livewire yang dikirim halaman setelah berhasil.
+    'success' => [
+        'anomaly-updated' => 'Tinjauan anomali tersimpan',
+        'batch-sold' => 'Penjualan batch tercatat',
+        'card-deleted' => 'Kartu dihapus',
+        'card-saved' => 'Kartu tersimpan',
+        'device-deleted' => 'Mesin dihapus',
+        'device-saved' => 'Mesin tersimpan',
+        'offtaker-saved' => 'Offtaker tersimpan',
+        'points-redeemed' => 'Penukaran poin tercatat',
+        'swk-deleted' => 'SWK dihapus',
+        'swk-saved' => 'SWK tersimpan',
+        'vendor-deleted' => 'Pedagang dihapus',
+        'vendor-saved' => 'Pedagang tersimpan',
+    ],
     'role' => ['admin' => 'Admin DISKOP', 'operator' => 'Operator SWK', 'collector' => 'Collector'],
 ];

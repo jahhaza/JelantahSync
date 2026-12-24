@@ -122,3 +122,21 @@ it('operator tidak boleh konfirmasi manual', function () {
         ->call('confirmManual', $stop->id)
         ->assertForbidden();
 });
+
+it('rencana yang melebihi kapasitas kendaraan menyebut jumlah perjalanan minimal', function () {
+    $admin = routeUser('admin@jelantahsync.test');
+    $route = routeWithStops($admin->id, now()->timezone(config('jelantahsync.timezone.display'))->toDateString());
+
+    actingAs($admin)->get('/routes/'.$route->id)->assertDontSee('Perlu minimal'); // 60 L
+    $route->stops()->update(['load_l' => 201]);
+    actingAs($admin)->get('/routes/'.$route->id)->assertSee('Perlu minimal 3 perjalanan'); // 402 L dari 200 L
+    actingAs(routeUser('collector@jelantahsync.test'))->get('/dashboard')->assertSee('Perlu minimal 3 perjalanan');
+});
+
+it('membuat rencana kedua di hari yang sama minta konfirmasi dulu', function () {
+    $admin = routeUser('admin@jelantahsync.test');
+    actingAs($admin)->get('/routes')->assertDontSee('wire:confirm', false);
+
+    routeWithStops($admin->id, now()->timezone(config('jelantahsync.timezone.display'))->toDateString());
+    actingAs($admin)->get('/routes')->assertSee('Hari ini sudah ada 1 rencana angkut');
+});

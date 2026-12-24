@@ -52,6 +52,7 @@ class RouteIndex extends Component
 
     public function render()
     {
+        $hariIni = Route::whereDate('date', now()->timezone(config('jelantahsync.timezone.display'))->toDateString())->count();
         $rows = $this->scopedQuery()
             ->withCount(['stops', 'stops as picked_count' => fn ($q) => $q->where('status', 'picked_up')])
             ->orderByDesc('date')
@@ -79,6 +80,6 @@ class RouteIndex extends Component
             'aksi' => ['label' => __('Aksi'), 'sort' => false],
         ];
 
-        return view('livewire.pages.routes.index', ['columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Rencana Angkut');
+        return view('livewire.pages.routes.index', ['columns' => $columns, 'hariIni' => $hariIni, 'simulasi' => RouteStop::whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(), 'rows' => $this->table($rows, $columns)])->title('Rencana Angkut');
     }
 }

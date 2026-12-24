@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 
 /** Satu format untuk semua halaman: desimal koma, waktu WIB "24 Des 01.49". */
 class Format
@@ -30,6 +31,23 @@ class Format
     public static function waktu(?CarbonInterface $waktu): ?string
     {
         return $waktu?->copy()->timezone(config('jelantahsync.timezone.display'))->translatedFormat('j M H.i');
+    }
+
+    /** Isi anomalies.detail dalam satu kalimat, atau null bila datanya tidak lengkap. */
+    public static function bukti(string $kode, ?array $d): ?string
+    {
+        $ada = fn (string ...$kunci) => ! array_diff($kunci, array_keys(array_filter($d ?? [], fn ($v) => $v !== null)));
+
+        return match (true) {
+            $kode === 'AUTH_FAIL' && $ada('count', 'window_minutes') => "{$d['count']} kali gagal dalam {$d['window_minutes']} menit",
+            $kode === 'WATER_REJECT_REPEAT' && $ada('count', 'days') => "{$d['count']} setoran ditolak dalam {$d['days']} hari",
+            $kode === 'DEPOSIT_OUTLIER' && $ada('volume_ml', 'mean_ml') => 'Setoran '.self::liter($d['volume_ml'] / 1000).', rata-rata '.self::liter($d['mean_ml'] / 1000),
+            $kode === 'DEVICE_OFFLINE' && $ada('last_seen_at') => 'Sync terakhir '.self::waktu(Carbon::parse($d['last_seen_at'])),
+            $kode === 'MANUAL_DRAIN' && $ada('volume_l') => 'Dicatat '.self::liter((float) $d['volume_l']),
+            $kode === 'SEQ_GAP' && $ada('from', 'to') => "Data nomor {$d['from']} sampai {$d['to']} belum diterima",
+            $ada('level_before_pct', 'level_after_pct') => 'Isi '.self::persen($d['level_before_pct']).' menjadi '.self::persen($d['level_after_pct']),
+            default => null,
+        };
     }
 
     /** Rentang minggu dari hari Seninnya: "21–27 Des" atau "28 Des–3 Jan". */
