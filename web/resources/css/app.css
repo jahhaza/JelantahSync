@@ -69,7 +69,6 @@
 }
 
 @layer components {
-    .judul-halaman::after { content: ''; @apply mt-px block h-[3px] w-8 rounded-full bg-aksen; }
     /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
     .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-kuat disabled:opacity-50 lg:min-h-[40px]; }
     .btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 active:bg-navy-900; }
@@ -85,7 +84,7 @@
     /* Pil tab aktif digambar ::after di belakang teks supaya bisa bergeser (resources/js/panel.js). */
     .tabs { @apply isolate flex rounded-full bg-slate-100 p-1; }
     .tab { @apply relative flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-kuat text-slate-700 transition-colors hover:text-navy-950 focus-visible:outline-offset-1 max-sm:gap-1 max-sm:px-3 lg:min-h-[32px]; }
-    .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; background-image: linear-gradient(var(--aksen) 0 0); background-size: 16px 2px; background-position: 50% calc(100% - 3px); background-repeat: no-repeat; }
+    .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; }
     /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tab yang ditekan langsung ditandai. */
     .tab:is([aria-pressed='true'], [data-loading]) { @apply text-white; }
     .tab:is([aria-pressed='true'], [data-loading])::after { opacity: 1; }
