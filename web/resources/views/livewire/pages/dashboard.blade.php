@@ -32,7 +32,8 @@
             'kosong' => __('Tidak ada anomali prioritas tinggi.'),
             'items' => $anomalies->take(5)->map(fn ($g) => [
                 'nama' => $nama($byCode->get($g[0]['device_code']), $g[0]['device_code']),
-                'ket' => $g->pluck('code')->unique()->map(fn ($c) => __('label.anomaly.'.$c))->implode(', '),
+                'ket' => ($jenis = $g->pluck('code')->unique()->map(fn ($c) => __('label.anomaly.'.$c)))->implode(', '),
+                'singkat' => $jenis->first(), 'lain' => $jenis->count() - 1,
                 'nilai' => $g->count().' '.__('anomali'), 'url' => $tinjau(['cari' => $g[0]['device_code']]),
             ]),
             'semua' => [$tinjau(), __('Tinjau semua anomali')],
@@ -138,7 +139,7 @@
                                 <a href="{{ $item['url'] }}" wire:navigate class="group flex h-14 items-center gap-4 px-4 py-2 transition-colors hover:bg-navy-50 focus-visible:-outline-offset-2">
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold text-slate-900">{!! $item['nama'] !!}</span>
-                                        <span class="block truncate text-xs text-slate-600" title="{{ $item['ket'] }}">{{ $item['ket'] }}</span>
+                                        <span class="flex gap-1 text-xs text-slate-600" title="{{ $item['ket'] }}"><span class="truncate">{{ $item['singkat'] ?? $item['ket'] }}</span>@if ($item['lain'] ?? 0)<span class="shrink-0">+{{ $item['lain'] }} {{ __('jenis') }}</span>@endif</span>
                                     </span>
                                     @isset($item['isi'])<x-isi-tangki :pct="$item['isi']" class="text-sm" />@else<span class="whitespace-nowrap text-sm font-semibold text-navy-950">{{ $item['nilai'] }}</span>@endisset
                                     <x-icon name="next" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-navy-800" />
