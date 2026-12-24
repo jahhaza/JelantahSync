@@ -4,6 +4,7 @@
         403 => [__('Anda tidak punya akses ke halaman ini'), __('Halaman ini untuk peran lain. Hubungi admin DISKOP bila Anda membutuhkannya.')],
         404 => [__('Halaman tidak ditemukan'), __('Alamatnya salah, atau datanya sudah dihapus.')],
         419 => [__('Sesi Anda sudah habis'), __('Muat ulang halaman, lalu masuk lagi.')],
+        422 => [__('Filter unduhan tidak bisa dibaca'), __('Kembali ke halaman sebelumnya, pilih ulang filternya, lalu unduh lagi.')],
         429 => [__('Terlalu banyak permintaan'), __('Tunggu sebentar, lalu coba lagi.')],
         503 => [__('Sistem sedang dalam pemeliharaan'), __('Coba lagi beberapa saat lagi.')],
         default => [__('Terjadi gangguan di server'), __('Coba muat ulang. Bila berulang, laporkan ke admin DISKOP.')],

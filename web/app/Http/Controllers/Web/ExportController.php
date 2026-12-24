@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Services\CsvExportService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -19,11 +20,16 @@ class ExportController
             abort(404);
         }
 
-        $filters = $request->only([
-            'device_id', 'vendor_id', 'accepted', 'from', 'to',
-            'status', 'code', 'severity', 'month',
+        $tanggal = ['nullable', 'date', 'after:1999-12-31', 'before:2100-01-01'];
+        $filters = Validator::make($request->query(), [
+            'device_id' => 'nullable|integer', 'vendor_id' => 'nullable|integer', 'accepted' => 'nullable|string',
+            'from' => $tanggal, 'to' => $tanggal, 'month' => $tanggal,
+            'status' => 'nullable|string', 'code' => 'nullable|string', 'severity' => 'nullable|string',
         ]);
 
-        return $exports->download($dataset, $filters, $request->user()->visibleSwkIds());
+        // Sebelum unduhan dimulai: galat di tengah stream menghasilkan CSV terpotong.
+        abort_if($filters->fails(), 422);
+
+        return $exports->download($dataset, $filters->validated(), $request->user()->visibleSwkIds());
     }
 }
