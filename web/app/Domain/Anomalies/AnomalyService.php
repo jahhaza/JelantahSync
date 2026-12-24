@@ -121,7 +121,7 @@ class AnomalyService
     }
 
     /** Level turun signifikan tanpa event drain di antaranya (indikasi ambil liar). */
-    public function levelDropNoDrain(Device $device, float $before, float $after, $beforeTs, $afterTs): void
+    public function levelDropNoDrain(Device $device, float $before, float $after, int $beforeSeq, int $afterSeq): void
     {
         $drop = $before - $after;
 
@@ -132,8 +132,8 @@ class AnomalyService
         $hasDrain = DB::table('device_events')
             ->where('device_id', $device->id)
             ->where('type', 'drain')
-            ->where('device_ts', '>', $beforeTs)
-            ->where('device_ts', '<=', $afterTs)
+            ->where('seq', '>', $beforeSeq)
+            ->where('seq', '<', $afterSeq)
             ->exists();
 
         if ($hasDrain) {

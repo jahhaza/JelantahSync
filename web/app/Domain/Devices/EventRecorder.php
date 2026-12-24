@@ -42,11 +42,13 @@ class EventRecorder
         $levelCm = (float) $event->raw['level_cm'];
         $levelPct = $this->levelPct($device, $levelCm);
 
+        // Urutan menurut seq mesin: beberapa event bisa terjadi pada menit yang sama.
         $previous = Telemetry::query()
-            ->where('device_id', $device->id)
-            ->where('device_ts', '<', $event->deviceTs)
-            ->orderByDesc('device_ts')
-            ->first();
+            ->join('device_events as e', 'e.id', '=', 'telemetry.event_id')
+            ->where('e.device_id', $device->id)
+            ->where('e.seq', '<', $event->seq)
+            ->orderByDesc('e.seq')
+            ->first(['telemetry.level_pct', 'e.seq']);
 
         Telemetry::create([
             'event_id' => $eventId,
@@ -64,8 +66,8 @@ class EventRecorder
                 $device,
                 (float) $previous->level_pct,
                 $levelPct,
-                $previous->device_ts,
-                $event->deviceTs,
+                (int) $previous->seq,
+                $event->seq,
             );
         }
     }
