@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\Route;
 use App\Models\RouteStop;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +14,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class RouteIndex extends Component
 {
-    public array $routes = [];
-    public string $message = '';
+    use SortsAndPaginates;
 
     public function mount(): void
     {
         $this->authorize('viewAny', Route::class);
-        $this->load();
     }
 
     /** @return \Illuminate\Database\Eloquent\Builder<Route> */
@@ -42,40 +41,44 @@ class RouteIndex extends Component
         return $q;
     }
 
-    public function load(): void
-    {
-        $this->routes = $this->scopedQuery()
-            ->withCount(['stops', 'stops as picked_count' => fn ($q) => $q->where('status', 'picked_up')])
-            ->orderByDesc('date')
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (Route $r) => [
-                'id' => $r->id,
-                'date' => $r->date?->toDateString(),
-                'status' => $r->status,
-                'stops_count' => $r->stops_count,
-                'picked_count' => $r->picked_count,
-                'total_distance_m' => $r->total_distance_m,
-                'baseline_distance_m' => $r->baseline_distance_m,
-                'saving_pct' => $r->saving_pct,
-                'matrix_source' => $r->matrix_source,
-                'warnings' => $r->warnings ?? [],
-            ])
-            ->toArray();
-    }
-
     public function create(RoutePlanService $service): void
     {
         $this->authorize('create', Route::class);
 
         $route = $service->plan(null, auth()->id());
-        $this->load();
 
         $this->redirect(route('routes.show', $route->id), navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.pages.routes.index', ['routes' => $this->routes])->title('Rencana Angkut');
+        $rows = $this->scopedQuery()
+            ->withCount(['stops', 'stops as picked_count' => fn ($q) => $q->where('status', 'picked_up')])
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (Route $r) => [
+                'id' => $r->id,
+                'date' => $r->date,
+                'picked' => $r->picked_count,
+                'stops' => $r->stops_count,
+                'warnings' => $r->warnings ?? [],
+                'urut' => [
+                    'tanggal' => $r->date?->toDateString(),
+                    'diangkut' => $r->stops_count ? $r->picked_count / $r->stops_count : null,
+                    'jarak' => $r->total_distance_m,
+                    'hemat' => (float) $r->saving_pct,
+                ],
+            ]);
+
+        $columns = [
+            'tanggal' => ['label' => __('Rencana')],
+            'diangkut' => ['label' => __('Diangkut'), 'num' => true],
+            'jarak' => ['label' => __('Jarak'), 'num' => true],
+            'hemat' => ['label' => __('Hemat jarak'), 'num' => true],
+            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+        ];
+
+        return view('livewire.pages.routes.index', ['columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Rencana Angkut');
     }
 }
