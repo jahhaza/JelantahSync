@@ -121,22 +121,13 @@
 
     /* Baris yang rinciannya terbuka bila ditekan. */
     .baris-buka { @apply cursor-pointer; }
+    .data-table .baris-buka td { @apply lg:h-10 lg:whitespace-nowrap lg:py-0.5; }
+    /* Kolom yang mengalah bila tempatnya sempit; isi lengkapnya ada di title dan rincian. */
+    .data-table .cell-susut { @apply text-slate-600 lg:w-1/4 lg:max-w-0 lg:truncate; }
     .baris-buka .judul-baris { @apply text-left font-semibold text-slate-900 transition-colors; }
     .baris-buka:hover .judul-baris { @apply text-navy-600; }
     .baris-buka[data-terbuka], .data-table .baris-rincian { @apply bg-navy-50; }
     .baris-buka[data-terbuka] td { @apply border-transparent; }
-
-    /* Jumlah yang sekaligus filter: <x-saring>. */
-    /* relative: teks sr-only di dalamnya tidak keluar dari deret yang bergulir dan melebarkan halaman. */
-    .saring { @apply relative inline-flex shrink-0 items-center gap-2 border border-slate-200 bg-white text-left text-slate-700 transition-colors hover:border-navy-300 hover:bg-navy-50; }
-    .saring[aria-pressed='true'] { @apply border-navy-800 bg-navy-50 text-navy-800 ring-1 ring-inset ring-navy-800; }
-    .saring[data-loading] { opacity: 0.6; }
-    .saring-kartu { @apply rounded-xl px-3 py-1 text-sm shadow-kartu max-sm:flex-col max-sm:items-start max-sm:gap-0 sm:min-h-[44px] sm:px-4; }
-    .saring-kartu .saring-angka { @apply font-display text-lg font-bold sm:ml-auto; }
-    .saring-kartu .saring-lepas { @apply max-sm:absolute max-sm:bottom-2 max-sm:right-2; }
-    .saring-deret { @apply flex gap-2 sm:flex-wrap max-sm:-mx-3 max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 max-sm:[scrollbar-width:none]; }
-    .saring-pil { @apply min-h-[44px] rounded-full px-3 text-xs lg:min-h-[32px]; }
-    .saring-pil .saring-angka { @apply font-semibold; }
 
     /* Animasi CSS terulang tiap kali elemen tampil lagi, jadi cukup untuk isi tab dan <details>. */
     .muncul, details[open] > :not(summary) { animation: muncul var(--gerak); }
@@ -231,7 +222,6 @@
     .data-table .cell-title { @apply col-span-2 pr-12; }
     .data-table .cell-wide { @apply col-span-2; }
     .data-table .cell-menu { @apply absolute right-1 top-2; }
-    .data-table .baris-buka .cell-title { @apply pr-0; }
     /* Rincian menyambung ke kartu di atasnya. */
     .data-table tbody .baris-buka[data-terbuka] { @apply rounded-b-none border-b-0 bg-navy-50; }
     .data-table tbody .baris-rincian { @apply !mt-0 rounded-t-none border-t-0 bg-navy-50 pt-0; }

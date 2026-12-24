@@ -28,7 +28,11 @@ document.addEventListener('alpine:init', () => window.Alpine.data('pilihan', (mo
         return this.semua.filter((o) => o.teks.toLowerCase().includes(kata));
     },
 
-    init() { this.baca(); },
+    init() {
+        this.baca();
+        // Teks pilihan bisa berubah saat Livewire memperbarui halaman, misalnya jumlahnya.
+        new MutationObserver(() => this.baca()).observe(this.$refs.asli, { childList: true, subtree: true, characterData: true });
+    },
     baca() { this.semua = [...this.$refs.asli.options].map((o) => ({ nilai: o.value, teks: o.text })); },
     akanBuka(e) {
         this.buka = e.newState === 'open';

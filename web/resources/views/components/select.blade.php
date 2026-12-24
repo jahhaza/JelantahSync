@@ -1,5 +1,5 @@
-@props(['label', 'options', 'all' => null])
-{{-- Di bawah lg: select bawaan. Mulai lg: panel sendiri yang mengisi select yang sama (resources/js/panel.js), dengan kotak cari bila pilihannya lebih dari 8. all: teks pilihan kosong, dihilangkan untuk isian yang selalu terisi. --}}
+@props(['label', 'options', 'all' => null, 'panel' => 'w-72'])
+{{-- Di bawah lg: select bawaan. Mulai lg: panel sendiri yang mengisi select yang sama (resources/js/panel.js), dengan kotak cari bila pilihannya lebih dari 8. all: teks pilihan kosong, dihilangkan untuk isian yang selalu terisi. panel: lebar daftar pilihan. --}}
 @php
     $model = $attributes->wire('model')->value();
     $semua = ($all === null ? [] : ['' => $all]) + collect($options)->all();
@@ -15,7 +15,7 @@
             <span class="min-w-0 flex-1 truncate text-left" x-text="teks">{{ $awal }}</span>
             <x-icon name="next" class="pilih-panah h-4 w-4 text-slate-500" />
         </button>
-        <div id="pilih-{{ $model }}" popover x-ref="panel" class="panel m-0 w-72 p-1"
+        <div id="pilih-{{ $model }}" popover x-ref="panel" class="panel m-0 {{ $panel }} p-1"
              x-on:beforetoggle="akanBuka($event)" x-on:toggle="buka && terbuka()" x-on:keydown="tekan($event)"
              x-on:focusout="$event.relatedTarget && ! $el.contains($event.relatedTarget) && $el.hidePopover()"
              x-on:scroll.window.capture.passive="buka && ! $el.contains($event.target) && $el.hidePopover()">

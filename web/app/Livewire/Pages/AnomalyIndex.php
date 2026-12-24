@@ -5,6 +5,7 @@ namespace App\Livewire\Pages;
 use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\Anomaly;
 use App\Models\Device;
+use App\Support\Format;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -31,6 +32,10 @@ class AnomalyIndex extends Component
 
     #[Url(as: 'cari', except: '')]
     public string $search = '';
+
+    /** Baris per halaman. */
+    #[Url(except: '10')]
+    public string $tampil = '10';
 
     public ?int $editingId = null;
     public string $newStatus = 'terbuka';
@@ -96,7 +101,7 @@ class AnomalyIndex extends Component
         $this->dispatch('anomaly-updated');
     }
 
-    /** Cocok dengan tab status, tingkat, dan jenis yang dipilih. $kecuali: filter yang diabaikan, untuk menghitung jumlah di pilihannya sendiri. */
+    /** Cocok dengan jenis, tingkat, dan status yang dipilih. $kecuali: filter yang diabaikan, untuk menghitung jumlah di pilihannya sendiri. */
     private function cocok(array $r, string $kecuali = ''): bool
     {
         foreach (['status', 'severity', 'code'] as $f) {
@@ -123,8 +128,10 @@ class AnomalyIndex extends Component
                     'jenis' => $jenis,
                     'urut' => [
                         'jenis' => $jenis,
-                        'mesin' => $a->device?->swk?->name,
+                        'swk' => $a->device?->swk?->name,
+                        'mesin' => $a->device?->code,
                         'tingkat' => array_search($a->severity, self::SEVERITIES, true),
+                        'status' => array_search($a->status, array_keys(self::STATUSES), true),
                         'waktu' => $a->created_at?->timestamp,
                     ],
                 ];
@@ -134,38 +141,47 @@ class AnomalyIndex extends Component
             ->values();
     }
 
-    /** Jenis yang ada datanya: kode => [teks, jumlah, tingkat], tingkat tertinggi dulu, lalu yang terbanyak. */
-    private function types(Collection $rows): array
+    /** Pilihan satu dropdown beserta jumlahnya. Jumlah mengikuti filter lain, jadi sama dengan isi tabel bila pilihannya diambil. */
+    private function options(Collection $rows, string $field, array $names): array
     {
-        $types = $rows->groupBy('anomali.code')
-            ->map(fn (Collection $isi) => [$isi->first()['jenis'], $isi->count(), $isi->first()['anomali']->severity])
-            ->sort(fn (array $a, array $b) => [array_search($a[2], self::SEVERITIES, true), -$a[1]] <=> [array_search($b[2], self::SEVERITIES, true), -$b[1]])
-            ->all();
+        $count = $rows->countBy('anomali.'.$field);
 
-        // Jenis yang sedang dipilih tetap tampil walau jumlahnya 0, supaya bisa dilepas.
-        return $this->code === '' ? $types : $types + [$this->code => [__('label.anomaly')[$this->code] ?? $this->code, 0, 'low']];
+        return collect(['' => __('Semua')] + $names)
+            ->map(fn (string $name, string $key) => $name.' ('.Format::angka($key === '' ? $rows->count() : $count[$key] ?? 0).')')
+            ->all();
     }
 
     public function render()
     {
         $cari = $this->rows();
         $tanpa = fn (string $filter) => $cari->filter(fn (array $r) => $this->cocok($r, $filter));
+        // Jenis yang ada datanya: tingkat tertinggi dulu, lalu yang terbanyak. Jenis terpilih tetap ada walau jumlahnya 0.
+        $jenis = $tanpa('code')->groupBy('anomali.code')
+            ->sort(fn (Collection $a, Collection $b) => [$a[0]['urut']['tingkat'], -$a->count()] <=> [$b[0]['urut']['tingkat'], -$b->count()])
+            ->map(fn (Collection $isi) => $isi[0]['jenis'])->all();
+        if ($this->code !== '') {
+            $jenis += [$this->code => __('label.anomaly')[$this->code] ?? $this->code];
+        }
         $columns = [
             'jenis' => ['label' => __('Anomali')],
-            'mesin' => ['label' => __('Mesin')],
+            'keterangan' => ['label' => __('Keterangan'), 'sort' => false],
+            'swk' => ['label' => __('SWK')],
+            'mesin' => ['label' => __('Kode mesin')],
             'tingkat' => ['label' => __('Tingkat')],
+            'status' => ['label' => __('Status')],
             'waktu' => ['label' => __('Waktu'), 'num' => true],
-            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+            'menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true],
         ];
 
         return view('livewire.pages.anomalies.index', [
             'total' => $this->scopedQuery()->count(),
-            // Tiap jumlah mengikuti filter lain, jadi sama dengan isi tabel bila pilihannya ditekan.
-            'counts' => ['' => $tanpa('status')->count()] + $tanpa('status')->countBy('anomali.status')->all(),
-            'levels' => $tanpa('severity')->countBy('anomali.severity')->all(),
-            'types' => $this->types($tanpa('code')),
+            'filters' => [
+                'code' => $this->options($tanpa('code'), 'code', $jenis),
+                'severity' => $this->options($tanpa('severity'), 'severity', __('label.severity')),
+                'status' => $this->options($tanpa('status'), 'status', self::STATUSES),
+            ],
             'columns' => $columns,
-            'rows' => $this->table($tanpa(''), $columns),
+            'rows' => $this->table($tanpa(''), $columns, in_array($this->tampil, ['25', '50'], true) ? (int) $this->tampil : 10),
             'statuses' => self::STATUSES,
             'editing' => $this->editingId ? $this->scopedQuery()->find($this->editingId) : null,
             'simulasi' => Device::query()->visibleTo(auth()->user())->whereIn('source', ['simulator', 'wokwi'])->exists(),
