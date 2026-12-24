@@ -128,9 +128,30 @@ it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana ses
 
     // Mesin penuh hanya ditulis di header kalau ada.
     \App\Models\Device::query()->update(['last_seen_at' => now()]);
-    config(['jelantahsync.thresholds.green_max' => -1, 'jelantahsync.thresholds.yellow_max' => -1]);
+    config(['jelantahsync.thresholds.green_max' => 0, 'jelantahsync.thresholds.yellow_max' => 0]);
     expect($isi('admin@jelantahsync.test'))->toContain('Mesin penuh');
 
     // Operator tidak boleh membuat rencana, jadi tombolnya tidak menjanjikan itu.
     expect($isi('operator@jelantahsync.test'))->toContain('Buka rencana angkut')->not->toContain('Buat rencana angkut');
+});
+
+it('ambang warna sama dengan FR-30, termasuk nilai tepat di batas', function (float $pct, string $status) {
+    $mesin = new class { use \App\Livewire\Concerns\ReadsMachineState; };
+
+    expect($mesin->status(null, (object) ['level_pct' => $pct], false))->toBe($status)
+        ->and($mesin->status(null, (object) ['level_pct' => $pct], true))->toBe('offline');
+})->with([[0, 'green'], [49.99, 'green'], [50, 'yellow'], [79.99, 'yellow'], [80, 'red'], [100, 'red']]);
+
+it('legenda dan jumlah Penuh memakai ambang FR-30', function () {
+    actingAs(verifiedUser('admin@jelantahsync.test'))->get('/dashboard')->assertOk()
+        ->assertSeeInOrder(['≥ 80%', '50–79%', '< 50%'])->assertDontSee('≤');
+
+    // Tepat 80% ikut dihitung sebagai mesin penuh.
+    $merah = fn () => app(\App\Services\DashboardSummaryService::class)->summary(includeSimulated: true)['red_devices'];
+    $sebelum = $merah();
+    $device = Device::firstOrFail();
+    $data = ['device_id' => $device->id, 'device_ts' => now()];
+    $event = DeviceEvent::create($data + ['seq' => 999999, 'type' => 'telemetry', 'received_at' => now(), 'payload' => [], 'source' => 'simulator', 'is_simulated' => true]);
+    Telemetry::create($data + ['event_id' => $event->id, 'level_pct' => 80, 'level_cm' => 12]);
+    expect($merah())->toBe($sebelum + 1);
 });

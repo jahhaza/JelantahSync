@@ -46,10 +46,10 @@ trait ReadsMachineState
             return 'offline';
         }
         $pct = $telemetry?->level_pct ?? 0;
-        if ($pct <= (int) config('jelantahsync.thresholds.green_max', 50)) {
+        if ($pct < (int) config('jelantahsync.thresholds.green_max', 50)) {
             return 'green';
         }
-        if ($pct <= (int) config('jelantahsync.thresholds.yellow_max', 80)) {
+        if ($pct < (int) config('jelantahsync.thresholds.yellow_max', 80)) {
             return 'yellow';
         }
 

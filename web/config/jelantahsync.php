@@ -22,7 +22,7 @@ return [
         'ota_enabled' => false,                                   // [HW-04]
     ],
 
-    // Ambang tampilan & mesin (PRD FR-30, 5.9).
+    // Ambang tampilan & mesin (PRD FR-30, 5.9). Isi: hijau < green_max, kuning green_max sampai < yellow_max, merah >= yellow_max.
     'thresholds' => [
         'green_max' => 50,
         'yellow_max' => 80,

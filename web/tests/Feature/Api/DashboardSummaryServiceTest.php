@@ -36,7 +36,7 @@ it('menghitung ringkasan dashboard sama dengan query manual', function () {
         ->orderBy('device_id')->orderByDesc('device_ts')->get();
 
     expect($summary['total_liters_month'])->toBe(round($manualLiters, 2))
-        ->and($summary['red_devices'])->toBe($latest->where('level_pct', '>', 80)->count())
+        ->and($summary['red_devices'])->toBe($latest->where('level_pct', '>=', 80)->count())
         ->and($summary['offline_devices'])->toBe(1)
         ->and($summary['open_anomalies'])->toBe(Anomaly::query()->where('status', 'terbuka')->count())
         ->and($summary['open_anomalies'])->toBe(4);

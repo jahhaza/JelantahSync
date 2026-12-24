@@ -49,7 +49,8 @@
             'semua' => [route('devices.index', ['urut' => 'penuh']), __('Lihat semua mesin')],
         ],
     ];
-    $batas = ['red' => '> '.config('jelantahsync.thresholds.yellow_max').'%', 'yellow' => (config('jelantahsync.thresholds.green_max') + 1).'–'.config('jelantahsync.thresholds.yellow_max').'%', 'green' => '≤ '.config('jelantahsync.thresholds.green_max').'%', 'offline' => '> '.config('jelantahsync.thresholds.offline_hours').' '.__('jam')];
+    [$hijau, $merah] = [config('jelantahsync.thresholds.green_max'), config('jelantahsync.thresholds.yellow_max')];
+    $batas = ['red' => "≥ $merah%", 'yellow' => $hijau.'–'.($merah - 1).'%', 'green' => "< $hijau%", 'offline' => '> '.config('jelantahsync.thresholds.offline_hours').' '.__('jam')];
     $warna = ['green' => 'bg-status-green', 'yellow' => 'bg-status-yellow', 'red' => 'bg-status-red', 'offline' => 'bg-status-offline'];
 @endphp
 <div wire:poll.30s>
