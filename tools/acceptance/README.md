@@ -32,12 +32,12 @@ Hasil terakhir: `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`.
 |---|---|
 | T-01 | `python simulator/run.py --nodes 48 --days 14 --seed 42 --offline-rate 0.2 --fraud-rate 0.05 --base-url http://127.0.0.1:8001 --keys <keys.csv> --report-dir <folder>` |
 | T-03 (awal) | `python t03_fraud.py --pasang` **sebelum T-01**, hanya di database uji. Untuk uji tanpa kecurangan, ulangi T-01 dan T-03 di database uji lain dengan `--fraud-rate 0`. |
-| T-02 | `python t02_integrity.py <keys.csv>` |
 | T-03 | `python t03_fraud.py <folder>/manifest.json` |
+| T-02 | `python t02_integrity.py <keys.csv>` |
 | T-04 | `python t04_routes.py` |
 | T-05 | `python t05_prediction.py` |
 | T-06 | MCP Playwright: `browser_run_code_unsafe` dengan `filename=tools/acceptance/t06_access.js` |
 | T-07 | `python t07_ingest.py <keys.csv>` dan MCP Playwright dengan `filename=tools/acceptance/t07_map.js` |
 | T-09 | `python t09_dss.py` |
 
-T-02 sampai T-09 memakai data hasil T-01, jadi T-01 harus dijalankan lebih dulu. T-08 (Wokwi) dijalankan manual dengan perangkat atau simulasi Wokwi.
+T-02 sampai T-09 memakai data hasil T-01, jadi T-01 harus dijalankan lebih dulu. T-02 dijalankan sesudah T-03, karena 200 payload palsunya memunculkan `AUTH_FAIL` di hampir semua mesin. T-08 (Wokwi) dijalankan manual dengan perangkat atau simulasi Wokwi.
