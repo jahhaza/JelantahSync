@@ -22,6 +22,11 @@ class Format
         return $nilai === null ? '-' : self::angka($nilai, $desimal).' L';
     }
 
+    public static function rupiah(int|float|null $nilai): string
+    {
+        return $nilai === null ? '-' : 'Rp '.self::angka($nilai);
+    }
+
     public static function waktu(?CarbonInterface $waktu): ?string
     {
         return $waktu?->copy()->timezone(config('jelantahsync.timezone.display'))->translatedFormat('j M H.i');

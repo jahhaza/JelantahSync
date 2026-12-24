@@ -25,6 +25,7 @@ $paths = [
     'navigate' => '<path d="m3 11 19-9-9 19-2-8Z"/>',
     'download' => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
     'logout' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    'eye' => '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     'user' => '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
     'next' => '<path d="m9 18 6-6-6-6"/>',
     'search' => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',

@@ -31,6 +31,12 @@ trait SortsAndPaginates
         $this->resetPage();
     }
 
+    /** Apakah salah satu teks memuat isi kotak pencarian ($search). */
+    protected function matches(?string ...$texts): bool
+    {
+        return str_contains(mb_strtolower(implode(' ', $texts)), mb_strtolower(trim($this->search)));
+    }
+
     protected function table(Collection $rows, array $columns, int $perPage = 10): LengthAwarePaginator
     {
         if (isset($columns[$this->sort]) && ($columns[$this->sort]['sort'] ?? true)) {

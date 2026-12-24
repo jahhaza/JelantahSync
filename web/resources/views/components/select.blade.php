@@ -1,9 +1,9 @@
-@props(['label', 'all', 'options'])
-{{-- Di bawah lg: select bawaan. Mulai lg: panel sendiri yang mengisi select yang sama (resources/js/panel.js), dengan kotak cari bila pilihannya lebih dari 8. --}}
+@props(['label', 'options', 'all' => null])
+{{-- Di bawah lg: select bawaan. Mulai lg: panel sendiri yang mengisi select yang sama (resources/js/panel.js), dengan kotak cari bila pilihannya lebih dari 8. all: teks pilihan kosong, dihilangkan untuk isian yang selalu terisi. --}}
 @php
     $model = $attributes->wire('model')->value();
-    $semua = ['' => $all] + collect($options)->all();
-    $awal = $semua[data_get(\Livewire\Livewire::current(), $model)] ?? $all;
+    $semua = ($all === null ? [] : ['' => $all]) + collect($options)->all();
+    $awal = $semua[data_get(\Livewire\Livewire::current(), $model)] ?? $all ?? '';
 @endphp
 <div x-data="pilihan(@js($model), @js($awal))" {{ $attributes->only('class') }}>
     <select x-ref="asli" aria-label="{{ $label }}" {{ $attributes->except('class') }} class="field w-full lg:hidden">

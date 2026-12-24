@@ -11,6 +11,9 @@ export default {
         './lang/**/*.php',
     ],
 
+    // Nama kelasnya disusun di <x-button>, jadi tidak ditemukan pemindai.
+    safelist: ['btn-primary', 'btn-secondary', 'btn-danger'],
+
     theme: {
         extend: {
             fontFamily: {

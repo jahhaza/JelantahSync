@@ -18,6 +18,10 @@ return [
         'MANUAL_DRAIN' => 'Pengambilan dicatat manual',
     ],
     'stop' => ['planned' => 'Belum diangkut', 'picked_up' => 'Sudah diangkut'],
+    'batch' => ['open' => 'Belum dijual', 'sold' => 'Terjual'],
+    'points' => ['deposit' => 'Setoran', 'redemption' => 'Penukaran'],
+    'event' => ['deposit' => 'Setoran', 'drain' => 'Pengurasan', 'telemetry' => 'Telemetri'],
+    'ingest' => ['accepted' => 'Diterima', 'rejected' => 'Ditolak'],
     'matrix' => ['osrm' => 'jarak jalan (OSRM)', 'haversine' => 'jarak garis lurus', 'mixed' => 'jarak jalan + garis lurus', 'fallback' => 'urutan cadangan lokal'],
     'role' => ['admin' => 'Admin DISKOP', 'operator' => 'Operator SWK', 'collector' => 'Collector'],
 ];
