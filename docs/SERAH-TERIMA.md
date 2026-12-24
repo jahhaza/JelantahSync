@@ -1,5 +1,7 @@
 # Serah terima: branch `redesign-ui`
 
+> **Diperbarui 24 Desember malam:** hasil audit akhir, angka tes terbaru, dan daftar yang masih terbuka ada di `docs/test-reports/2026-12-24-audit-akhir.md`. Kalau berbeda, laporan itu yang berlaku.
+
 Ditulis 24 Desember 2026. Perbarui berkas ini kalau statusnya berubah.
 
 ## Status
