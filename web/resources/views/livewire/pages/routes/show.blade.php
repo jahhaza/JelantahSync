@@ -15,11 +15,11 @@
             [__('Diangkut'), $done.'/'.$all->count(), true],
             [__('Muatan'), Format::liter($all->sum('load_l'), 0), false],
             [__('Jarak rute'), $km($route->total_distance_m), false],
-            [__('Hemat jarak'), Format::persen((float) $route->saving_pct, 1), false],
         ]" />
     </x-slot>
     <x-slot name="actions">
-        <x-button variant="secondary" :href="route('routes.index')" wire:navigate>{{ __('Semua rencana') }}</x-button>
+        {{-- Di HP collector sudah punya tombol Rencana Angkut di menu bawah. --}}
+        <x-button variant="secondary" :href="route('routes.index')" wire:navigate class="{{ $isCollector ? 'max-xl:hidden' : '' }}">{{ __('Semua rencana') }}</x-button>
     </x-slot>
 
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,720px)_minmax(240px,320px)]">
@@ -39,14 +39,14 @@
                     @php($picked = $s['status'] === 'picked_up')
                     <li wire:key="titik-{{ $s['id'] }}-{{ $s['status'] }}-{{ $isNext ? 1 : 0 }}" class="card {{ $isNext ? '!border-2 !border-navy-800' : '' }}">
                         <details @if ($isNext) open @endif class="group">
-                            <summary class="flex min-h-[64px] list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+                            <summary class="flex min-h-[64px] list-none items-center gap-3 px-4 py-3 lg:min-h-[48px] lg:py-2 [&::-webkit-details-marker]:hidden">
                                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold {{ $picked ? 'bg-slate-200 text-slate-700' : ($isNext ? 'bg-navy-800 text-white' : 'border border-navy-800 text-navy-800') }}">
                                     @if ($picked)<x-icon name="check" class="h-4 w-4" /><span class="sr-only">{{ $s['sequence'] }}</span>@else{{ $s['sequence'] }}@endif
                                 </span>
-                                <span class="min-w-0 flex-1">
-                                    @if ($isNext)<span class="block text-xs text-navy-700">{{ __('Titik berikutnya') }}</span>@endif
+                                <span class="min-w-0 flex-1 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4">
+                                    @if ($isNext)<span class="block text-xs text-navy-700 lg:basis-full">{{ __('Titik berikutnya') }}</span>@endif
                                     <span class="block font-semibold leading-snug">{{ $s['swk_name'] ?? $s['device_code'] }}</span>
-                                    <span class="block text-sm text-slate-600">{{ $picked ? __('label.stop.picked_up') : __('Muatan').' '.Format::liter($s['load_l']).', '.__('isi').' '.Format::persen($s['predicted_level_pct']) }}</span>
+                                    <span class="block text-sm text-slate-600 lg:ml-auto">{{ $picked ? __('label.stop.picked_up') : __('Muatan').' '.Format::liter($s['load_l']).', '.__('isi').' '.Format::persen($s['predicted_level_pct']) }}</span>
                                 </span>
                                 <x-icon name="next" class="h-5 w-5 text-slate-500 transition-transform group-open:rotate-90" />
                             </summary>
@@ -59,11 +59,11 @@
                                 @endif
                                 @if ($s['status'] === 'planned' && $canConfirm)
                                     <x-button variant="secondary" wire:click="confirmManual({{ $s['id'] }})" wire:loading.attr="disabled" data-yakin="{{ __('Catat pengambilan manual?') }}" data-yakin-isi="{{ $s['swk_name'] ?? $s['device_code'] }}, {{ Format::liter($s['load_l']) }}. {{ __('Catatan ini akan ditinjau admin sebagai anomali rendah.') }}" data-yakin-tombol="{{ __('Catat pengambilan') }}" class="min-h-[52px] w-full">
-                                        <x-icon name="check" /><span wire:loading.remove wire:target="confirmManual({{ $s['id'] }})">{{ __('Konfirmasi Pengambilan Manual') }}</span><span wire:loading wire:target="confirmManual({{ $s['id'] }})">{{ __('Menyimpan...') }}</span>
+                                        <x-icon name="check" /><span wire:loading.remove wire:target="confirmManual({{ $s['id'] }})">{{ __('Konfirmasi pengambilan manual') }}</span><span wire:loading wire:target="confirmManual({{ $s['id'] }})">{{ __('Menyimpan...') }}</span>
                                     </x-button>
                                 @endif
                                 @unless ($isCollector)
-                                    <a href="{{ route('devices.show', $s['device_id']) }}" wire:navigate class="link flex min-h-[44px] items-center justify-center text-sm">{{ __('Detail Mesin') }}</a>
+                                    <a href="{{ route('devices.show', $s['device_id']) }}" wire:navigate class="link flex min-h-[44px] items-center justify-center text-sm">{{ __('Detail mesin') }}</a>
                                 @endunless
                             </div>
                         </details>
@@ -79,6 +79,7 @@
             <x-data-list class="py-2" :items="[
                 __('Rencana') => '#'.$route->id,
                 __('Jarak tanpa optimasi') => $km($route->baseline_distance_m),
+                __('Hemat jarak') => Format::persen((float) $route->saving_pct, 1),
                 __('Dasar hitungan') => __('label.matrix.'.$route->matrix_source),
             ]" />
             @if ($canConfirm && $nextId)

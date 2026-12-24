@@ -90,7 +90,7 @@ it('collector melihat stop hari ini dengan tombol Google Maps dan konfirmasi man
     $response = actingAs($collector)->get('/routes/'.$route->id)->assertStatus(200);
     $response->assertSee('Navigasi ke Google Maps');
     expect($response->getContent())->toContain('destination=');
-    $response->assertSee('Konfirmasi Pengambilan Manual');
+    $response->assertSee('Konfirmasi pengambilan manual');
 
     $stop = $route->stops()->firstOrFail();
     Livewire::actingAs($collector)
