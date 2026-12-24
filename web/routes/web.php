@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
+// ID selalu angka yang muat di bigint. Selain itu 404, bukan galat database.
+Route::patterns(array_fill_keys(['swk', 'device', 'vendor', 'card', 'route', 'batch'], '[0-9]{1,18}'));
+
 // Halaman Livewire (Tahap A). Route::livewire menangani parameter {id} ke mount().
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('dashboard', Dashboard::class)->name('dashboard');
