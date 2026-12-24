@@ -43,8 +43,7 @@
     </g>
 
     <g class="jejak-garis" fill="none" stroke="#0B1935">
-        <path d="M106 187L124 184L142 182L160 180L178 179L196 179L214 179L232 180L250 182L268 184L286 188L304 193L322 199L340 206L358 214L376 221L394 227L412 232L430 235L448 238L466 240L484 241L502 241L520 241L538 240L556 238L574 236L592 233L592 233" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" />
-        <g fill="#fff" stroke-width="4"><circle cx="106" cy="187" r="7" /><circle cx="280" cy="187" r="7" /><circle cx="461" cy="240" r="7" /><circle cx="592" cy="233" r="7" /></g>
+        <path d="M106 261L119 260L132 259L145 258L158 258L171 257L184 257L197 257L210 257L223 257L236 258L249 258L262 259L275 260L288 262L301 263L314 265L327 268L340 270L353 273L366 276L379 278L392 281L405 282L418 284L431 285L444 286L457 287L470 288L483 288L496 288L509 288L522 288L535 288L548 287L561 286L574 286L587 285" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" />
+        <g fill="#fff" stroke-width="4"><circle cx="106" cy="261" r="7" /><circle cx="284" cy="261" r="7" /><circle cx="461" cy="287" r="7" /><circle cx="587" cy="285" r="7" /></g>
     </g>
-    <g fill="#0B1935" font-size="17" font-weight="600" text-anchor="middle"><text x="106" y="217">{{ __('Mesin') }}</text><text x="280" y="217">{{ __('Truk') }}</text><text x="461" y="270">{{ __('Batch') }}</text><text x="592" y="263">{{ __('Pembeli') }}</text></g>
 </svg>
