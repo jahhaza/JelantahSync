@@ -13,7 +13,7 @@
     @endif
 
     <div data-masuk class="card">
-        <x-tabs :items="$tabs" model="tab" :active="$tab" :label="__('Saring menurut kondisi')" />
+        <x-tabs :items="$tabs" model="tab" :active="$tab" :label="__('Saring menurut kondisi')" class="mx-3 mt-3" />
 
         <x-filters :placeholder="__('Cari kode mesin atau SWK')" :active="$filtered">
             <x-select wire:model.live="swk" :label="__('SWK')" :all="__('Semua SWK')" :options="$swks->mapWithKeys(fn ($s) => [$s->id => $s->code.' '.$s->name])" class="lg:w-56" />

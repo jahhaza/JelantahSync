@@ -35,19 +35,21 @@
     .btn, .btn-ikon, .page-btn, .pilih { transition: color var(--gerak), background-color var(--gerak), border-color var(--gerak), scale var(--gerak); }
     :is(.btn-primary, .btn-secondary, .btn-danger, .btn-ikon, .page-btn, .pilih):active:not(:disabled) { scale: 0.97; transition-duration: 100ms; }
 
-    /* Garis tab aktif digambar ::after supaya bisa bergeser (resources/js/panel.js). */
-    .tab { @apply relative -mb-px flex min-h-[48px] shrink-0 items-center gap-2 px-2 text-sm text-slate-600 transition-colors hover:text-slate-900 focus-visible:-outline-offset-2; }
-    .tab::after { content: ''; @apply absolute inset-x-0 bottom-0 h-[2px] bg-navy-800 opacity-0; }
-    .tab[aria-pressed='true'] { @apply font-semibold text-navy-800; }
+    /* Pil tab aktif digambar ::after di belakang teks supaya bisa bergeser (resources/js/panel.js). */
+    .tabs { @apply isolate flex rounded-full bg-slate-100 p-1; }
+    .tab { @apply relative flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm text-slate-700 transition-colors hover:text-navy-950 focus-visible:outline-offset-1 max-sm:gap-1 max-sm:px-3 lg:min-h-[32px]; }
+    .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; }
+    /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tab yang ditekan langsung ditandai. */
+    .tab:is([aria-pressed='true'], [data-loading]) { @apply font-semibold text-white; }
     .tab:is([aria-pressed='true'], [data-loading])::after { opacity: 1; }
+    :has(> .tab[data-loading]) > .tab:not([data-loading]) { @apply font-normal text-slate-700; }
     :has(> .tab[data-loading]) > .tab:not([data-loading])::after { opacity: 0; }
-    .tab-rata { @apply flex px-2; }
-    .tab-rata .tab { @apply flex-auto justify-center gap-1 whitespace-nowrap px-1 text-xs sm:text-sm lg:min-h-[40px]; }
-    .tab-count { @apply rounded-full bg-slate-200 px-2 text-xs font-semibold leading-6 text-slate-700 transition-colors; }
-    /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tekanan langsung terlihat. */
-    .tab[data-loading] { @apply text-navy-800; }
-    .tab[aria-pressed='true'] .tab-count { @apply bg-navy-800 text-white; }
-    .tab-rata .tab .tab-count { @apply bg-transparent px-0 text-inherit; font-size: inherit; }
+    .tab-rata .tab { @apply flex-auto gap-1 px-1 text-xs sm:text-sm; }
+    /* Saklar: <input type="checkbox" role="switch">. Warna menyala diambil dari text-navy-800 (currentColor). */
+    .saklar { @apply h-5 w-9 shrink-0 rounded-full border-0 bg-slate-500 !bg-none p-[2px] text-navy-800 transition focus:ring-0 focus:ring-offset-0; }
+    .saklar::before { content: ''; @apply block h-4 w-4 rounded-full bg-white transition-transform; }
+    .saklar:checked::before { @apply translate-x-4; }
+    .saklar[data-loading] { opacity: 0.6; }
     .page-btn { @apply inline-flex h-11 min-w-[44px] items-center justify-center rounded-lg px-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40 lg:h-8 lg:min-w-[32px]; }
     .page-btn[data-loading] { @apply bg-navy-100; }
     .page-btn[aria-current='page'] { @apply bg-navy-50 font-semibold text-navy-800; }

@@ -20,8 +20,9 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 
 | Kebutuhan | Komponen |
 |---|---|
-| Header halaman | `<x-page title subtitle simulasi>` dengan slot `stats` dan `actions` |
-| Tab berjumlah | `<x-tabs items model active>`, `client` untuk tab tanpa permintaan ke server, `rata` untuk panel sempit (kolom sama lebar, tanpa scroll) |
+| Header halaman | `<x-page title subtitle simulasi>` dengan slot `stats` dan `actions`: bilah putih membulat, judul di kiri, angka di tengah, aksi di kanan |
+| Angka ringkasan di header | `<x-stats items label>`: kolom sama lebar, label di atas, garis tipis di antaranya, hanya angka utama yang berwarna |
+| Tab berjumlah | `<x-tabs items model active>`, `client` untuk tab tanpa permintaan ke server, `rata` untuk panel sempit (berbagi lebar penuh, tanpa scroll). Pilihan aktif berupa pil biru tua |
 | Tangki kecil di baris | `<x-tangki pct status>`, persennya tetap ditulis |
 | Filter | `<x-filters placeholder active>` berisi `<x-select>` |
 | Dropdown | `<x-select wire:model label all options>`: select bawaan di bawah 1024px, panel sendiri di atasnya, kotak cari bila pilihan lebih dari 8. Jangan menulis `<select>` di halaman |
@@ -38,9 +39,9 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **SIMULASI**: satu penanda di header. Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, dan popup peta menulis SIMULASI pada mesin simulasi.
 - **Tabel**: bergulir bersama halaman, header menempel, angka rata kanan. Nilai yang sama untuk hampir semua baris tidak ditulis di tabel, hanya di detail.
 - **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px (260px, atau 72px saat dilipat), di bawahnya menjadi laci.
-- **Dashboard**: peta memenuhi layar sampai bawah dengan tile diredupkan, panel mengambang berisi satu daftar bertab, maksimal 5 item. Angka utama di header adalah mesin yang perlu diangkut hari ini. Penanda SIMULASI sekaligus kotak centang untuk menyertakan data simulasi.
+- **Dashboard**: peta memenuhi layar sampai bawah dengan tile diredupkan, panel mengambang berisi satu daftar bertab, maksimal 5 item. Angka utama di header adalah mesin yang perlu diangkut hari ini; Mesin penuh hanya ditulis kalau di atas 0, karena sudah ada di legenda. Penanda SIMULASI sekaligus saklar (`.saklar`, `role="switch"`) untuk menyertakan data simulasi, setinggi tombol.
 - **Gerak**: satu standar, semuanya ease-out, di `app.css`: `--gerak` 250 ms (bawaan Tailwind juga). Pengecualian: panel dropdown dan menu titik tiga buka 150 ms dan tutup 100 ms (fade + skala 0,96 dari arah tombol), efek tekan 100 ms. Jangan menulis `duration-*` atau `ease-*` di halaman. Utamakan transform dan opacity. `prefers-reduced-motion` mematikan semuanya, termasuk geseran peta.
-- **Sorotan bergeser** (`web/resources/js/panel.js`): garis tab dan kartu menu aktif digambar `::after`, lalu digeser dari posisi lama. Jangan memberi `z-index` negatif yang menetap pada menu aktif: item jadi tidak bisa diklik.
+- **Sorotan bergeser** (`web/resources/js/panel.js`): pil tab dan kartu menu aktif digambar `::after`, lalu digeser dari posisi lama. Jangan memberi `z-index` negatif yang menetap pada menu aktif: item jadi tidak bisa diklik.
 - **Panel melayang** (`popover`): posisinya ditulis JS, jadi wajib `wire:ignore` atau `wire:ignore.self`, supaya poll tidak menghapusnya.
 - **Animasi halaman** (`web/resources/js/motion.js`, GSAP dan Lenis): `data-masuk` untuk elemen yang muncul saat halaman dibuka, `data-gulir` pada pembungkus halaman panjang (Laporan, Rekomendasi Kebijakan, Metrik SWK), `data-muncul` untuk isi di bawah layar pada halaman itu, `card-angkat` untuk kartu yang naik saat hover. Tidak ada yang terulang saat poll atau update Livewire.
 - **Jangan** memberi `data-masuk` pada panel rekomendasi di dashboard: terukur menambah jeda sekitar 200 ms pada kunjungan pertama.

@@ -55,42 +55,26 @@
 <div wire:poll.30s>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('D, j M Y')" fill>
-    <x-slot name="simulasi">
-        @php($sebagian = $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin'))
-        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Data simulasi disembunyikan') }}" class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded border border-dashed border-navy-600 bg-navy-50 px-2 text-xs text-navy-800 transition-colors hover:bg-navy-100 lg:min-h-[24px]">
-            <input type="checkbox" wire:model.live="includeSimulation" id="include-simulation" class="h-4 w-4 rounded border-navy-600 text-navy-800 focus:ring-navy-500" />
-            <strong class="font-bold">SIMULASI</strong>
-            {{-- Jumlahnya hanya ditulis kalau sumber mesin campuran. --}}
-            <span wire:loading.delay.remove wire:target="includeSimulation" class="{{ $includeSimulation && $simulasi === count($rows) ? 'sr-only' : '' }}">{{ $includeSimulation ? $sebagian : __('disembunyikan') }}</span>
-            <span wire:loading.delay wire:target="includeSimulation" role="status">{{ __('Memuat...') }}</span>
-        </label>
-    </x-slot>
+<x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('D, j M')" fill>
     <x-slot name="stats">
-        <dl data-masuk aria-label="{{ __('Ringkasan SWK') }}" class="order-last grid w-full grid-cols-2 items-center gap-x-4 gap-y-3 sm:flex xl:order-none xl:w-auto xl:gap-x-3 2xl:gap-x-6">
-            <div class="col-span-2 flex items-center gap-3 rounded-lg bg-navy-50 px-3 py-2 sm:mr-2">
-                <dt class="order-last text-sm font-medium leading-tight text-navy-900">{{ __('perlu diangkut') }}<br>{{ __('hari ini') }}</dt>
-                <dd class="text-xl font-bold leading-none text-navy-950">{{ $pickups->count() }}</dd>
-            </div>
-            @foreach ([
-                [__('Terkumpul bulan ini'), Format::liter($stats['liters'], 0), null],
-                [__('Mesin penuh'), $stats['red'], 'red'],
-                [__('Mesin offline'), $stats['offline'], 'offline'],
-                [__('Anomali terbuka'), $stats['anomalies'], null],
-            ] as [$nama, $nilai, $status])
-                <div class="flex flex-col-reverse">
-                    @php($pudar = $status && ! $nilai)
-                    <dt class="whitespace-nowrap text-xs {{ $pudar ? 'text-slate-500' : 'text-slate-600' }}">{{ $nama }}</dt>
-                    <dd class="flex items-center gap-2 text-sm {{ $pudar ? 'text-slate-500' : 'font-semibold text-navy-950' }}">
-                        @if ($status)<span class="h-2 w-2 rounded-full {{ $pudar ? 'bg-slate-300' : $warna[$status] }}" aria-hidden="true"></span>@endif{{ $nilai }}
-                    </dd>
-                </div>
-            @endforeach
-        </dl>
+        <x-stats :label="__('Ringkasan SWK')" :items="array_filter([
+            [__('Perlu diangkut'), $pickups->count(), true],
+            [__('Terkumpul bulan ini'), Format::liter($stats['liters'], 0), false],
+            $stats['red'] ? [__('Mesin penuh'), $stats['red'], false] : null,
+            [__('Mesin offline'), $stats['offline'], false],
+            [__('Anomali terbuka'), $stats['anomalies'], false],
+        ])" />
     </x-slot>
     <x-slot name="actions">
-        {{-- Di layar laptop hanya ikon, supaya header tetap satu baris. --}}
-        <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])" title="{{ __('Unduh setoran') }}" class="min-[1280px]:max-[1535px]:px-3"><x-icon name="download" class="h-4 w-4" /><span class="min-[1280px]:max-[1535px]:sr-only">{{ __('Unduh setoran') }}</span></x-button>
+        @php($sebagian = $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin'))
+        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Data simulasi disembunyikan') }}" class="btn-secondary max-sm:gap-1 max-sm:px-2">
+            <input type="checkbox" role="switch" wire:model.live="includeSimulation" id="include-simulation" class="saklar" />
+            SIMULASI
+            <span class="sr-only" role="status">{{ $includeSimulation ? $sebagian : __('disembunyikan') }}</span>
+        </label>
+        {{-- Hanya ikon bila tempatnya kurang: di HP, di bawah 1366 px, atau di laptop saat ada angka kelima. --}}
+        @php($ikon = 'max-sm:sr-only '.($stats['red'] ? 'xl:max-2xl:sr-only' : 'min-[1280px]:max-[1365px]:sr-only'))
+        <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])" title="{{ __('Unduh setoran') }}"><x-icon name="download" class="h-4 w-4" /><span class="{{ $ikon }}">{{ __('Unduh setoran') }}</span></x-button>
     </x-slot>
 
     <section class="relative lg:min-h-0 lg:flex-1" aria-label="{{ __('Peta mesin dan rekomendasi') }}">
@@ -98,10 +82,10 @@
             <div id="map" wire:ignore class="isolate h-full w-full bg-slate-200" role="region" aria-label="{{ __('Peta mesin') }}"></div>
 
             <div wire:ignore>
-                <div id="peta-memuat" role="status" class="absolute inset-0 flex items-center justify-center bg-slate-200 lg:left-[408px]">
+                <div id="peta-memuat" role="status" class="absolute inset-0 flex items-center justify-center bg-slate-200 lg:left-[416px]">
                     <p class="flex items-center gap-3 text-sm font-medium text-slate-700"><x-icon name="refresh" class="h-5 w-5 animate-spin" />{{ __('Memuat peta...') }}</p>
                 </div>
-                <div id="peta-gagal" role="alert" hidden class="absolute inset-0 flex items-center justify-center bg-slate-200 p-6 lg:left-[408px]">
+                <div id="peta-gagal" role="alert" hidden class="absolute inset-0 flex items-center justify-center bg-slate-200 p-6 lg:left-[416px]">
                     <div class="max-w-sm text-center">
                         <x-icon name="offline" class="mx-auto h-8 w-8 text-slate-600" />
                         <p class="mt-2 font-semibold">{{ __('Peta gagal dimuat') }}</p>
@@ -113,7 +97,7 @@
             </div>
 
             @if (empty($rows))
-                <div class="absolute inset-0 flex items-center justify-center p-6 lg:left-[408px]">
+                <div class="absolute inset-0 flex items-center justify-center p-6 lg:left-[416px]">
                     <div class="panel max-w-sm p-6 text-center">
                         <p class="font-semibold">{{ __('Tidak ada mesin untuk ditampilkan') }}</p>
                         @if (! $includeSimulation)
@@ -135,7 +119,7 @@
         </div>
 
         {{-- Di HP blok berikut mengalir di bawah peta, di desktop mengambang di atasnya. --}}
-        <div data-masuk class="border-b border-slate-200 bg-white px-4 py-3 lg:absolute lg:bottom-8 lg:right-3 lg:rounded-xl lg:border lg:py-2 lg:shadow-panel">
+        <div data-masuk class="border-b border-slate-200 bg-white px-4 py-3 lg:absolute lg:bottom-8 lg:right-4 lg:rounded-xl lg:border lg:py-2 lg:shadow-panel">
             <ul aria-label="{{ __('Legenda warna dan jumlah mesin') }}" class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:flex lg:grid xl:flex">
                 @foreach ($batas as $key => $rentang)
                     @php($pudar = ! $summary[$key] && in_array($key, ['red', 'offline'], true))
@@ -148,7 +132,7 @@
         </div>
 
         <section x-data="{ daftar: 'angkut', buka: true }" id="recommendations" aria-labelledby="judul-rekomendasi"
-                 class="bg-white lg:absolute lg:left-3 lg:top-3 lg:w-[384px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-slate-200 lg:shadow-panel">
+                 class="bg-white lg:absolute lg:left-4 lg:top-4 lg:w-[384px] lg:overflow-hidden lg:rounded-xl lg:border lg:border-slate-200 lg:shadow-panel">
             <div class="flex items-center justify-between gap-2 py-1 pl-4 pr-1">
                 <h2 id="judul-rekomendasi">{{ __('Rekomendasi Hari Ini') }}</h2>
                 <button type="button" x-on:click="buka = ! buka" x-bind:aria-expanded="buka" aria-expanded="true" aria-controls="isi-rekomendasi" aria-label="{{ __('Daftar rekomendasi') }}"
@@ -157,7 +141,7 @@
                 </button>
             </div>
             <div id="isi-rekomendasi" class="lipat" x-bind:class="buka || 'lipat-tutup'"><div>
-            <x-tabs :items="array_map(fn ($l) => $l['tab'], $lists)" model="daftar" active="angkut" :label="__('Jenis rekomendasi')" client rata />
+            <x-tabs :items="array_map(fn ($l) => $l['tab'], $lists)" model="daftar" active="angkut" :label="__('Jenis rekomendasi')" client rata class="mx-3 mb-2" />
             @foreach ($lists as $key => $list)
                 <div class="muncul" x-show="daftar === '{{ $key }}'" @if (! $loop->first) x-cloak @endif>
                     <ol>
@@ -207,7 +191,7 @@
                 if (map && map.getContainer() !== el) return; // peta milik kunjungan halaman sebelumnya
                 const first = !map;
                 // Panel rekomendasi dan menu yang terbuka menutupi sisi kiri peta di desktop.
-                const kiri = () => innerWidth < 1024 ? 0 : 408 + (innerWidth >= 1280 && ! document.documentElement.hasAttribute('data-lipat') ? 188 : 0);
+                const kiri = () => innerWidth < 1024 ? 0 : 416 + (innerWidth >= 1280 && ! document.documentElement.hasAttribute('data-lipat') ? 188 : 0);
                 const jarakPopup = () => [kiri() + 8, 16];
                 if (first) {
                     map = L.map(el, { zoomControl: false, zoomAnimation: ! kalem, inertia: ! kalem }).setView([-7.2575, 112.7521], 12);

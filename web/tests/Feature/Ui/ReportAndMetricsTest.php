@@ -71,7 +71,7 @@ it('panel Rekomendasi Hari Ini tampil di dashboard', function () {
     actingAs($admin)->get('/dashboard')
         ->assertStatus(200)
         ->assertSee('Rekomendasi Hari Ini')
-        ->assertSee('perlu diangkut')
+        ->assertSee('Perlu diangkut')
         ->assertSee('Anomali');
 });
 

@@ -70,7 +70,7 @@ function geser(el, dari) {
     }, { ...gerak, pseudoElement: '::after' });
 }
 
-// Garis tab bergeser saat ditekan, tanpa menunggu jawaban server.
+// Pil tab bergeser saat ditekan, tanpa menunggu jawaban server.
 document.addEventListener('click', (e) => {
     const tab = e.target.closest?.('.tab');
     const lama = tab?.parentElement.querySelector('.tab[data-loading]') ?? tab?.parentElement.querySelector('.tab[aria-pressed=true]');

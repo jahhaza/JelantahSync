@@ -122,9 +122,14 @@ it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana ses
 
     $admin = $isi('admin@jelantahsync.test');
     $angkut = count(app(\App\Services\RecommendationService::class)->daily()['pickup_today']);
-    expect($admin)->toContain('perlu diangkut hari ini '.$angkut)->toContain('Mesin penuh')->toContain('Unduh setoran')
+    expect($admin)->toContain('Perlu diangkut '.$angkut.' Terkumpul bulan ini')->not->toContain('Mesin penuh')->toContain('Unduh setoran')
         ->toContain('Lihat semua mesin')->toContain('Buat rencana angkut')
         ->and(substr_count($admin, 'SIMULASI'))->toBe(1);
+
+    // Mesin penuh hanya ditulis di header kalau ada.
+    \App\Models\Device::query()->update(['last_seen_at' => now()]);
+    config(['jelantahsync.thresholds.green_max' => -1, 'jelantahsync.thresholds.yellow_max' => -1]);
+    expect($isi('admin@jelantahsync.test'))->toContain('Mesin penuh');
 
     // Operator tidak boleh membuat rencana, jadi tombolnya tidak menjanjikan itu.
     expect($isi('operator@jelantahsync.test'))->toContain('Buka rencana angkut')->not->toContain('Buat rencana angkut');
