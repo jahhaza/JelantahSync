@@ -52,7 +52,7 @@
     @if ($editing)
         <x-dialog id="tinjau-{{ $editing->id }}" :title="__('label.anomaly.'.$editing->code)" cancel="cancel">
             <form wire:submit="save" class="space-y-4">
-                <p class="text-sm text-slate-600">{{ $editing->device ? ($editing->device->swk?->name ?? '').' ('.$editing->device->code.')' : __('Perangkat tidak dikenal') }}, {{ \App\Support\Format::waktu($editing->created_at) }} WIB</p>
+                <p class="text-xs text-slate-600">{{ $editing->device ? ($editing->device->swk?->name ?? '').' ('.$editing->device->code.')' : __('Perangkat tidak dikenal') }}, {{ \App\Support\Format::waktu($editing->created_at) }} WIB</p>
                 <x-field name="newStatus" :label="__('Status')"><x-select wire:model="newStatus" :label="__('Status')" :options="$statuses" /></x-field>
                 <x-field name="notes" :label="__('Catatan peninjau')">
                     <textarea wire:model="notes" rows="4" aria-label="{{ __('Catatan peninjau') }}" class="field w-full"></textarea>

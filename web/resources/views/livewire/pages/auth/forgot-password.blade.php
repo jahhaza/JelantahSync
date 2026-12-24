@@ -37,14 +37,14 @@ new #[Layout('layouts.guest', ['title' => 'Lupa kata sandi'])] class extends Com
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Lupa kata sandi') }}</h1>
+    <h1>{{ __('Lupa kata sandi') }}</h1>
     <p class="mt-4 text-base text-slate-600">{{ __('Tulis email akun Anda. Kami kirim tautan untuk membuat kata sandi baru.') }}</p>
 
     @if (session('status'))<x-notice role="status" class="mt-6">{{ session('status') }}</x-notice>@endif
 
     <form wire:submit="sendPasswordResetLink" novalidate class="mt-8 space-y-4">
         <x-field name="email" :label="__('Email')" type="email" required autofocus autocomplete="username" />
-        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Kirim tautan') }}</x-button>
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full">{{ __('Kirim tautan') }}</x-button>
         <a href="{{ route('login') }}" wire:navigate class="link flex min-h-[44px] items-center justify-center text-sm">{{ __('Kembali ke halaman masuk') }}</a>
     </form>
 </div>

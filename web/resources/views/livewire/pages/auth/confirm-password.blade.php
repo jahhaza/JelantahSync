@@ -34,11 +34,11 @@ new #[Layout('layouts.guest', ['title' => 'Konfirmasi kata sandi'])] class exten
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Konfirmasi kata sandi') }}</h1>
+    <h1>{{ __('Konfirmasi kata sandi') }}</h1>
     <p class="mt-4 text-base text-slate-600">{{ __('Halaman ini dilindungi. Masukkan kata sandi Anda untuk melanjutkan.') }}</p>
 
     <form wire:submit="confirmPassword" novalidate class="mt-8 space-y-4">
         <x-field name="password" :label="__('Kata sandi')" type="password" required autofocus autocomplete="current-password" />
-        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Lanjutkan') }}</x-button>
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full">{{ __('Lanjutkan') }}</x-button>
     </form>
 </div>

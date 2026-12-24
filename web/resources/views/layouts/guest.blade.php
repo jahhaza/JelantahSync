@@ -11,8 +11,6 @@
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="/logo/simbol.svg" type="image/svg+xml">
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=public-sans:400,500,600,700&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         {{-- Animasi pembuka hanya saat halaman dimuat penuh, tidak terulang saat pindah halaman lewat Livewire. --}}

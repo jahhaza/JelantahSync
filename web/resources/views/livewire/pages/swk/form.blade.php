@@ -13,7 +13,7 @@
 
     <div class="sm:col-span-2">
         <h2>{{ __('Lokasi') }}</h2>
-        <p class="text-sm text-slate-600">{{ __('Klik peta untuk mengisi koordinat, atau ketik langsung.') }}</p>
+        <p class="text-xs text-slate-600">{{ __('Klik peta untuk mengisi koordinat, atau ketik langsung.') }}</p>
         <div wire:ignore id="peta-lokasi" class="isolate mt-2 grid h-80 place-items-center overflow-hidden rounded-lg border border-slate-300 bg-slate-100 text-sm text-slate-600">{{ __('Memuat peta...') }}</div>
     </div>
     <x-field name="lat" :label="__('Latitude')" type="number" step="any" wajib />

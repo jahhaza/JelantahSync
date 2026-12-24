@@ -19,7 +19,7 @@
             <div class="card-head">
                 <div>
                     <h2>{{ __('Rantai Batch') }}</h2>
-                    <p class="text-sm text-slate-600">{{ __('Asal minyak: mesin, setoran, dan pedagang penyetornya') }}</p>
+                    <p class="text-xs text-slate-600">{{ __('Asal minyak: mesin, setoran, dan pedagang penyetornya') }}</p>
                 </div>
             </div>
             @if ($rows->isEmpty())

@@ -30,7 +30,7 @@ new #[Layout('layouts.guest', ['title' => 'Masuk'])] class extends Component
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Masuk') }}</h1>
+    <h1>{{ __('Masuk') }}</h1>
 
     @if (session('status'))<x-notice role="status" class="mt-6">{{ session('status') }}</x-notice>@endif
 
@@ -41,6 +41,6 @@ new #[Layout('layouts.guest', ['title' => 'Masuk'])] class extends Component
             <label class="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm"><input wire:model="form.remember" id="remember" name="remember" type="checkbox" class="h-5 w-5 rounded border-slate-400 text-navy-800 focus:ring-navy-600">{{ __('Ingat saya') }}</label>
             <a href="{{ route('password.request') }}" wire:navigate class="link flex min-h-[44px] items-center text-sm">{{ __('Lupa kata sandi?') }}</a>
         </div>
-        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base"><span wire:loading.remove wire:target="login">{{ __('Masuk') }}</span><span wire:loading wire:target="login">{{ __('Memeriksa...') }}</span></x-button>
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full"><span wire:loading.remove wire:target="login">{{ __('Masuk') }}</span><span wire:loading wire:target="login">{{ __('Memeriksa...') }}</span></x-button>
     </form>
 </div>

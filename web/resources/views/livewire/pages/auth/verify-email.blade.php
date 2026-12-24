@@ -36,13 +36,13 @@ new #[Layout('layouts.guest', ['title' => 'Verifikasi email'])] class extends Co
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Periksa email Anda') }}</h1>
+    <h1>{{ __('Periksa email Anda') }}</h1>
     <p class="mt-4 text-base text-slate-600">{{ __('Klik tautan yang kami kirim untuk mengaktifkan akun. Belum menerimanya? Kirim ulang dari sini.') }}</p>
 
     @if (session('status') === 'verification-link-sent')<x-notice role="status" class="mt-6">{{ __('Tautan verifikasi baru sudah dikirim.') }}</x-notice>@endif
 
     <div class="mt-8 space-y-4">
-        <x-button wire:click="sendVerification" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Kirim ulang email') }}</x-button>
+        <x-button wire:click="sendVerification" wire:loading.attr="disabled" class="min-h-[52px] w-full">{{ __('Kirim ulang email') }}</x-button>
         <x-button variant="secondary" wire:click="logout" class="w-full">{{ __('Keluar') }}</x-button>
     </div>
 </div>

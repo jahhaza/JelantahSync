@@ -133,7 +133,7 @@ new class extends Component
                             </div>
                             <div class="menu-melayang">
                                 <div class="panel w-56 p-1">
-                                    <p class="px-3 py-2 text-xs font-medium text-slate-600">{{ $label }}</p>
+                                    <p class="px-3 py-2 text-xs text-slate-600">{{ $label }}</p>
                                     @foreach ($m['isi'] as [$teks, $to, $pattern, $ikon])
                                         <a href="{{ route($to) }}" wire:navigate @if (request()->routeIs($pattern)) aria-current="page" @endif class="menu-item"><x-icon :name="$ikon" class="h-4 w-4" />{{ $teks }}</a>
                                     @endforeach
@@ -145,7 +145,7 @@ new class extends Component
                                 <x-icon :name="$icon" /><span class="menu-label">{{ $label }}</span>
                                 @if ($jumlah)
                                     <span class="menu-titik" aria-hidden="true"></span>
-                                    <span class="menu-ujung rounded-full bg-status-red px-2 text-xs font-semibold leading-6 text-white">{{ Format::angka($jumlah) }}<span class="sr-only"> {{ __('anomali terbuka') }}</span></span>
+                                    <span class="menu-ujung rounded-full bg-status-red px-2 text-xs leading-6 text-white">{{ Format::angka($jumlah) }}<span class="sr-only"> {{ __('anomali terbuka') }}</span></span>
                                 @endif
                             </a>
                             <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ $label }}{{ $jumlah ? ', '.Format::angka($jumlah).' '.__('terbuka') : '' }}</div></div>
@@ -161,7 +161,7 @@ new class extends Component
                     <x-icon name="user" />
                     <span class="menu-label">
                         <span class="block text-sm font-semibold text-slate-900" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name">{{ auth()->user()->name }}</span>
-                        <span class="block text-xs font-normal text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>
+                        <span class="block text-xs text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>
                     </span>
                 </a>
                 <div class="menu-melayang" aria-hidden="true"><div class="panel whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">{{ __('Profil') }} {{ auth()->user()->name }}</div></div>

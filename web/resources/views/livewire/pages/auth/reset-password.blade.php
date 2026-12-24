@@ -70,13 +70,13 @@ new #[Layout('layouts.guest', ['title' => 'Kata sandi baru'])] class extends Com
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Kata sandi baru') }}</h1>
+    <h1>{{ __('Kata sandi baru') }}</h1>
     <p class="mt-4 text-base text-slate-600">{{ __('Pilih kata sandi yang belum pernah dipakai di tempat lain.') }}</p>
 
     <form wire:submit="resetPassword" novalidate class="mt-8 space-y-4">
         <x-field name="email" :label="__('Email')" type="email" required autocomplete="username" />
         <x-field name="password" :label="__('Kata sandi baru')" type="password" required autofocus autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
         <x-field name="password_confirmation" :label="__('Ulangi kata sandi baru')" type="password" required autocomplete="new-password" />
-        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Simpan kata sandi') }}</x-button>
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full">{{ __('Simpan kata sandi') }}</x-button>
     </form>
 </div>

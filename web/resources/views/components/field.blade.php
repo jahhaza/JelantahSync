@@ -8,7 +8,7 @@
 @endphp
 <div {{ $attributes->only(['class', 'wire:key']) }}>
     @if ($slot->isEmpty())
-        <label for="{{ $id }}" class="mb-1 block text-sm font-medium">{{ $label }}@if ($wajib)<span class="text-red-700" aria-hidden="true"> *</span>@endif</label>
+        <label for="{{ $id }}" class="mb-1 block text-xs text-slate-600">{{ $label }}@if ($wajib)<span class="text-red-700" aria-hidden="true"> *</span>@endif</label>
         <div @if ($sandi) x-data="{ lihat: false }" class="relative" @endif>
             <input id="{{ $id }}" name="{{ $id }}" type="{{ $type }}" @if ($sandi) x-bind:type="lihat ? 'text' : 'password'" @endif aria-describedby="{{ $ket }}" aria-invalid="{{ $galat ? 'true' : 'false' }}" @if ($wajib) aria-required="true" @endif
                    {{ $attributes->except(['class', 'wire:key'])->merge(['wire:model' => $name]) }} class="field w-full {{ $sandi ? '!pr-12' : '' }}" />
@@ -17,7 +17,7 @@
             @endif
         </div>
     @else
-        <span class="mb-1 block text-sm font-medium">{{ $label }}@if ($wajib)<span class="text-red-700" aria-hidden="true"> *</span>@endif</span>
+        <span class="mb-1 block text-xs text-slate-600">{{ $label }}@if ($wajib)<span class="text-red-700" aria-hidden="true"> *</span>@endif</span>
         {{ $slot }}
     @endif
     @if ($hint)<p id="{{ $id }}-petunjuk" class="mt-1 text-xs text-slate-600">{{ $hint }}</p>@endif

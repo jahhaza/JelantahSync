@@ -17,7 +17,18 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Public Sans"', ...defaultTheme.fontFamily.sans],
+                sans: ['Barlow', ...defaultTheme.fontFamily.sans],
+                display: ['"Barlow Semi Condensed"', 'Barlow', ...defaultTheme.fontFamily.sans],
+            },
+            // label, isi dan tombol, isi besar, judul panel, judul halaman, angka utama
+            fontSize: {
+                // 13,5 px: pada 13 px bobot 500 di layar skala 100%, titik huruf i hilang
+                xs: ['13.5px', { lineHeight: '18px', fontWeight: '500' }],
+                sm: ['15px', '22px'],
+                base: ['16px', '24px'],
+                lg: ['20px', '26px'],
+                xl: ['28px', '32px'],
+                '2xl': ['32px', '32px'],
             },
             // Satu durasi untuk semua gerak, sama dengan --gerak di app.css.
             transitionDuration: { DEFAULT: '250ms' },

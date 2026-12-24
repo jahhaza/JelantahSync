@@ -6,7 +6,7 @@ Arahan pemilik proyek dan gambar referensi menang atas MASTER.md. Selain daftar 
 |---|---|---|
 | Tombol utama hijau `#22C55E` | Biru tua `navy-800` | Warna status hanya untuk status |
 | Latar gelap `#0F172A` | Latar `slate-100`, permukaan dan menu samping putih | Arahan pemilik, mengikuti referensi |
-| Fira Code + Fira Sans | Public Sans untuk judul dan isi, angka tabular | Satu font sans, tanpa monospace |
+| Fira Code + Fira Sans | Barlow (`font-sans`) untuk isi, Barlow Semi Condensed (`font-display`) untuk judul dan angka besar, angka tabular | Arahan pemilik: karakter huruf rambu. Dari `@fontsource`, tanpa CDN |
 | Glassmorphism, blur, kartu terangkat saat hover | Permukaan rata, border 1px, bayangan halus hanya untuk panel yang mengambang | Bersih dan tegas |
 | Pola landing (hero, CTA demo) | App shell: menu samping, bilah atas, isi | Aplikasi internal wajib login |
 | Primary `#1E293B` | Skala `navy` di `web/tailwind.config.js` | Warna utama biru tua |
@@ -33,7 +33,7 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 | Keadaan kosong | `<x-empty title icon>` |
 | Angka dan waktu | `App\Support\Format`: desimal koma, "24 Des 01.49" (WIB), minggu "21–27 Des" |
 
-- **Teks**: 12, 14, 16, 20 px (`xs`, `sm`, `base`, `xl`).
+- **Teks** (`web/tailwind.config.js`): label dan keterangan 13,5 px bobot 500 (`xs`; pada 13 px titik huruf i hilang di layar skala 100%); isi, tabel, tombol, tab 15 px (`sm`); isi besar dan input di HP 16 px (`base`); judul panel 20 px (`lg`); judul halaman 28 px (`xl`, hanya `h1`); angka utama header 32 px (`2xl`, hanya `<x-stats>`). Tombol dan tab 600, nama mesin 600. Tanpa huruf kapital semua, kecuali SIMULASI.
 - **Jarak**: kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
 - **Istilah kondisi**: Aman, Waspada, Penuh, Offline. Jangan menyebut warnanya.
 - **SIMULASI**: satu penanda di header. Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, dan popup peta menulis SIMULASI pada mesin simulasi.

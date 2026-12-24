@@ -22,8 +22,8 @@ it('semua halaman hanya memakai komponen dan skala design system', function () {
 
         expect((bool) preg_match('/<x-(form-)?page/', $html))->toBeTrue($page);
         expect($html)
-            // 4 ukuran teks: xs, sm, base, xl
-            ->not->toMatch('/\btext-(lg|[2-9]xl|\[)/', $page)
+            // halaman hanya memakai xs, sm, base, lg; xl dan 2xl milik judul dan angka di komponen
+            ->not->toMatch('/\btext-(xl|[2-9]xl|\[)/', $page)
             // jarak kelipatan 4 px, tanpa setengah langkah
             ->not->toMatch('/\b(p|m|gap|space)[trblxy]?(-[xy])?-(\d+\.5|5|7|9|10|11|\[)/', $page)
             ->not->toMatch('/<table|<select|font-mono|number_format|<button[^>]*class="btn/', $page);

@@ -41,7 +41,7 @@ new class extends Component
 <section class="card">
     <div class="card-head"><div>
         <h2>{{ __('Ganti kata sandi') }}</h2>
-        <p class="text-sm text-slate-600">{{ __('Pakai kata sandi panjang yang tidak dipakai di tempat lain.') }}</p>
+        <p class="text-xs text-slate-600">{{ __('Pakai kata sandi panjang yang tidak dipakai di tempat lain.') }}</p>
     </div></div>
     <form wire:submit="updatePassword" class="grid gap-4 p-4 sm:grid-cols-2">
         <x-field name="current_password" id="update_password_current_password" :label="__('Kata sandi sekarang')" type="password" wajib autocomplete="current-password" class="sm:col-span-2 sm:w-[calc(50%-8px)]" />

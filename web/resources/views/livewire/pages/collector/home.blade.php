@@ -31,9 +31,9 @@
             <div data-masuk class="card card-angkat p-4">
                 <x-progress :value="$done" :max="$stops->count()" class="text-navy-800" />
                 @if ($next)
-                    <p class="mt-4 text-sm text-slate-600">{{ __('Titik berikutnya') }}</p>
+                    <p class="mt-4 text-xs text-slate-600">{{ __('Titik berikutnya') }}</p>
                     <div class="mt-1 flex items-center gap-3">
-                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-800 text-xl font-bold text-white">{{ $next->sequence }}</span>
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-800 font-display text-lg font-bold text-white">{{ $next->sequence }}</span>
                         <div class="min-w-0">
                             <p class="text-base font-semibold">{{ $next->device?->swk?->name ?? $next->device?->code }}</p>
                             <p class="text-sm text-slate-600">{{ __('Muatan') }} {{ Format::liter($next->load_l) }}, {{ __('isi') }} {{ Format::persen($next->predicted_level_pct) }}</p>
@@ -42,7 +42,7 @@
                 @else
                     <p class="mt-4 flex items-center gap-2 font-semibold"><x-icon name="check" />{{ __('Semua titik hari ini sudah selesai.') }}</p>
                 @endif
-                <x-button :href="route('routes.show', $route->id)" wire:navigate class="mt-4 min-h-[52px] w-full !text-base">{{ __('Buka Rencana Angkut') }}<x-icon name="next" /></x-button>
+                <x-button :href="route('routes.show', $route->id)" wire:navigate class="mt-4 min-h-[52px] w-full">{{ __('Buka Rencana Angkut') }}<x-icon name="next" /></x-button>
             </div>
         @endif
     </div>

@@ -36,7 +36,7 @@
             <div class="card-head">
                 <div>
                     <h2>{{ __('Level Tangki 7 Hari') }}</h2>
-                    <p class="text-sm text-slate-600">{{ __('Rata-rata isi tangki per hari, dalam persen kapasitas') }}</p>
+                    <p class="text-xs text-slate-600">{{ __('Rata-rata isi tangki per hari, dalam persen kapasitas') }}</p>
                 </div>
                 <x-status :status="$condition" />
             </div>

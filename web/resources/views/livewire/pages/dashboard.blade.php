@@ -224,7 +224,7 @@
                     const pin = document.getElementById('pin-' + row.status).firstElementChild.cloneNode(true);
                     if (row.status !== 'offline') pin.textContent = Math.round(row.level_pct ?? 0);
                     const size = row.status === 'red' ? 36 : 30;
-                    const baris = (nama, isi) => '<div class="flex justify-between gap-6"><span class="text-slate-600">' + nama + '</span><span class="font-medium">' + isi + '</span></div>';
+                    const baris = (nama, isi) => '<div class="flex justify-between gap-6"><span class="text-xs text-slate-600">' + nama + '</span><span>' + isi + '</span></div>';
                     // Semua teks baris sudah di-escape server (e()).
                     const posisi = [row.swk.lat, row.swk.lng];
                     const judul = row.device.code + ', ' + label[row.status] + ', ' + row.baca.pct;

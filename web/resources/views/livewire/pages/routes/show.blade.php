@@ -43,7 +43,7 @@
                                     @if ($picked)<x-icon name="check" class="h-4 w-4" /><span class="sr-only">{{ $s['sequence'] }}</span>@else{{ $s['sequence'] }}@endif
                                 </span>
                                 <span class="min-w-0 flex-1">
-                                    @if ($isNext)<span class="block text-xs font-semibold text-navy-700">{{ __('Titik berikutnya') }}</span>@endif
+                                    @if ($isNext)<span class="block text-xs text-navy-700">{{ __('Titik berikutnya') }}</span>@endif
                                     <span class="block font-semibold leading-snug">{{ $s['swk_name'] ?? $s['device_code'] }}</span>
                                     <span class="block text-sm text-slate-600">{{ $picked ? __('label.stop.picked_up') : __('Muatan').' '.Format::liter($s['load_l']).', '.__('isi').' '.Format::persen($s['predicted_level_pct']) }}</span>
                                 </span>
@@ -52,12 +52,12 @@
                             <div class="space-y-2 px-4 pb-4">
                                 <p class="text-sm text-slate-600">{{ __('Mesin') }} {{ $s['device_code'] }}, {{ __('lokasi') }} {{ $s['swk_code'] }}. @if ($picked){{ __('Muatan') }} {{ Format::liter($s['load_l']) }}. @endif</p>
                                 @if ($s['lat'] !== null && $s['lng'] !== null)
-                                    <x-button :variant="$picked ? 'secondary' : 'primary'" href="https://www.google.com/maps/dir/?api=1&destination={{ $s['lat'] }},{{ $s['lng'] }}" target="_blank" rel="noopener" class="min-h-[52px] w-full !text-base">
+                                    <x-button :variant="$picked ? 'secondary' : 'primary'" href="https://www.google.com/maps/dir/?api=1&destination={{ $s['lat'] }},{{ $s['lng'] }}" target="_blank" rel="noopener" class="min-h-[52px] w-full">
                                         <x-icon name="navigate" />{{ __('Navigasi ke Google Maps') }}
                                     </x-button>
                                 @endif
                                 @if ($s['status'] === 'planned' && $canConfirm)
-                                    <x-button variant="secondary" wire:click="confirmManual({{ $s['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('Catat pengambilan manual untuk') }} {{ $s['swk_name'] ?? $s['device_code'] }}?" class="min-h-[52px] w-full !text-base">
+                                    <x-button variant="secondary" wire:click="confirmManual({{ $s['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('Catat pengambilan manual untuk') }} {{ $s['swk_name'] ?? $s['device_code'] }}?" class="min-h-[52px] w-full">
                                         <x-icon name="check" /><span wire:loading.remove wire:target="confirmManual({{ $s['id'] }})">{{ __('Konfirmasi Pengambilan Manual') }}</span><span wire:loading wire:target="confirmManual({{ $s['id'] }})">{{ __('Menyimpan...') }}</span>
                                     </x-button>
                                 @endif

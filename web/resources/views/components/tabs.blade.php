@@ -5,7 +5,7 @@
         <button type="button" class="tab"
                 @if ($client) x-on:click="{{ $model }} = '{{ $key }}'" x-bind:aria-pressed="{{ $model }} === '{{ $key }}'" @else wire:click="$set('{{ $model }}', '{{ $key }}')" @endif
                 aria-pressed="{{ (string) $active === (string) $key ? 'true' : 'false' }}">
-            {{ $teks }}@if ($jumlah !== null)<span class="font-semibold">{{ $jumlah }}</span>@endif
+            {{ $teks }}@if ($jumlah !== null)<span>{{ $jumlah }}</span>@endif
         </button>
     @endforeach
 </div>

@@ -65,7 +65,7 @@ new class extends Component
 <section class="card">
     <div class="card-head"><div>
         <h2>{{ __('Data akun') }}</h2>
-        <p class="text-sm text-slate-600">{{ __('Nama ini tampil di menu dan Audit Log.') }}</p>
+        <p class="text-xs text-slate-600">{{ __('Nama ini tampil di menu dan Audit Log.') }}</p>
     </div></div>
     <form wire:submit="updateProfileInformation" class="grid gap-4 p-4 sm:grid-cols-2">
         <x-field name="name" :label="__('Nama')" wajib autocomplete="name" />

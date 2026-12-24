@@ -18,7 +18,7 @@
     <div data-masuk class="card">
         <div class="flex flex-wrap items-center justify-between gap-2 px-3 pt-3">
             <x-tabs :items="['' => [__('Per SWK'), count($report['swk'])], 'pedagang' => [__('Per Pedagang'), count($report['vendors'])]]" model="tab" :active="$tab" :label="__('Rincian laporan')" />
-            @if ($t['sold_l'] == 0)<p class="text-sm text-slate-600">{{ __('Belum ada penjualan') }}</p>@endif
+            @if ($t['sold_l'] == 0)<p class="text-xs text-slate-600">{{ __('Belum ada penjualan') }}</p>@endif
         </div>
         <x-filters :placeholder="$perSwk ? __('Cari kode atau nama SWK') : __('Cari kode pedagang atau SWK')" :active="$search !== ''">
             <div>

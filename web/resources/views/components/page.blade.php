@@ -7,7 +7,7 @@
                 <h1>{{ $title }}</h1>
                 @if ($simulasi)<x-simulasi>{{ $simulasi }}</x-simulasi>@endif
             </div>
-            @if ($subtitle)<p class="text-sm text-slate-600">{{ $subtitle }}</p>@endif
+            @if ($subtitle)<p class="text-xs text-slate-600">{{ $subtitle }}</p>@endif
         </div>
         {{ $stats ?? '' }}
         @isset($actions)
