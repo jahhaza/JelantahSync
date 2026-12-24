@@ -5,21 +5,15 @@
     $perSwk = $tab === '';
 @endphp
 <div data-gulir>
-<x-page :title="__('Laporan Bulanan')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
-    <x-slot name="stats">
-        <x-stats :label="__('Ringkasan bulan ini')" :items="[
-            [__('Liter terkumpul'), Format::liter($t['volume_l']), true],
-            [__('Liter terjual'), Format::liter($t['sold_l']), false],
-            [__('Setoran ditolak'), $t['rejected_deposits'], false],
-            [__('Estimasi nilai'), Format::rupiah($t['estimated_value']), false],
-        ]" />
+<x-page polos :title="__('Laporan Bulanan')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+    <x-slot name="actions">
+        <x-button variant="secondary" :href="route('exports', ['dataset' => 'monthly-report', 'month' => $month])"><x-icon name="download" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Unduh CSV') }}</span></x-button>
     </x-slot>
+
+    <x-ringkasan-laporan class="mb-4" :totals="$t" :summary="$summary" :harga="$report['price_per_l']" :bulan="$months[$month]" />
 
     <div data-masuk class="mb-4">
         <x-filters :placeholder="$perSwk ? __('Cari kode atau nama SWK') : __('Cari kode pedagang atau SWK')" :active="$search !== ''">
-            <x-slot name="aksi">
-                <x-button variant="secondary" :href="route('exports', ['dataset' => 'monthly-report', 'month' => $month])"><x-icon name="download" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Unduh CSV') }}</span></x-button>
-            </x-slot>
             <x-filter model="month" :label="__('Bulan')" :options="$months" />
             <x-filter model="tab" :label="__('Rincian')" :options="$rincian" />
             @error('month')<p role="alert" class="text-sm text-red-700">{{ $message }}</p>@enderror

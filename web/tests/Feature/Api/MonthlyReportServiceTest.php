@@ -82,3 +82,35 @@ it('mengatribusikan liter terjual ke SWK lewat rantai sale -> batch -> pickup', 
     expect($row['sold_l'])->toBe(round((float) $pickup->volume_l, 2))
         ->and($report['totals']['sold_l'])->toBe(round((float) $pickup->volume_l, 2));
 });
+
+it('ringkasan: volume harian, setoran ditolak, dan liter terjual ditelusuri dari setoran bulan itu', function () {
+    $this->travelTo(Carbon::parse('2026-11-20 12:00', 'Asia/Jakarta'));
+    [$a, $b] = App\Models\Device::query()->orderBy('id')->take(2)->get()->all();
+    $setor = fn ($device, string $wib, float $ml, bool $ok = true) => (new Deposit)->forceFill(['device_id' => $device->id, 'device_ts' => Carbon::parse($wib, 'Asia/Jakarta')->utc(), 'weight_g' => $ml, 'volume_ml' => $ml, 'accepted' => $ok])->save();
+    $setor($a, '2026-10-31 23:30', 9000);   // bulan lalu, ikut terangkut 5 Nov
+    $setor($a, '2026-11-01 00:30', 1000);   // masih 31 Okt menurut UTC
+    $setor($a, '2026-11-03 10:00', 2000);
+    $setor($a, '2026-11-03 11:00', 500, false);
+    $setor($a, '2026-11-06 10:00', 4000);   // sesudah pengangkutan yang terjual
+    $setor($b, '2026-11-03 10:00', 3000);   // mesin lain, belum diangkut
+    // Volume pengangkutan sengaja jauh lebih besar dari setorannya, seperti di data simulasi.
+    $pickup = App\Models\Pickup::create(['device_id' => $a->id, 'drained_at' => Carbon::parse('2026-11-05 08:00', 'Asia/Jakarta')->utc(), 'volume_l' => 99]);
+    $batch = Batch::create(['code' => 'B-RINGKAS', 'volume_l' => 99, 'status' => 'open']);
+    $batch->pickups()->attach($pickup->id);
+    $hitung = fn (?array $swk = null) => app(MonthlyReportService::class)->summary(Carbon::parse('2026-11-01'), $swk);
+
+    expect($hitung()['traced_sold_l'])->toBe(0.0);
+
+    $offtaker = Offtaker::query()->first() ?? Offtaker::create(['name' => 'Uji']);
+    Sale::create(['batch_id' => $batch->id, 'offtaker_id' => $offtaker->id, 'price_per_l' => 6000, 'sold_at' => now()]);
+    $r = $hitung();
+    $harian = array_column($r['days'], 'volume_l', 'date');
+
+    expect($r['traced_sold_l'])->toBe(3.0)
+        ->and([$r['deposits'], $r['rejected']])->toBe([5, 1])
+        ->and($harian)->toHaveCount(20)
+        ->and([$harian['2026-11-01'], $harian['2026-11-02'], $harian['2026-11-03'], $harian['2026-11-06']])->toBe([1.0, 0.0, 5.0, 4.0])
+        ->and(array_sum($harian))->toBe(app(MonthlyReportService::class)->build(Carbon::parse('2026-11-01'))['totals']['volume_l'])
+        ->and($hitung([$b->swk_id])['traced_sold_l'])->toBe(0.0)
+        ->and($hitung([$b->swk_id])['deposits'])->toBe(1);
+});

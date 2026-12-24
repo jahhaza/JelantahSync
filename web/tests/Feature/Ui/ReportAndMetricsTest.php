@@ -31,6 +31,7 @@ it('admin melihat laporan bulanan', function () {
         ->assertSee('Laporan Bulanan')
         ->assertSee('Liter terkumpul')
         ->assertSee('Belum ada penjualan')
+        ->assertSeeInOrder(['Estimasi nilai', 'Liter terkumpul', 'Sudah terjual', 'Setoran ditolak'])
         ->assertSee('Per SWK');
 });
 

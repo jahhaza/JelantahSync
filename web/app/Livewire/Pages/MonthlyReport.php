@@ -27,6 +27,8 @@ class MonthlyReport extends Component
     public string $month = '';
     public array $report = [];
 
+    public array $summary = [];
+
     public function mount(): void
     {
         abort_unless(in_array(auth()->user()->role, ['admin', 'operator'], true), 403);
@@ -36,10 +38,9 @@ class MonthlyReport extends Component
 
     public function load(): void
     {
-        $this->report = app(MonthlyReportService::class)->build(
-            \Illuminate\Support\Carbon::parse($this->month.'-01'),
-            auth()->user()->visibleSwkIds(),
-        );
+        $filter = [Carbon::parse($this->month.'-01'), auth()->user()->visibleSwkIds()];
+        $this->report = app(MonthlyReportService::class)->build(...$filter);
+        $this->summary = app(MonthlyReportService::class)->summary(...$filter);
     }
 
     public function updatedMonth(): void
