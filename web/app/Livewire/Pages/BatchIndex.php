@@ -7,6 +7,8 @@ use App\Support\Format;
 use App\Models\Batch;
 use App\Models\Pickup;
 use App\Services\BatchService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -38,7 +40,16 @@ class BatchIndex extends Component
     {
         $this->authorize('create', Batch::class);
 
-        $batch = $service->createFromUnbatched();
+        // Dicek sesudah dibuat, di transaksi yang sama: permintaan serentak bisa sudah mengambil semua pengangkutan.
+        $batch = DB::transaction(function () use ($service) {
+            $batch = $service->createFromUnbatched();
+
+            if ($batch->pickups()->doesntExist()) {
+                throw ValidationException::withMessages(['batch' => __('Semua pengangkutan sudah masuk batch. Tidak ada yang bisa dibatch.')]);
+            }
+
+            return $batch;
+        });
 
         $this->redirect(route('batches.show', $batch->id), navigate: true);
     }

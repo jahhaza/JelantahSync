@@ -13,29 +13,34 @@ class BatchService
 {
     public function __construct(private readonly AuditLogService $audit) {}
 
+    /** Gabungkan semua pengangkutan yang belum dibatch. Yang kedua dari dua permintaan serentak menunggu, lalu tidak kebagian apa-apa. */
     public function createFromUnbatched(?string $code = null): Batch
     {
-        $pickups = Pickup::query()
-            ->whereNotIn('id', DB::table('batch_pickups')->select('pickup_id'))
-            ->orderBy('drained_at')
-            ->get();
+        return DB::transaction(function () use ($code) {
+            DB::statement('LOCK TABLE batch_pickups IN SHARE ROW EXCLUSIVE MODE');
 
-        $batch = Batch::create([
-            'code' => $code ?? 'BATCH-'.Carbon::now()->format('Ymd').'-'.Str::upper(Str::random(4)),
-            'volume_l' => round((float) $pickups->sum('volume_l'), 2),
-            'status' => 'open',
-        ]);
+            $pickups = Pickup::query()
+                ->whereNotIn('id', DB::table('batch_pickups')->select('pickup_id'))
+                ->orderBy('drained_at')
+                ->get();
 
-        $batch->pickups()->attach($pickups->pluck('id')->all());
+            $batch = Batch::create([
+                'code' => $code ?? 'BATCH-'.Carbon::now()->format('Ymd').'-'.Str::upper(Str::random(4)),
+                'volume_l' => round((float) $pickups->sum('volume_l'), 2),
+                'status' => 'open',
+            ]);
 
-        $this->audit->record(auth()->user(), 'batch.created', $batch, [
-            'code' => $batch->code,
-            'volume_l' => (float) $batch->volume_l,
-            'pickups_count' => $pickups->count(),
-            'pickup_ids' => $pickups->pluck('id')->values()->all(),
-        ]);
+            $batch->pickups()->attach($pickups->pluck('id')->all());
 
-        return $batch->refresh();
+            $this->audit->record(auth()->user(), 'batch.created', $batch, [
+                'code' => $batch->code,
+                'volume_l' => (float) $batch->volume_l,
+                'pickups_count' => $pickups->count(),
+                'pickup_ids' => $pickups->pluck('id')->values()->all(),
+            ]);
+
+            return $batch->refresh();
+        });
     }
 
     /**
