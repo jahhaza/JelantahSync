@@ -37,7 +37,7 @@
                     <tr data-muncul class="baris" wire:key="laporan-{{ $tab }}-{{ $r['kode'] }}">
                         <x-cell-title :title="$perSwk ? $r['nama'] : $r['kode']" />
                         <td data-label="{{ __('Kode SWK') }}">{{ $r['swk'] }}</td>
-                        <td class="num font-semibold" data-label="{{ __('Terkumpul') }}">{{ Format::liter($u['liter']) }}</td>
+                        <td class="num text-kuat" data-label="{{ __('Terkumpul') }}">{{ Format::liter($u['liter']) }}</td>
                         @if ($perSwk)
                             <td class="num" data-label="{{ __('Pedagang aktif') }}">{{ $u['pedagang'] }}</td>
                             <td class="num" data-label="{{ __('Setoran ditolak') }}">{{ $u['ditolak'] }}</td>

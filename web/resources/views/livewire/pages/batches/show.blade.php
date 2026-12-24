@@ -32,7 +32,7 @@
                 ] as [$ikon, $tahap, $isi])
                     <li class="flex items-center gap-3 rounded-lg bg-slate-100 px-3 py-2">
                         <x-icon :name="$ikon" class="h-5 w-5 text-navy-700" />
-                        <span class="min-w-0"><span class="block text-xs text-slate-600">{{ $tahap }}</span><span class="block truncate font-semibold" title="{{ $isi }}">{{ $isi }}</span></span>
+                        <span class="min-w-0"><span class="block text-xs text-slate-600">{{ $tahap }}</span><span class="block truncate text-kuat" title="{{ $isi }}">{{ $isi }}</span></span>
                         @unless ($loop->last)<x-icon name="next" class="ml-auto h-4 w-4 text-slate-500" />@endunless
                     </li>
                 @endforeach

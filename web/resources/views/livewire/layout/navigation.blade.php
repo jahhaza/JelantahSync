@@ -160,7 +160,7 @@ new class extends Component
                 <a href="{{ route('profile') }}" wire:navigate @if (request()->routeIs('profile')) aria-current="page" @endif class="menu-baris py-1">
                     <x-icon name="user" />
                     <span class="menu-label">
-                        <span class="block text-sm font-semibold text-slate-900" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name">{{ auth()->user()->name }}</span>
+                        <span class="block text-kuat text-slate-900" x-data="{{ json_encode(['name' => auth()->user()->name]) }}" x-text="name" x-on:profile-updated.window="name = $event.detail.name">{{ auth()->user()->name }}</span>
                         @if (auth()->user()->name !== __('label.role.'.auth()->user()->role))<span class="block text-xs text-slate-600">{{ __('label.role.'.auth()->user()->role) }}</span>@endif
                     </span>
                 </a>
@@ -179,7 +179,7 @@ new class extends Component
             @foreach ($menu as [$label, $icon, $to, $pattern])
                 @php($active = request()->routeIs($pattern))
                 <a href="{{ route($to) }}" wire:navigate @if ($active) aria-current="page" @endif
-                   class="flex min-h-[60px] flex-col items-center justify-center gap-1 border-t-4 text-xs {{ $active ? 'border-navy-800 font-semibold text-navy-900' : 'border-transparent text-slate-600' }}">
+                   class="flex min-h-[60px] flex-col items-center justify-center gap-1 border-t-4 text-xs {{ $active ? 'border-navy-800 font-medium text-navy-900' : 'border-transparent text-slate-600' }}">
                     <x-icon :name="$icon" />{{ $label }}
                 </a>
             @endforeach

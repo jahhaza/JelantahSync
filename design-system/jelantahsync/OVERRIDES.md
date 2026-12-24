@@ -33,7 +33,7 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 | Keadaan kosong | `<x-empty title icon>` |
 | Angka dan waktu | `App\Support\Format`: desimal koma, "24 Des 01.49" (WIB), minggu "21–27 Des" |
 
-- **Teks** (`web/tailwind.config.js`): label dan keterangan 13,5 px bobot 500 (`xs`; pada 13 px titik huruf i hilang di layar skala 100%); isi, tabel, tombol, tab 15 px (`sm`); isi besar dan input di HP 16 px (`base`); judul panel 20 px (`lg`); judul halaman 28 px (`xl`, hanya `h1`); angka utama header 32 px (`2xl`, hanya `<x-stats>`). Tombol dan tab 600, nama mesin 600. Tanpa huruf kapital semua, kecuali SIMULASI.
+- **Teks** (`web/tailwind.config.js`): label dan keterangan 14 px bobot 500 (`xs`, ukuran terkecil); isi dan tabel 15 px (`sm`); tombol, tab, dan nama 16 px bobot 600 (`kuat`); isi besar dan input di HP 16 px (`base`); judul panel 20 px (`lg`); judul halaman 28 px (`xl`, hanya `h1`); angka utama header 32 px (`2xl`, hanya `<x-stats>`). Barlow Semi Condensed hanya untuk judul dan angka besar, 20 px ke atas. Jangan memakai `font-semibold` di halaman: Barlow 600 di bawah 16 px kehilangan celah titik huruf i di layar skala 125%. Penekanan di tengah kalimat dan pilihan yang aktif memakai `font-medium`. Tanpa huruf kapital semua, kecuali SIMULASI.
 - **Jarak**: kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
 - **Istilah kondisi**: Aman, Waspada, Penuh, Offline. Jangan menyebut warnanya.
 - **SIMULASI**: satu penanda di header. Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, dan popup peta menulis SIMULASI pada mesin simulasi.

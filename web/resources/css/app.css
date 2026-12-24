@@ -10,10 +10,12 @@
 @tailwind utilities;
 
 @layer base {
+    /* Hanya bobot yang berkasnya dimuat di atas; browser tidak boleh menebalkan sendiri. */
+    html { font-synthesis: none; }
     body { @apply bg-slate-100 font-sans text-base tabular-nums text-slate-900 antialiased; }
     h1 { @apply font-display text-xl font-bold text-navy-950; }
     h2 { @apply font-display text-lg font-semibold text-navy-950; }
-    h3 { @apply text-sm font-semibold text-navy-950; }
+    h3 { @apply text-kuat text-navy-950; }
     a, button, summary, select, [type='checkbox'], label[for] { @apply cursor-pointer; }
     :disabled { @apply cursor-not-allowed; }
     :focus-visible { @apply outline outline-2 outline-offset-2 outline-navy-500; }
@@ -68,7 +70,7 @@
 
 @layer components {
     /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
-    .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold disabled:opacity-50 lg:min-h-[40px]; }
+    .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-kuat disabled:opacity-50 lg:min-h-[40px]; }
     .btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 active:bg-navy-900; }
     .btn-secondary { @apply btn border border-slate-300 bg-white text-navy-800 hover:border-navy-300 hover:bg-navy-50; }
     .btn-danger { @apply btn border border-red-700 bg-white text-red-700 hover:bg-red-50; }
@@ -80,7 +82,7 @@
 
     /* Pil tab aktif digambar ::after di belakang teks supaya bisa bergeser (resources/js/panel.js). */
     .tabs { @apply isolate flex rounded-full bg-slate-100 p-1; }
-    .tab { @apply relative flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-slate-700 transition-colors hover:text-navy-950 focus-visible:outline-offset-1 max-sm:gap-1 max-sm:px-3 lg:min-h-[32px]; }
+    .tab { @apply relative flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-kuat text-slate-700 transition-colors hover:text-navy-950 focus-visible:outline-offset-1 max-sm:gap-1 max-sm:px-3 lg:min-h-[32px]; }
     .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; }
     /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tab yang ditekan langsung ditandai. */
     .tab:is([aria-pressed='true'], [data-loading]) { @apply text-white; }
@@ -95,7 +97,7 @@
     .saklar[data-loading] { opacity: 0.6; }
     .page-btn { @apply inline-flex h-11 min-w-[44px] items-center justify-center rounded-lg px-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40 lg:h-8 lg:min-w-[32px]; }
     .page-btn[data-loading] { @apply bg-navy-100; }
-    .page-btn[aria-current='page'] { @apply bg-navy-50 font-semibold text-navy-800; }
+    .page-btn[aria-current='page'] { @apply bg-navy-50 font-medium text-navy-800; }
     /* clip, bukan hidden: sudut tetap membulat dan header tabel tetap bisa menempel. */
     .card { @apply overflow-clip rounded-xl border border-slate-200 bg-white; }
     /* Properti translate, bukan transform, supaya tidak berebut dengan GSAP. */
@@ -117,7 +119,7 @@
     .pilih[aria-expanded='true'] .pilih-panah { transform: rotate(-90deg); }
     .pilih-item { @apply flex min-h-[36px] cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-slate-800; }
     .pilih-item[data-aktif] { @apply bg-slate-100; }
-    .pilih-item[aria-selected='true'] { @apply font-semibold text-navy-800; }
+    .pilih-item[aria-selected='true'] { @apply font-medium text-navy-800; }
     .pilih-item:not([aria-selected='true']) .pilih-centang { visibility: hidden; }
     .menu-item { @apply flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-800 transition-colors hover:bg-slate-100 lg:min-h-[36px]; }
 
@@ -139,7 +141,7 @@
     .data-table :is(.baris, .baris-buka) td { @apply lg:h-10 lg:whitespace-nowrap lg:py-0.5; }
     /* Kolom yang mengalah bila tempatnya sempit; isi lengkapnya ada di title dan rincian. */
     .data-table .cell-susut { @apply text-slate-600 lg:w-1/4 lg:max-w-0 lg:truncate; }
-    .baris-buka .judul-baris { @apply text-left font-semibold text-slate-900 transition-colors; }
+    .baris-buka .judul-baris { @apply text-left text-kuat text-slate-900 transition-colors; }
     .baris-buka:hover .judul-baris { @apply text-navy-600; }
     .baris-buka[data-terbuka], .data-table .baris-rincian { @apply bg-navy-50; }
     .baris-buka[data-terbuka] td { @apply border-transparent; }
@@ -180,7 +182,7 @@
     .menu-baris[data-grup] { @apply font-medium text-slate-600; --latar: theme('colors.slate.100'); }
     .menu-baris[data-grup]:hover { --latar: theme('colors.slate.200'); }
     .menu-anak { @apply ml-5 w-[calc(100%-20px)] xl:min-h-[40px]; }
-    .menu-baris[aria-current], .menu-item[aria-current], .menu-baris.menu-grup-aktif { @apply font-semibold text-navy-800; }
+    .menu-baris[aria-current], .menu-item[aria-current], .menu-baris.menu-grup-aktif { @apply font-medium text-navy-800; }
     .menu-item[aria-current] { @apply bg-navy-50; }
     /* Halaman aktif: kartu putih terangkat. */
     .menu-baris[aria-current], .menu-baris.menu-grup-aktif[aria-expanded='false'] { --latar: white; }
@@ -258,7 +260,7 @@
 #map .leaflet-tile-pane { filter: saturate(0.08) contrast(0.7) brightness(1.2); }
 #peta-lokasi, #peta-lokasi .leaflet-container { font: inherit; }
 #peta-lokasi .leaflet-bar a { width: 44px; height: 44px; font: 600 20px/44px theme('fontFamily.sans'); }
-#map .leaflet-control-attribution { font-size: 13px; }
+#map .leaflet-control-attribution { font-size: 14px; }
 #map .leaflet-popup-content { margin: 14px 16px; font-size: 15px; line-height: 1.45; }
 #map .leaflet-popup-content-wrapper { border-radius: 12px; }
 #map .leaflet-popup-close-button { font-family: inherit; }

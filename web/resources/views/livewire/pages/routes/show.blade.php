@@ -27,10 +27,10 @@
             <div role="status" class="empty:-mb-3">@if ($message)<x-notice>{{ $message }}</x-notice>@endif</div>
             <x-perjalanan :liter="$all->where('status', 'planned')->sum('load_l')" />
             @foreach ($route->warnings ?? [] as $w)
-                <x-notice icon="alert"><strong class="font-semibold">{{ __('Catatan') }}:</strong> {{ $w }}</x-notice>
+                <x-notice icon="alert"><strong class="font-medium">{{ __('Catatan') }}:</strong> {{ $w }}</x-notice>
             @endforeach
             @if ($all->isNotEmpty() && ! $nextId)
-                <x-notice class="font-semibold">{{ __('Semua titik sudah selesai.') }}</x-notice>
+                <x-notice class="text-kuat">{{ __('Semua titik sudah selesai.') }}</x-notice>
             @endif
 
             <ol class="space-y-3">
@@ -40,12 +40,12 @@
                     <li wire:key="titik-{{ $s['id'] }}-{{ $s['status'] }}-{{ $isNext ? 1 : 0 }}" class="card {{ $isNext ? '!border-2 !border-navy-800' : '' }}">
                         <details @if ($isNext) open @endif class="group">
                             <summary class="flex min-h-[64px] list-none items-center gap-3 px-4 py-3 lg:min-h-[48px] lg:py-2 [&::-webkit-details-marker]:hidden">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold {{ $picked ? 'bg-slate-200 text-slate-700' : ($isNext ? 'bg-navy-800 text-white' : 'border border-navy-800 text-navy-800') }}">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-kuat {{ $picked ? 'bg-slate-200 text-slate-700' : ($isNext ? 'bg-navy-800 text-white' : 'border border-navy-800 text-navy-800') }}">
                                     @if ($picked)<x-icon name="check" class="h-4 w-4" /><span class="sr-only">{{ $s['sequence'] }}</span>@else{{ $s['sequence'] }}@endif
                                 </span>
                                 <span class="min-w-0 flex-1 lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-4">
                                     @if ($isNext)<span class="block text-xs text-navy-700 lg:basis-full">{{ __('Titik berikutnya') }}</span>@endif
-                                    <span class="block font-semibold leading-snug">{{ $s['swk_name'] ?? $s['device_code'] }}</span>
+                                    <span class="block text-kuat leading-snug">{{ $s['swk_name'] ?? $s['device_code'] }}</span>
                                     <span class="block text-sm text-slate-600 lg:ml-auto">{{ $picked ? __('label.stop.picked_up') : __('Muatan').' '.Format::liter($s['load_l']).', '.__('isi').' '.Format::persen($s['predicted_level_pct']) }}</span>
                                 </span>
                                 <x-icon name="next" class="h-5 w-5 text-slate-500 transition-transform group-open:rotate-90" />

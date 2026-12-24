@@ -27,7 +27,7 @@
             <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar offtaker')">
                 @foreach ($rows as $r)
                     <tr class="baris" wire:key="offtaker-{{ $r['id'] }}">
-                        <td class="cell-title font-semibold">{{ $r['urut']['nama'] }}</td>
+                        <td class="cell-title text-kuat">{{ $r['urut']['nama'] }}</td>
                         <td class="num" data-label="{{ __('Harga per liter') }}">{{ Format::rupiah($r['urut']['harga']) }}</td>
                         <td class="num" data-label="{{ __('Penjualan') }}">{{ $r['urut']['penjualan'] }}</td>
                         <td class="cell-menu num">

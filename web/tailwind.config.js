@@ -22,9 +22,10 @@ export default {
             },
             // label, isi dan tombol, isi besar, judul panel, judul halaman, angka utama
             fontSize: {
-                // 13,5 px: pada 13 px bobot 500 di layar skala 100%, titik huruf i hilang
-                xs: ['13.5px', { lineHeight: '18px', fontWeight: '500' }],
+                xs: ['14px', { lineHeight: '18px', fontWeight: '500' }],
                 sm: ['15px', '22px'],
+                // Tombol, tab, dan nama. Barlow 600 di bawah 16 px: titik huruf i menyatu dengan batangnya di layar skala 125%
+                kuat: ['16px', { lineHeight: '22px', fontWeight: '600' }],
                 base: ['16px', '24px'],
                 lg: ['20px', '26px'],
                 xl: ['28px', '32px'],

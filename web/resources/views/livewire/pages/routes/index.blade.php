@@ -17,7 +17,7 @@
                 @foreach ($rows as $r)
                     <tr class="baris" wire:key="rute-{{ $r['id'] }}">
                         <x-cell-title :title="$r['date']?->translatedFormat('l, j F Y')" :href="route('routes.show', $r['id'])">
-                            @if ($r['date']?->toDateString() === $today)<strong class="font-semibold text-navy-700">{{ __('Hari ini') }}</strong>@endif
+                            @if ($r['date']?->toDateString() === $today)<strong class="font-medium text-navy-700">{{ __('Hari ini') }}</strong>@endif
                         </x-cell-title>
                         <td data-label="{{ __('Rencana') }}">#{{ $r['id'] }}</td>
                         <td class="num" data-label="{{ __('Diangkut') }}">{{ $r['picked'] }}/{{ $r['stops'] }}</td>

@@ -13,6 +13,6 @@
             <span class="tangki-isi" style="--isi: {{ $tinggi }}%"><svg class="tangki-ombak" viewBox="0 0 48 3" preserveAspectRatio="none"><path fill="currentColor" d="M0 1.5q6-3 12 0t12 0t12 0t12 0V3H0Z"/></svg></span>
         @endif
     </span>
-    <strong class="w-10 text-right font-semibold">{{ \App\Support\Format::persen($pct) }}</strong>
+    <strong class="w-10 text-right text-kuat">{{ \App\Support\Format::persen($pct) }}</strong>
     @if ($liter !== null)<span class="w-14 whitespace-nowrap text-right text-slate-600">{{ $liter }}</span>@endif
 </span>

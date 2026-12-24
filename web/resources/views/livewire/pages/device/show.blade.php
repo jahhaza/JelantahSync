@@ -21,7 +21,7 @@
 
     @if ($shownKey)
         <x-notice icon="alert" role="alert" class="mb-4">
-            <p class="font-semibold">{{ __('Kunci perangkat (hanya ditampilkan sekali)') }}</p>
+            <p class="text-kuat">{{ __('Kunci perangkat (hanya ditampilkan sekali)') }}</p>
             <p>{{ __('Salin dan simpan sekarang. Setelah halaman dimuat ulang kunci tidak dapat dilihat lagi.') }}</p>
             <div x-data="{ disalin: false }" class="mt-2 flex flex-wrap items-center gap-2">
                 <code x-ref="kunci" class="min-w-0 flex-1 select-all break-all rounded-lg border border-navy-300 bg-white px-3 py-2 font-sans">{{ $shownKey }}</code>

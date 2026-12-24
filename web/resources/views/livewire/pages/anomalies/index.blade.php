@@ -84,7 +84,7 @@
         <x-dialog id="tinjau-{{ $editing->id }}" :title="__('label.anomaly.'.$editing->code)" cancel="cancel">
             <form wire:submit="save" class="space-y-4">
                 <p class="text-xs text-slate-600">{{ $editing->device ? ($editing->device->swk?->name ?? '').' ('.$editing->device->code.')' : __('Perangkat tidak dikenal') }}, {{ \App\Support\Format::waktu($editing->created_at) }} WIB</p>
-                <x-notice icon="alert"><strong class="font-semibold">{{ __('Yang tercatat') }}:</strong> {{ \App\Support\Format::bukti($editing->code, $editing->detail) ?? __('tidak ada rincian') }}
+                <x-notice icon="alert"><strong class="font-medium">{{ __('Yang tercatat') }}:</strong> {{ \App\Support\Format::bukti($editing->code, $editing->detail) ?? __('tidak ada rincian') }}
                     <span class="block text-xs text-slate-600">{{ __('Kode') }} {{ $editing->code }}</span>
                 </x-notice>
                 <x-field name="newStatus" :label="__('Status')"><x-select wire:model="newStatus" :label="__('Status')" :options="$statuses" /></x-field>

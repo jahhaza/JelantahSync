@@ -31,6 +31,15 @@ it('semua halaman hanya memakai komponen dan skala design system', function () {
     expect($checked)->toBeGreaterThan(20);
 });
 
+it('teks kecil tetap terbaca: tanpa bobot 600 di bawah 16 px, tanpa ukuran di bawah 14 px', function () {
+    // Barlow 600 di 15 px pada layar skala 125%: titik huruf i menyatu, "Anomali" terbaca "Anomall". Pakai text-kuat.
+    foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views')) as $file) {
+        expect($file->getContents())->not->toContain('font-semibold', $file->getRelativePathname());
+    }
+    preg_match_all("/\['([\d.]+)px'/", file_get_contents(base_path('tailwind.config.js')), $m);
+    expect($m[1])->not->toBeEmpty()->and((float) min($m[1]))->toBeGreaterThanOrEqual(14.0);
+});
+
 it('semua gerak memakai satu durasi: bawaan 250 ms', function () {
     $files = [...\Illuminate\Support\Facades\File::allFiles(resource_path('views/components')), ...\Illuminate\Support\Facades\File::allFiles(resource_path('views/livewire')), new SplFileInfo(resource_path('css/app.css'))];
     foreach ($files as $file) {

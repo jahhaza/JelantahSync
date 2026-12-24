@@ -77,7 +77,7 @@
                 <div id="peta-gagal" role="alert" hidden class="absolute inset-0 flex items-center justify-center bg-slate-200 p-6 lg:left-[416px]">
                     <div class="max-w-sm text-center">
                         <x-icon name="offline" class="mx-auto h-8 w-8 text-slate-600" />
-                        <p class="mt-2 font-semibold">{{ __('Peta gagal dimuat') }}</p>
+                        <p class="mt-2 text-kuat">{{ __('Peta gagal dimuat') }}</p>
                         <p class="mt-1 text-sm text-slate-700">{{ __('Periksa koneksi internet. Rekomendasi dan daftar mesin tetap bisa dipakai.') }}</p>
                         <x-button variant="secondary" onclick="location.reload()" class="mt-4"><x-icon name="refresh" class="h-4 w-4" />{{ __('Muat ulang peta') }}</x-button>
                     </div>
@@ -88,7 +88,7 @@
             @if (empty($rows))
                 <div class="absolute inset-0 flex items-center justify-center p-6 lg:left-[416px]">
                     <div class="panel max-w-sm p-6 text-center">
-                        <p class="font-semibold">{{ __('Tidak ada mesin untuk ditampilkan') }}</p>
+                        <p class="text-kuat">{{ __('Tidak ada mesin untuk ditampilkan') }}</p>
                         @if (! $includeSimulation)
                             <p class="mt-1 text-sm text-slate-600">{{ __('Data simulasi sedang disembunyikan dan belum ada mesin dengan data fisik.') }}</p>
                             <x-button variant="secondary" wire:click="$set('includeSimulation', true)" class="mt-4">{{ __('Tampilkan data simulasi') }}</x-button>
@@ -114,7 +114,7 @@
                     @php($pudar = ! $summary[$key] && in_array($key, ['red', 'offline'], true))
                     <li class="flex items-center gap-2 whitespace-nowrap {{ $pudar ? 'text-slate-500' : '' }}">
                         <span class="h-3 w-3 rounded-full {{ $warna[$key] }} {{ $pudar ? 'opacity-40' : '' }}" aria-hidden="true"></span>
-                        <span><strong class="{{ $pudar ? 'font-normal' : 'font-semibold' }}">{{ $summary[$key] }} {{ __('label.device.'.$key) }}</strong> <span class="{{ $pudar ? '' : 'text-slate-600' }}">{{ $rentang }}</span></span>
+                        <span><strong class="{{ $pudar ? 'font-normal' : 'font-medium' }}">{{ $summary[$key] }} {{ __('label.device.'.$key) }}</strong> <span class="{{ $pudar ? '' : 'text-slate-600' }}">{{ $rentang }}</span></span>
                     </li>
                 @endforeach
             </ul>
@@ -138,10 +138,10 @@
                             <li wire:key="{{ $key }}-{{ $loop->index }}">
                                 <a href="{{ $item['url'] }}" wire:navigate class="group flex h-14 items-center gap-4 px-4 py-2 transition-colors hover:bg-navy-50 focus-visible:-outline-offset-2">
                                     <span class="min-w-0 flex-1">
-                                        <span class="block truncate text-sm font-semibold text-slate-900">{!! $item['nama'] !!}</span>
+                                        <span class="block truncate text-kuat text-slate-900">{!! $item['nama'] !!}</span>
                                         <span class="flex gap-1 text-xs text-slate-600" title="{{ $item['ket'] }}"><span class="truncate">{{ $item['singkat'] ?? $item['ket'] }}</span>@if ($item['lain'] ?? 0)<span class="shrink-0">+{{ $item['lain'] }} {{ __('jenis') }}</span>@endif</span>
                                     </span>
-                                    @isset($item['isi'])<x-isi-tangki :pct="$item['isi']" class="text-sm" />@else<span class="whitespace-nowrap text-sm font-semibold text-navy-950">{{ $item['nilai'] }}</span>@endisset
+                                    @isset($item['isi'])<x-isi-tangki :pct="$item['isi']" class="text-sm" />@else<span class="whitespace-nowrap text-kuat text-navy-950">{{ $item['nilai'] }}</span>@endisset
                                     <x-icon name="next" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-navy-800" />
                                 </a>
                             </li>
@@ -229,7 +229,7 @@
                     // Titik yang berdekatan: yang paling penuh di atas.
                     const zIndexOffset = row.status === 'offline' ? 0 : Math.round(row.level_pct ?? 0) * 20;
                     const popup =
-                        '<div class="text-base font-semibold leading-snug">' + row.swk.name + '</div>' +
+                        '<div class="text-kuat leading-snug">' + row.swk.name + '</div>' +
                         '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', SIMULASI' : '') + '</div>' +
                         baris(@js(__('Status')), label[row.status]) +
                         baris(@js(__('Isi')), row.baca.pct + ' (' + row.baca.liter + ')') +

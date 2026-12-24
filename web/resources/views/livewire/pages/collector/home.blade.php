@@ -35,12 +35,12 @@
                     <div class="mt-1 flex items-center gap-3">
                         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-800 font-display text-lg font-bold text-white">{{ $next->sequence }}</span>
                         <div class="min-w-0">
-                            <p class="text-base font-semibold">{{ $next->device?->swk?->name ?? $next->device?->code }}</p>
+                            <p class="text-kuat">{{ $next->device?->swk?->name ?? $next->device?->code }}</p>
                             <p class="text-sm text-slate-600">{{ __('Muatan') }} {{ Format::liter($next->load_l) }}, {{ __('isi') }} {{ Format::persen($next->predicted_level_pct) }}</p>
                         </div>
                     </div>
                 @else
-                    <p class="mt-4 flex items-center gap-2 font-semibold"><x-icon name="check" />{{ __('Semua titik hari ini sudah selesai.') }}</p>
+                    <p class="mt-4 flex items-center gap-2 text-kuat"><x-icon name="check" />{{ __('Semua titik hari ini sudah selesai.') }}</p>
                 @endif
                 <x-perjalanan :liter="$planned->sum('load_l')" class="mt-4" />
                 <x-button :href="route('routes.show', $route->id)" wire:navigate class="mt-4 min-h-[52px] w-full">{{ __('Buka Rencana Angkut') }}<x-icon name="next" /></x-button>
