@@ -23,6 +23,19 @@
     html:not(.siap) [data-masuk] { opacity: 0; animation: tampil 1ms 800ms forwards; }
 }
 
+/* Pembuka halaman tamu, sekali, selesai dalam 1,2 detik: simbol menyatu, gelombang tergambar, tulisan, lalu form. Hanya opacity dan transform, jadi form tetap bisa diisi. */
+@keyframes putar-kuning { from { opacity: 0; transform: rotate(-150deg); } }
+@keyframes putar-biru { from { opacity: 0; transform: rotate(150deg); } }
+@keyframes gambar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes naik { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: no-preference) {
+    [data-buka] :is(.logo-kuning, .logo-biru) { transform-origin: 50px 60px; animation: putar-kuning 700ms var(--ease) backwards; }
+    [data-buka] .logo-biru { animation-name: putar-biru; }
+    [data-buka] .logo-gelombang { animation: gambar 350ms 550ms var(--ease) backwards; }
+    [data-buka] header .logo-tulisan { animation: muncul 350ms 750ms var(--ease) backwards; }
+    [data-buka] .tamu > * { animation: naik 400ms 800ms var(--ease) backwards; }
+}
+
 @layer components {
     /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
     .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold disabled:opacity-50 lg:min-h-[40px]; }
@@ -97,6 +110,11 @@
     .lipat > * { min-height: 0; overflow: hidden; }
     .lipat-tutup { grid-template-rows: 0fr; visibility: hidden; }
 
+    /* Halaman tamu (masuk, lupa kata sandi, beranda): isian dan tombol berbentuk pil. */
+    .tamu :is(.field, .btn-primary, .btn-secondary) { @apply min-h-[52px] rounded-full; }
+    .tamu .field { @apply px-6; }
+    .tamu .field + button { @apply right-1 rounded-full; }
+
     /*
      * Menu samping. Di bawah 1280 px: laci. Mulai 1280 px: 260 px, atau 72 px bila <html data-lipat>.
      * Gerak lipatnya di resources/js/menu.js: satu bingkai digeser untuk seluruh menu, bukan tiap baris.
@@ -117,7 +135,7 @@
     .menu-baris[aria-current]::after, .menu-grup-aktif[aria-expanded='false']::after { @apply border-slate-200 shadow-kartu; }
     .menu-label { @apply min-w-0 flex-1 overflow-hidden text-left; }
     .menu-ujung { pointer-events: none; }
-    .menu-label, .menu-ujung { transition: opacity var(--gerak), transform var(--gerak); }
+    .menu-label, .menu-ujung, #menu .logo-tulisan { transition: opacity var(--gerak), transform var(--gerak); }
     [data-grup][aria-expanded='false'] + .menu-isi .menu-label { transition: none; }
     .menu-panah { transform: rotate(180deg); }
     .menu-panah, .menu-panah-grup { transition: transform var(--gerak); }
@@ -146,7 +164,7 @@
         [data-gerak] .menu-baris { overflow: hidden; }
         [data-gerak] .menu-grup-aktif::before, [data-gerak] .menu-baris[aria-current]::before { content: ''; @apply absolute inset-0 rounded-lg border-l border-slate-200; }
         [data-lipat] .menu-panah { transform: none; }
-        [data-lipat] :is(.menu-label, .menu-ujung) { opacity: 0; transform: translateX(-8px); }
+        [data-lipat] #menu :is(.menu-label, .menu-ujung, .logo-tulisan) { opacity: 0; transform: translateX(-8px); }
         [data-lipat] .menu-titik { opacity: 1; }
         [data-lipat] .menu-baris.menu-grup-aktif { --latar: white; }
         [data-lipat] .menu-grup-aktif::after { @apply border-slate-200 shadow-kartu; }

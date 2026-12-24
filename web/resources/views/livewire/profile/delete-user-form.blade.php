@@ -29,7 +29,7 @@ new class extends Component
         <p class="text-sm text-slate-600">{{ __('Akun Anda dihapus permanen dan tidak bisa dikembalikan.') }}</p>
     </div></div>
     <form wire:submit="deleteUser" wire:confirm="{{ __('Hapus akun ini secara permanen?') }}" class="space-y-4 p-4">
-        <x-field name="password" id="hapus_password" :label="__('Masukkan password untuk mengonfirmasi')" type="password" wajib autocomplete="current-password" class="sm:w-[calc(50%-8px)]" />
+        <x-field name="password" id="hapus_password" :label="__('Masukkan kata sandi untuk mengonfirmasi')" type="password" wajib autocomplete="current-password" class="sm:w-[calc(50%-8px)]" />
         <x-button type="submit" variant="danger" wire:loading.attr="disabled">{{ __('Hapus akun') }}</x-button>
     </form>
 </section>

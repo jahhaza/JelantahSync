@@ -40,16 +40,16 @@ new class extends Component
 
 <section class="card">
     <div class="card-head"><div>
-        <h2>{{ __('Ganti password') }}</h2>
-        <p class="text-sm text-slate-600">{{ __('Pakai password panjang yang tidak dipakai di tempat lain.') }}</p>
+        <h2>{{ __('Ganti kata sandi') }}</h2>
+        <p class="text-sm text-slate-600">{{ __('Pakai kata sandi panjang yang tidak dipakai di tempat lain.') }}</p>
     </div></div>
     <form wire:submit="updatePassword" class="grid gap-4 p-4 sm:grid-cols-2">
-        <x-field name="current_password" id="update_password_current_password" :label="__('Password sekarang')" type="password" wajib autocomplete="current-password" class="sm:col-span-2 sm:w-[calc(50%-8px)]" />
-        <x-field name="password" id="update_password_password" :label="__('Password baru')" type="password" wajib autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
-        <x-field name="password_confirmation" id="update_password_password_confirmation" :label="__('Ulangi password baru')" type="password" wajib autocomplete="new-password" />
+        <x-field name="current_password" id="update_password_current_password" :label="__('Kata sandi sekarang')" type="password" wajib autocomplete="current-password" class="sm:col-span-2 sm:w-[calc(50%-8px)]" />
+        <x-field name="password" id="update_password_password" :label="__('Kata sandi baru')" type="password" wajib autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
+        <x-field name="password_confirmation" id="update_password_password_confirmation" :label="__('Ulangi kata sandi baru')" type="password" wajib autocomplete="new-password" />
         <div class="flex items-center gap-4 sm:col-span-2">
-            <x-button type="submit" wire:loading.attr="disabled">{{ __('Ganti password') }}</x-button>
-            <x-action-message on="password-updated">{{ __('Password sudah diganti') }}</x-action-message>
+            <x-button type="submit" wire:loading.attr="disabled">{{ __('Ganti kata sandi') }}</x-button>
+            <x-action-message on="password-updated">{{ __('Kata sandi sudah diganti') }}</x-action-message>
         </div>
     </form>
 </section>

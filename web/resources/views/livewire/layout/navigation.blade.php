@@ -89,8 +89,8 @@ new class extends Component
         <button type="button" x-on:click="open = true" :aria-expanded="open" aria-controls="menu" aria-label="{{ __('Buka menu') }}" class="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-slate-100">
             <x-icon name="menu" class="h-6 w-6" />
         </button>
-        <a href="{{ route('dashboard') }}" wire:navigate class="flex min-h-[44px] items-center gap-2 font-bold">
-            <x-application-logo class="h-7 w-7" />JelantahSync
+        <a href="{{ route('dashboard') }}" wire:navigate class="flex min-h-[44px] items-center">
+            <x-application-logo id="atas" class="h-8 w-auto" />
         </a>
     </div>
 
@@ -106,8 +106,8 @@ new class extends Component
         </div>
         <div class="menu-bingkai"><div class="flex h-full flex-col">
         <div class="menu-tip shrink-0" x-bind="tip">
-            <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] items-center gap-3 overflow-hidden whitespace-nowrap px-5 font-bold tracking-tight text-navy-950 focus-visible:-outline-offset-2">
-                <x-application-logo class="h-8 w-8 shrink-0" /><span class="menu-label">JelantahSync</span>
+            <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] items-center overflow-hidden px-[22px] focus-visible:-outline-offset-2">
+                <x-application-logo id="menu" class="h-9 w-auto" />
             </a>
             <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">JelantahSync</div></div>
         </div>

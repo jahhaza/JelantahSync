@@ -5,7 +5,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest', ['title' => 'Konfirmasi password'])] class extends Component
+new #[Layout('layouts.guest', ['title' => 'Konfirmasi kata sandi'])] class extends Component
 {
     public string $password = '';
 
@@ -34,11 +34,11 @@ new #[Layout('layouts.guest', ['title' => 'Konfirmasi password'])] class extends
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Konfirmasi password') }}</h1>
-    <p class="mt-4 text-base text-slate-600">{{ __('Halaman ini dilindungi. Masukkan password Anda untuk melanjutkan.') }}</p>
+    <h1 class="judul-besar">{{ __('Konfirmasi kata sandi') }}</h1>
+    <p class="mt-4 text-base text-slate-600">{{ __('Halaman ini dilindungi. Masukkan kata sandi Anda untuk melanjutkan.') }}</p>
 
-    <form wire:submit="confirmPassword" class="mt-8 space-y-4">
-        <x-field name="password" :label="__('Password')" type="password" required autofocus autocomplete="current-password" />
+    <form wire:submit="confirmPassword" novalidate class="mt-8 space-y-4">
+        <x-field name="password" :label="__('Kata sandi')" type="password" required autofocus autocomplete="current-password" />
         <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Lanjutkan') }}</x-button>
     </form>
 </div>

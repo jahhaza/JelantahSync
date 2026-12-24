@@ -13,7 +13,7 @@
             <input id="{{ $id }}" name="{{ $id }}" type="{{ $type }}" @if ($sandi) x-bind:type="lihat ? 'text' : 'password'" @endif aria-describedby="{{ $ket }}" aria-invalid="{{ $galat ? 'true' : 'false' }}" @if ($wajib) aria-required="true" @endif
                    {{ $attributes->except(['class', 'wire:key'])->merge(['wire:model' => $name]) }} class="field w-full {{ $sandi ? '!pr-12' : '' }}" />
             @if ($sandi)
-                <button type="button" x-on:click="lihat = ! lihat" x-bind:aria-pressed="lihat" aria-pressed="false" aria-label="{{ __('Tampilkan password') }}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 focus-visible:-outline-offset-2 aria-pressed:text-navy-600"><x-icon name="eye" /></button>
+                <button type="button" x-on:click="lihat = ! lihat" x-bind:aria-pressed="lihat" aria-pressed="false" aria-label="{{ __('Tampilkan kata sandi') }}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 focus-visible:-outline-offset-2 aria-pressed:text-navy-600"><x-icon name="eye" /></button>
             @endif
         </div>
     @else

@@ -5,7 +5,7 @@ return [
     'between' => ['numeric' => ':Attribute harus antara :min dan :max.'],
     'boolean' => ':Attribute harus ya atau tidak.',
     'confirmed' => 'Isian ulang :attribute tidak sama.',
-    'current_password' => 'Password salah.',
+    'current_password' => 'Kata sandi salah.',
     'date' => ':Attribute bukan tanggal yang benar.',
     'date_format' => ':Attribute bukan tanggal yang benar.',
     'email' => ':Attribute harus berupa alamat email.',
@@ -21,8 +21,8 @@ return [
     'unique' => ':Attribute sudah dipakai.',
 
     'attributes' => [
-        'active_stalls' => 'lapak aktif', 'address' => 'alamat', 'code' => 'kode', 'collector_id' => 'collector', 'current_password' => 'password sekarang',
-        'district' => 'kecamatan', 'email' => 'email', 'form.email' => 'email', 'form.password' => 'password', 'firmware_version' => 'versi firmware', 'food_type' => 'jenis makanan',
+        'active_stalls' => 'lapak aktif', 'address' => 'alamat', 'code' => 'kode', 'collector_id' => 'collector', 'current_password' => 'kata sandi sekarang',
+        'district' => 'kecamatan', 'email' => 'email', 'form.email' => 'email', 'form.password' => 'kata sandi', 'password' => 'kata sandi', 'firmware_version' => 'versi firmware', 'food_type' => 'jenis makanan',
         'holder_type' => 'pemegang kartu', 'lat' => 'latitude', 'lng' => 'longitude', 'month' => 'bulan', 'name' => 'nama', 'notes' => 'catatan', 'offtakerId' => 'offtaker',
         'open_hours' => 'jam buka', 'points' => 'jumlah poin', 'price_per_l' => 'harga per liter', 'pricePerL' => 'harga per liter', 'protocol' => 'protokol', 'ref' => 'ref penukaran',
         'signal_quality' => 'kualitas sinyal', 'data_source' => 'sumber data', 'soldAt' => 'tanggal jual', 'docNo' => 'nomor dokumen', 'source' => 'sumber data', 'stall_no' => 'nomor lapak',

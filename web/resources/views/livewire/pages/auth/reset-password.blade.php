@@ -10,7 +10,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest', ['title' => 'Password baru'])] class extends Component
+new #[Layout('layouts.guest', ['title' => 'Kata sandi baru'])] class extends Component
 {
     #[Locked]
     public string $token = '';
@@ -70,13 +70,13 @@ new #[Layout('layouts.guest', ['title' => 'Password baru'])] class extends Compo
 }; ?>
 
 <div class="w-full max-w-sm">
-    <h1 class="judul-besar">{{ __('Password baru') }}</h1>
-    <p class="mt-4 text-base text-slate-600">{{ __('Pilih password yang belum pernah dipakai di tempat lain.') }}</p>
+    <h1 class="judul-besar">{{ __('Kata sandi baru') }}</h1>
+    <p class="mt-4 text-base text-slate-600">{{ __('Pilih kata sandi yang belum pernah dipakai di tempat lain.') }}</p>
 
-    <form wire:submit="resetPassword" class="mt-8 space-y-4">
+    <form wire:submit="resetPassword" novalidate class="mt-8 space-y-4">
         <x-field name="email" :label="__('Email')" type="email" required autocomplete="username" />
-        <x-field name="password" :label="__('Password baru')" type="password" required autofocus autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
-        <x-field name="password_confirmation" :label="__('Ulangi password baru')" type="password" required autocomplete="new-password" />
-        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Simpan password') }}</x-button>
+        <x-field name="password" :label="__('Kata sandi baru')" type="password" required autofocus autocomplete="new-password" :hint="__('Minimal 8 karakter.')" />
+        <x-field name="password_confirmation" :label="__('Ulangi kata sandi baru')" type="password" required autocomplete="new-password" />
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full !text-base">{{ __('Simpan kata sandi') }}</x-button>
     </form>
 </div>

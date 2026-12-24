@@ -70,3 +70,19 @@ test('users can logout', function () {
 
     $this->assertGuest();
 });
+
+test('halaman masuk berbahasa Indonesia dan memakai logo tanpa metadata', function () {
+    $this->get('/login')
+        ->assertSee('Lacak jelantah, dari mesin sampai pembeli.')
+        ->assertSee('Kata sandi')
+        ->assertSee('href="/logo/simbol.svg"', false)
+        ->assertSee('mask="url(#gelombang-tamu)"', false)
+        ->assertSee('novalidate', false);
+
+    Volt::test('pages.auth.login')->call('login')
+        ->assertSee('Email wajib diisi.')->assertSee('Kata sandi wajib diisi.');
+
+    foreach (['lengkap', 'lengkap-gelap', 'simbol'] as $versi) {
+        expect(file_get_contents(public_path("logo/$versi.svg")))->toStartWith('<svg')->not->toMatch('/metadata|c2pa|<rect/');
+    }
+});
