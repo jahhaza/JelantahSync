@@ -16,6 +16,15 @@ class SwkIndex extends Component
     #[Url(as: 'cari', except: '')]
     public string $search = '';
 
+    #[Url(as: 'kecamatan', except: '')]
+    public string $district = '';
+
+    #[Url(as: 'sumber', except: '')]
+    public string $source = '';
+
+    #[Url(except: '')]
+    public string $status = '';
+
     public function mount(): void
     {
         $this->authorize('viewAny', Swk::class);
@@ -28,7 +37,7 @@ class SwkIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search');
+        $this->reset('search', 'district', 'source', 'status');
         $this->resetPage();
     }
 
@@ -48,18 +57,30 @@ class SwkIndex extends Component
             ->toBase()
             ->map(fn (Swk $s) => [
                 'swk' => $s,
-                'urut' => ['kode' => $s->code, 'distrik' => $s->district, 'lapak' => $s->active_stalls, 'mesin' => $s->devices_count, 'sumber' => $s->data_source],
+                'saring' => ['district' => $s->district, 'source' => $s->data_source, 'status' => (int) $s->is_active],
+                'urut' => ['nama' => $s->name, 'kode' => $s->code, 'distrik' => $s->district, 'lapak' => $s->active_stalls, 'mesin' => $s->devices_count, 'sumber' => $s->data_source],
             ]);
 
+        $ada = fn (string $field) => $all->pluck($field)->filter()->unique()->sort()->mapWithKeys(fn (string $v) => [$v => $v]);
         $columns = [
-            'kode' => ['label' => __('SWK')],
+            'nama' => ['label' => __('SWK')],
+            'kode' => ['label' => __('Kode')],
             'distrik' => ['label' => __('Kecamatan')],
             'lapak' => ['label' => __('Lapak aktif'), 'num' => true],
             'mesin' => ['label' => __('Mesin'), 'num' => true],
             'sumber' => ['label' => __('Sumber data')],
-            ...(auth()->user()->isAdmin() ? ['aksi' => ['label' => __('Aksi'), 'sort' => false]] : []),
+            ...(auth()->user()->isAdmin() ? ['menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true]] : []),
         ];
 
-        return view('livewire.pages.swk.index', ['total' => $all->count(), 'columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('SWK');
+        return view('livewire.pages.swk.index', [
+            'total' => $all->count(),
+            'filters' => [
+                'district' => $this->pilihanDari($rows, 'district', $ada('district')),
+                'source' => $this->pilihanDari($rows, 'source', $ada('data_source')),
+                'status' => $this->pilihanDari($rows, 'status', $all->contains('is_active', false) ? [1 => __('Aktif'), 0 => __('Nonaktif')] : []),
+            ],
+            'columns' => $columns,
+            'rows' => $this->table($this->saring($rows), $columns),
+        ])->title('SWK');
     }
 }

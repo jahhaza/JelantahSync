@@ -1,18 +1,24 @@
 @php($admin = auth()->user()->isAdmin())
 <div>
-<x-page :title="__('Daftar SWK')" :subtitle="__('Sentra Wisata Kuliner tempat mesin dipasang')">
-    @if ($admin)
-        <x-slot name="actions">
-            <x-button :href="route('swk.create')" wire:navigate><x-icon name="plus" class="h-4 w-4" />{{ __('Tambah SWK') }}</x-button>
-        </x-slot>
-    @endif
+<x-page :title="__('Daftar SWK')">
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="__('Cari kode, nama, atau kecamatan')" :active="$search !== '' || $district !== '' || $source !== '' || $status !== ''">
+            @if ($admin)
+                <x-slot name="aksi"><x-button :href="route('swk.create')" wire:navigate><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Tambah SWK') }}</span></x-button></x-slot>
+            @endif
+            <x-filter model="district" :label="__('Kecamatan')" :options="$filters['district']" lebar="lg:w-56" />
+            <x-filter model="source" :label="__('Sumber data')" :options="$filters['source']" lebar="lg:w-56" />
+            <x-filter model="status" :label="__('Status')" :options="$filters['status']" lebar="lg:w-44" />
+        </x-filters>
+    </div>
 
     <div data-masuk class="card">
-        <x-filters :placeholder="__('Cari kode, nama, atau kecamatan')" :active="$search !== ''" />
-
         @if ($rows->isEmpty())
             @if ($total)
-                <x-empty :title="__('Tidak ada SWK yang cocok')">{{ __('Ubah kata kunci atau hapus filter untuk melihat SWK lain.') }}</x-empty>
+                <x-empty :title="__('Tidak ada SWK yang cocok')">
+                    <p>{{ __('Ubah kata kunci atau hapus filter untuk melihat SWK lain.') }}</p>
+                    <x-button wire:click="resetFilters" class="mt-4">{{ __('Hapus filter') }}</x-button>
+                </x-empty>
             @else
                 <x-empty icon="pin" :title="__('Belum ada data SWK.')">{{ $admin ? __('Tambahkan SWK pertama sebelum mendaftarkan mesin.') : __('SWK Anda akan muncul setelah ditugaskan admin DISKOP.') }}</x-empty>
             @endif
@@ -20,10 +26,11 @@
             <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar SWK')">
                 @foreach ($rows as $r)
                     @php($s = $r['swk'])
-                    <tr wire:key="swk-{{ $s->id }}">
-                        <x-cell-title :title="$s->name" :code="$s->code">
+                    <tr class="baris" wire:key="swk-{{ $s->id }}">
+                        <x-cell-title :title="$s->name">
                             @unless ($s->is_active)<x-badge>{{ __('Nonaktif') }}</x-badge>@endunless
                         </x-cell-title>
+                        <td data-label="{{ __('Kode') }}">{{ $s->code }}</td>
                         <td data-label="{{ __('Kecamatan') }}">{{ $s->district ?? '-' }}</td>
                         <td class="num" data-label="{{ __('Lapak aktif') }}">{{ $s->active_stalls }}</td>
                         <td class="num" data-label="{{ __('Mesin') }}">{{ $s->devices_count }}</td>
