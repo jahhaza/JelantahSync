@@ -50,6 +50,28 @@ class Format
         };
     }
 
+    /** Isi anomalies.detail satu per satu: label => nilai, urut seperti di label.php. Kunci tanpa label tetap tampil dengan namanya. */
+    public static function rincian(?array $d): array
+    {
+        $urutan = array_flip(array_keys(__('label.detail')));
+
+        return collect($d)->sortBy(fn ($v, $kunci) => $urutan[$kunci] ?? 99)->mapWithKeys(fn ($v, $kunci) => [__('label.detail')[$kunci] ?? $kunci => match (true) {
+            $v === null => 'Tidak tercatat',
+            is_bool($v) => $v ? 'Ya' : 'Tidak',
+            is_array($v) => json_encode($v),
+            $kunci === 'last_seen_at' => self::waktu(Carbon::parse($v)),
+            $kunci === 'card_role' => ['vendor' => 'Pedagang', 'collector' => 'Collector'][$v] ?? $v,
+            $kunci === 'window_minutes' => "$v menit",
+            $kunci === 'hours' => "$v jam",
+            $kunci === 'days' => "$v hari",
+            $kunci === 'z' => self::angka((float) $v, 1).' kali simpangan baku',
+            $kunci === 'volume_l' => self::liter((float) $v),
+            str_ends_with($kunci, '_ml') => self::liter($v / 1000),
+            str_ends_with($kunci, '_pct') => self::persen((float) $v, 1),
+            default => (string) $v,
+        }])->all();
+    }
+
     /** Rentang minggu dari hari Seninnya: "21–27 Des" atau "28 Des–3 Jan". */
     public static function minggu(CarbonInterface $senin): string
     {
