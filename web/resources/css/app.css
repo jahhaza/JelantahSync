@@ -189,7 +189,7 @@
 #map .leaflet-popup-content { margin: 14px 16px; font-size: 14px; line-height: 1.45; }
 #map .leaflet-popup-content-wrapper { border-radius: 12px; }
 #map .leaflet-bar { border: 1px solid theme('colors.slate.200'); border-radius: 8px; overflow: hidden; }
-#map .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; color: theme('colors.navy.800'); }
+#map .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; color: theme('colors.navy.800'); }
 
 @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
