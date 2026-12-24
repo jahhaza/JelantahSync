@@ -24,7 +24,7 @@ class Dashboard extends Component
     {
         abort_unless(auth()->check(), 403);
 
-        $query = Swk::withCoordinates()->where('is_active', true)->orderBy('code');
+        $query = Swk::withCoordinates()->with('devices')->where('is_active', true)->orderBy('code');
         if (! auth()->user()->isAdmin()) {
             $query->whereIn('swk.id', auth()->user()->swks->pluck('id'));
         }
