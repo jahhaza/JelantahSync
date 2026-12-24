@@ -16,7 +16,7 @@ class DeviceIndex extends Component
     use ReadsMachineState, SortsAndPaginates;
 
     #[Url(as: 'kondisi', except: '')]
-    public string $tab = '';
+    public string $kondisi = '';
 
     #[Url(as: 'cari', except: '')]
     public string $search = '';
@@ -37,7 +37,7 @@ class DeviceIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('tab', 'search', 'swk', 'source', 'lifecycle');
+        $this->reset('kondisi', 'search', 'swk', 'source', 'lifecycle');
         $this->resetPage();
     }
 
@@ -66,7 +66,9 @@ class DeviceIndex extends Component
                 'condition' => $condition,
                 'level_pct' => $t?->level_pct,
                 'simulasi' => $t?->is_simulated ?? in_array($d->source, ['simulator', 'wokwi'], true),
+                'saring' => ['kondisi' => $condition, 'swk' => $d->swk_id, 'source' => $d->source, 'lifecycle' => $d->status],
                 'urut' => [
+                    'swk' => $d->swk?->name,
                     'kode' => $d->code,
                     'kondisi' => array_search($condition, ['red', 'yellow', 'green', 'offline'], true),
                     'isi' => $t?->level_pct,
@@ -77,34 +79,32 @@ class DeviceIndex extends Component
             ];
         });
 
-        $filtered = $machines
-            ->when($this->swk !== '', fn ($c) => $c->where('device.swk_id', $this->swk))
-            ->when($this->source !== '', fn ($c) => $c->where('device.source', $this->source))
-            ->when($this->lifecycle !== '', fn ($c) => $c->where('device.status', $this->lifecycle))
-            ->when(trim($this->search) !== '', fn ($c) => $c->filter(
-                fn (array $m) => str_contains(mb_strtolower("{$m['device']->code} {$m['device']->swk?->code} {$m['device']->swk?->name}"), mb_strtolower(trim($this->search)))
-            ));
+        $cari = $machines->toBase()->filter(fn (array $m) => $this->matches($m['device']->code, $m['device']->swk?->code, $m['device']->swk?->name));
+        $ada = fn (string $field, array $names) => array_intersect_key($names, $all->countBy($field)->all());
 
         $columns = [
-            'kode' => ['label' => __('Mesin')],
+            'swk' => ['label' => __('SWK')],
+            'kode' => ['label' => __('Kode mesin')],
             'kondisi' => ['label' => __('Kondisi')],
             'isi' => ['label' => __('Isi tangki')],
             'sync' => ['label' => __('Sync terakhir'), 'num' => true],
             'penuh' => ['label' => __('Prediksi penuh'), 'num' => true],
-            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+            'menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true],
         ];
 
         return view('livewire.pages.device.index', [
             'total' => $all->count(),
             'simulated' => $machines->where('simulasi', true)->count(),
-            'counts' => ['' => $filtered->count()] + $filtered->countBy('condition')->all(),
+            'filters' => [
+                'kondisi' => $this->pilihanDari($cari, 'kondisi', array_reverse(array_slice(__('label.device'), 0, 3)) + __('label.device')),
+                'swk' => $this->pilihanDari($cari, 'swk', $all->pluck('swk')->filter()->sortBy('code')->mapWithKeys(fn (Swk $s) => [$s->id => $s->code.' '.$s->name])),
+                'source' => $this->pilihanDari($cari, 'source', $ada('source', Device::SOURCES)),
+                'lifecycle' => $this->pilihanDari($cari, 'lifecycle', $ada('status', __('label.lifecycle'))),
+            ],
             'columns' => $columns,
-            'rows' => $this->table($this->tab === '' ? $filtered : $filtered->where('condition', $this->tab), $columns),
+            'rows' => $this->table($this->saring($cari), $columns),
             // Nilai yang paling umum tidak ditulis di tabel, hanya yang berbeda.
             'usual' => collect(['source', 'protocol', 'status'])->mapWithKeys(fn ($f) => [$f => $all->countBy($f)->sortDesc()->keys()->first()]),
-            'sources' => $all->pluck('source')->unique(),
-            'lifecycles' => $all->pluck('status')->unique(),
-            'swks' => Swk::query()->visibleTo(auth()->user())->orderBy('code')->get(['id', 'code', 'name']),
         ])->title('Mesin');
     }
 }

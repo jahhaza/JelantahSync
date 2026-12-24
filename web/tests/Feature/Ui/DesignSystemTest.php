@@ -50,9 +50,9 @@ it('dropdown: select asli tetap terhubung ke Livewire, panel desktop memakai nil
     Livewire::actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail())->test(\App\Livewire\Pages\DeviceIndex::class)
         ->assertSeeHtml('wire:model.live="swk"')
         ->assertSeeHtml('popovertarget="pilih-swk"')
-        ->assertSeeHtml('x-text="teks">Semua SWK</span>')
+        ->assertSeeHtml('x-text="teks">Semua ('.\App\Models\Device::count().')</span>')
         ->set('swk', (string) $swk->id)
-        ->assertSeeHtml('x-text="teks">'.e($swk->code.' '.$swk->name).'</span>');
+        ->assertSeeHtml('x-text="teks">'.e($swk->code.' '.$swk->name).' (');
 });
 
 it('format angka dan waktu seragam', function () {
