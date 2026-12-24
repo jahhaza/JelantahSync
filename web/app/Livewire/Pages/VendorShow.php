@@ -4,6 +4,7 @@ namespace App\Livewire\Pages;
 
 use App\Livewire\Concerns\SortsAndPaginates;
 use App\Support\Format;
+use App\Models\Deposit;
 use App\Models\Vendor;
 use App\Services\PointRedemptionService;
 use Livewire\Attributes\Layout;
@@ -60,6 +61,7 @@ class VendorShow extends Component
     {
         $columns = [
             'alasan' => ['label' => __('Keterangan')],
+            'ref' => ['label' => __('Ref')],
             'poin' => ['label' => __('Poin'), 'num' => true],
             'waktu' => ['label' => __('Waktu'), 'num' => true],
         ];
@@ -68,12 +70,13 @@ class VendorShow extends Component
                 'id' => $row->id,
                 'ref' => $row->ref,
                 'waktu' => Format::waktu($row->created_at),
-                'urut' => ['alasan' => __('label.points')[$row->reason] ?? $row->reason, 'poin' => (int) $row->delta, 'waktu' => $row->created_at?->timestamp],
+                'urut' => ['alasan' => __('label.points')[$row->reason] ?? $row->reason, 'ref' => $row->ref, 'poin' => (int) $row->delta, 'waktu' => $row->created_at?->timestamp],
             ]);
 
         return view('livewire.pages.vendors.show', [
             'columns' => $columns,
             'rows' => $this->table($rows, $columns),
+            'simulasi' => Deposit::where('vendor_id', $this->vendor->id)->whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(),
             'canRedeem' => auth()->user()->can('redeem', $this->vendor),
         ])->title($this->vendor->code);
     }

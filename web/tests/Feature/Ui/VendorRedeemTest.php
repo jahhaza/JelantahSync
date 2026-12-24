@@ -19,7 +19,7 @@ it('operator menukar poin pedagang SWK miliknya dan saldo berkurang', function (
     $vendor = Vendor::whereIn('swk_id', $op->swks->pluck('id'))->firstOrFail();
     PointsLedger::create(['vendor_id' => $vendor->id, 'delta' => 100, 'reason' => 'deposit', 'ref' => 'D1']);
 
-    actingAs($op)->get('/vendors/'.$vendor->id)->assertStatus(200)->assertSee('Tukar Poin')->assertSee('Saldo Poin');
+    actingAs($op)->get('/vendors/'.$vendor->id)->assertStatus(200)->assertSee('Tukar poin')->assertSee('Saldo poin');
 
     Livewire::actingAs($op)
         ->test(\App\Livewire\Pages\VendorShow::class, ['vendor' => $vendor->id])
