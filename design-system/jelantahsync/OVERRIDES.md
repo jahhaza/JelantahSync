@@ -50,3 +50,4 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **Melipat menu** (`web/resources/js/menu.js`): tata letak dihitung di awal dan akhir saja. Jangan menganimasikan `width` atau `padding`: terukur membuat 10 dari 51 frame lebih lama dari 33 ms. Jangan pula menggeser sel tabel satu per satu; hasilnya lebih lambat lagi.
 - **Peta**: selalu mulai dari 72 px di bawah menu, jadi ukurannya tetap saat menu dilipat. Marker diperbarui di tempat saat poll, tidak dibuat ulang.
 - **Nilai 0** untuk Penuh dan Offline tampil pudar di header dan legenda.
+- **Halaman masuk**: ilustrasi panel kiri (`<x-jejak>`) memakai lengkung gelombang logo sebagai permukaan minyak; hanya di layar mulai 1024px. Animasi pembuka 1,2 detik di `app.css` (`data-buka`) hanya saat halaman dimuat penuh.

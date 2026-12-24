@@ -23,7 +23,7 @@
     html:not(.siap) [data-masuk] { opacity: 0; animation: tampil 1ms 800ms forwards; }
 }
 
-/* Pembuka halaman tamu, sekali, selesai dalam 1,2 detik: simbol menyatu, gelombang tergambar, tulisan, lalu form. Hanya opacity dan transform, jadi form tetap bisa diisi. */
+/* Pembuka halaman tamu, sekali, selesai dalam 1,2 detik: simbol menyatu, gelombang dan garis jejak tergambar, tulisan, lalu form. Hanya opacity dan transform, jadi form tetap bisa diisi. */
 @keyframes putar-kuning { from { opacity: 0; transform: rotate(-150deg); } }
 @keyframes putar-biru { from { opacity: 0; transform: rotate(150deg); } }
 @keyframes gambar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
@@ -33,6 +33,8 @@
     [data-buka] .logo-biru { animation-name: putar-biru; }
     [data-buka] .logo-gelombang { animation: gambar 350ms 550ms var(--ease) backwards; }
     [data-buka] header .logo-tulisan { animation: muncul 350ms 750ms var(--ease) backwards; }
+    [data-buka] .jejak { animation: muncul 400ms 300ms var(--ease) backwards; }
+    [data-buka] .jejak-garis { animation: gambar 650ms 550ms var(--ease) backwards; }
     [data-buka] .tamu > * { animation: naik 400ms 800ms var(--ease) backwards; }
 }
 
