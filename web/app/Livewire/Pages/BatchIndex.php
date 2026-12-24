@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
+use App\Support\Format;
 use App\Models\Batch;
 use App\Services\BatchService;
 use Livewire\Attributes\Layout;
@@ -11,29 +13,11 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class BatchIndex extends Component
 {
-    public array $batches = [];
+    use SortsAndPaginates;
 
     public function mount(): void
     {
         $this->authorize('viewAny', Batch::class);
-        $this->load();
-    }
-
-    public function load(): void
-    {
-        $this->batches = Batch::query()
-            ->withCount('pickups')
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (Batch $b) => [
-                'id' => $b->id,
-                'code' => $b->code,
-                'volume_l' => $b->volume_l,
-                'status' => $b->status,
-                'pickups_count' => $b->pickups_count,
-                'created_at' => $b->created_at?->timezone(config('jelantahsync.timezone.display'))->format('d M Y H:i'),
-            ])
-            ->toArray();
     }
 
     public function create(BatchService $service): void
@@ -41,13 +25,26 @@ class BatchIndex extends Component
         $this->authorize('create', Batch::class);
 
         $batch = $service->createFromUnbatched();
-        $this->load();
 
         $this->redirect(route('batches.show', $batch->id), navigate: true);
     }
 
     public function render()
     {
-        return view('livewire.pages.batches.index', ['batches' => $this->batches]);
+        $rows = Batch::query()->withCount('pickups')->orderByDesc('id')->get()->toBase()
+            ->map(fn (Batch $b) => [
+                'id' => $b->id,
+                'dibuat' => __('Dibuat').' '.Format::waktu($b->created_at),
+                'urut' => ['kode' => $b->code, 'volume' => (float) $b->volume_l, 'angkut' => $b->pickups_count, 'status' => __('label.batch')[$b->status] ?? $b->status],
+            ]);
+
+        $columns = [
+            'kode' => ['label' => __('Batch')],
+            'volume' => ['label' => __('Volume'), 'num' => true],
+            'angkut' => ['label' => __('Pengangkutan'), 'num' => true],
+            'status' => ['label' => __('Status')],
+        ];
+
+        return view('livewire.pages.batches.index', ['columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Batch');
     }
 }
