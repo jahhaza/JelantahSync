@@ -276,3 +276,25 @@ it('menolak rate limit pada config juga (semua endpoint device)', function () {
     $this->call('GET', '/api/v1/devices/JS-SWK-001/config', [], [], [], jsHeaders(''), '')
         ->assertStatus(429);
 });
+
+it('menolak event bernilai di luar batas kolom tanpa menggagalkan event lain di batch', function (array $event) {
+    jsSend([$event, jsTelemetry(2)])->assertOk()->assertJson(['ack' => [2], 'rejected' => [['seq' => 1, 'code' => 'INVALID_EVENT']]]);
+
+    expect(DB::table('device_events')->where('ingest_status', 'rejected')->count())->toBe(1);
+})->with([
+    'jenis panjang' => [fn () => jsTelemetry(1, ['type' => str_repeat('x', 40)])],
+    'berat' => [fn () => jsDeposit(1, ['weight_g' => 1e12])],
+    'volume' => [fn () => jsDeposit(1, ['volume_ml' => 1e12])],
+    'densitas' => [fn () => jsDeposit(1, ['density' => 1000])],
+    'poin' => [fn () => jsDeposit(1, ['device_points' => 1000000000000])],
+    'level' => [fn () => jsTelemetry(1, ['level_cm' => 99999])],
+    'level teks tak hingga' => [fn () => jsTelemetry(1, ['level_cm' => '1e500'])],
+    'rssi' => [fn () => jsTelemetry(1, ['rssi' => 1000000000000])],
+    'karakter NUL' => [fn () => jsDeposit(1, ['card_uid' => "04\0A1", 'catatan' => "a\\\0b"])],
+]);
+
+it('memotong versi firmware dan panjang antrean yang melebihi kolom', function () {
+    jsSend([jsTelemetry(1)], ['fw' => str_repeat('9', 200), 'queue_len' => 1e12])->assertOk();
+
+    expect(jsDevice()->firmware_version)->toHaveLength(32)->and(jsDevice()->last_queue_len)->toBe(2147483647);
+});
