@@ -17,6 +17,12 @@ class CardIndex extends Component
     #[Url(as: 'cari', except: '')]
     public string $search = '';
 
+    #[Url(as: 'jenis', except: '')]
+    public string $holder = '';
+
+    #[Url(except: '')]
+    public string $status = '';
+
     public function mount(): void
     {
         $this->authorize('viewAny', Card::class);
@@ -34,7 +40,7 @@ class CardIndex extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search');
+        $this->reset('search', 'holder', 'status');
         $this->resetPage();
     }
 
@@ -60,11 +66,13 @@ class CardIndex extends Component
                 return [
                     'id' => $c->id,
                     'is_active' => (bool) $c->is_active,
+                    'saring' => ['holder' => $c->holder_type, 'status' => (int) $c->is_active],
                     'urut' => [
                         'pemegang' => ($collector ? $collectors[$c->holder_id] ?? null : $vendors[$c->holder_id]->code ?? null) ?? __('Pemegang tidak ditemukan'),
                         'uid' => $c->uid,
                         'jenis' => $collector ? __('Collector') : __('Pedagang'),
-                        'swk' => $collector ? null : $vendors[$c->holder_id]->swk?->code ?? null,
+                        'swk' => $collector ? null : $vendors[$c->holder_id]->swk?->name ?? null,
+                        'kode_swk' => $collector ? null : $vendors[$c->holder_id]->swk?->code ?? null,
                     ],
                 ];
             })
@@ -72,11 +80,21 @@ class CardIndex extends Component
 
         $columns = [
             'pemegang' => ['label' => __('Pemegang')],
+            'uid' => ['label' => __('UID kartu')],
             'jenis' => ['label' => __('Jenis pemegang')],
             'swk' => ['label' => __('SWK')],
-            ...(auth()->user()->isAdmin() ? ['aksi' => ['label' => __('Aksi'), 'sort' => false]] : []),
+            'kode_swk' => ['label' => __('Kode SWK')],
+            ...(auth()->user()->isAdmin() ? ['menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true]] : []),
         ];
 
-        return view('livewire.pages.card.index', ['total' => $cards->count(), 'columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Kartu');
+        return view('livewire.pages.card.index', [
+            'total' => $cards->count(),
+            'filters' => [
+                'holder' => $this->pilihanDari($rows, 'holder', array_intersect_key(['vendor' => __('Pedagang'), 'collector' => __('Collector')], $cards->countBy('holder_type')->all())),
+                'status' => $this->pilihanDari($rows, 'status', $cards->contains('is_active', false) ? [1 => __('Aktif'), 0 => __('Nonaktif')] : []),
+            ],
+            'columns' => $columns,
+            'rows' => $this->table($this->saring($rows), $columns),
+        ])->title('Kartu');
     }
 }
