@@ -112,7 +112,7 @@ class OfftakerIndex extends Component
             'nama' => ['label' => __('Nama')],
             'harga' => ['label' => __('Harga per liter'), 'num' => true],
             'penjualan' => ['label' => __('Penjualan'), 'num' => true],
-            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+            'menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true],
         ];
 
         return view('livewire.pages.offtakers.index', ['total' => $all->count(), 'columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Offtaker');

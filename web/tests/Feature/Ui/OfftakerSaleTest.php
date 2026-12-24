@@ -57,7 +57,7 @@ it('admin mengelola offtaker (buat, ubah, hapus)', function () {
         ->call('destroy', $offtaker->id);
     expect(Offtaker::find($offtaker->id))->toBeNull();
 
-    actingAs($admin)->get('/offtakers')->assertStatus(200)->assertSee('Master Offtaker');
+    actingAs($admin)->get('/offtakers')->assertStatus(200)->assertSee('Daftar Offtaker');
 });
 
 it('menolak lat tanpa lng', function () {

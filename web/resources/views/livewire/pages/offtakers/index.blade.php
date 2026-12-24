@@ -2,26 +2,31 @@
     use App\Support\Format;
 @endphp
 <div>
-<x-page :title="__('Master Offtaker')" :subtitle="__('Pembeli batch jelantah dan harga belinya')">
-    <x-slot name="actions">
-        <x-button wire:click="create"><x-icon name="plus" class="h-4 w-4" />{{ __('Tambah Offtaker') }}</x-button>
-    </x-slot>
-
+<x-page :title="__('Daftar Offtaker')">
     @error('offtaker')<x-notice icon="alert" role="alert" class="mb-4">{{ $message }}</x-notice>@enderror
 
-    <div data-masuk class="card">
-        <x-filters :placeholder="__('Cari nama offtaker')" :active="$search !== ''" />
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="__('Cari nama offtaker')" :active="$search !== ''">
+            <x-slot name="aksi">
+                <x-button wire:click="create"><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Tambah offtaker') }}</span></x-button>
+            </x-slot>
+        </x-filters>
+    </div>
 
+    <div data-masuk class="card">
         @if ($rows->isEmpty())
             @if ($total)
-                <x-empty :title="__('Tidak ada offtaker yang cocok')">{{ __('Ubah kata kunci atau hapus filter untuk melihat offtaker lain.') }}</x-empty>
+                <x-empty :title="__('Tidak ada offtaker yang cocok')">
+                    <p>{{ __('Ubah kata kunci atau hapus filter untuk melihat offtaker lain.') }}</p>
+                    <x-button wire:click="resetFilters" class="mt-4">{{ __('Hapus filter') }}</x-button>
+                </x-empty>
             @else
                 <x-empty icon="building" :title="__('Belum ada offtaker.')">{{ __('Tambahkan pembeli sebelum menjual batch.') }}</x-empty>
             @endif
         @else
             <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar offtaker')">
                 @foreach ($rows as $r)
-                    <tr wire:key="offtaker-{{ $r['id'] }}">
+                    <tr class="baris" wire:key="offtaker-{{ $r['id'] }}">
                         <td class="cell-title font-semibold">{{ $r['urut']['nama'] }}</td>
                         <td class="num" data-label="{{ __('Harga per liter') }}">{{ Format::rupiah($r['urut']['harga']) }}</td>
                         <td class="num" data-label="{{ __('Penjualan') }}">{{ $r['urut']['penjualan'] }}</td>
@@ -39,7 +44,7 @@
     </div>
 
     @if ($formOpen)
-        <x-dialog id="form-offtaker" :title="$editingId ? __('Ubah Offtaker') : __('Tambah Offtaker')" cancel="cancel">
+        <x-dialog id="form-offtaker" :title="$editingId ? __('Ubah offtaker') : __('Tambah offtaker')" cancel="cancel">
             <form wire:submit="save" class="grid gap-4 sm:grid-cols-2">
                 <x-field name="name" :label="__('Nama')" wajib class="sm:col-span-2" />
                 <x-field name="price_per_l" :label="__('Harga per liter (Rp)')" type="number" step="0.01" min="0" class="sm:col-span-2" />
