@@ -59,6 +59,12 @@ cd simulator && python -m venv .venv && .venv/bin/pip install -r requirements.tx
   --base-url http://127.0.0.1:8000 --keys /tmp/keys.csv --report-dir /tmp/sim-run
 ```
 
+Sebelum demo (Windows), isi ulang database demo supaya mesin terbaca online selama 6 jam. **Perintah ini menghapus seluruh isi database yang disebut**, lalu membuat 2 rencana angkut; lamanya sekitar 8 menit:
+
+```powershell
+simulator\.venv\Scripts\python.exe tools\demo\isi_ulang.py --hapus-isi <nama DB_DATABASE di web/.env>
+```
+
 Scheduler Laravel (`php artisan schedule:work`) menjalankan job per jam: `DetectOfflineDevices` dan `RefreshPredictions` (memanggil `POST {ANALYTICS_URL}/predict/fill`, fallback regresi linear lokal).
 
 ## Pengujian
