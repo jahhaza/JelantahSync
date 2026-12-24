@@ -23,8 +23,11 @@
 /* Edge punya tombol mata sendiri; cukup satu. */
 ::-ms-reveal { display: none; }
 
-/* Satu standar gerak, semuanya ease-out: 250 ms, kecuali panel dropdown yang buka 150 ms dan tutup 100 ms. Indikator memuat berputar terus, jadi dikecualikan. */
-:root { --ease: cubic-bezier(0, 0, 0.2, 1); --gerak: 250ms var(--ease); }
+/* Satu standar gerak, semuanya ease-out: 250 ms, kecuali panel dropdown yang buka 150 ms dan tutup 100 ms, dan menu samping 220 ms (--lipat). Indikator memuat berputar terus, jadi dikecualikan. */
+:root { --ease: cubic-bezier(0, 0, 0.2, 1); --gerak: 250ms var(--ease); --lipat: 220ms var(--ease); }
+/* Lebar menu samping, satu-satunya sumber untuk menu, isi halaman, dan peta. Tidak diwariskan, supaya melipat menu tidak menghitung ulang gaya seluruh halaman. */
+@property --menu { syntax: '<length>'; inherits: false; initial-value: 260px; }
+[data-lipat] :is(#menu, #konten, #map) { --menu: 72px; }
 @keyframes muncul { from { opacity: 0; } }
 /* Menunggu motion.js. Kalau JS gagal atau lambat, isi tetap tampil setelah 800 ms. */
 @keyframes tampil { to { opacity: 1; } }
@@ -159,14 +162,19 @@
     .tamu .field + button { @apply right-1 rounded-full; }
 
     /*
-     * Menu samping. Di bawah 1280 px: laci. Mulai 1280 px: 260 px, atau 72 px bila <html data-lipat>.
-     * Gerak lipatnya di resources/js/menu.js: satu bingkai digeser untuk seluruh menu, bukan tiap baris.
+     * Menu samping. Di bawah 1280 px: laci. Mulai 1280 px: selebar --menu, yaitu 260 px, atau 72 px bila <html data-lipat>.
+     * Lebar menu, jarak isi halaman, dan letak peta ditransisikan dari --menu dengan --lipat, jadi selalu serempak.
+     * Isi menu tetap 260 px dan dipotong bingkainya, jadi tidak disusun ulang tiap frame; hanya latar baris yang ikut menyempit.
      */
     #menu { @apply invisible fixed inset-y-0 left-0 z-40 w-[260px] -translate-x-full text-slate-700; transition: transform var(--gerak), visibility var(--gerak); }
     #menu.menu-buka { @apply visible translate-x-0; }
-    .menu-bingkai { @apply absolute inset-y-0 left-0 w-[260px] border-r border-slate-200 bg-white; }
-    .menu-baris { @apply relative flex min-h-[44px] w-full items-center gap-3 whitespace-nowrap rounded-lg px-[14px] text-sm transition-colors hover:text-slate-900 focus-visible:-outline-offset-2; isolation: isolate; }
+    /* clip, bukan hidden: bingkai tidak boleh tergulir saat baris yang lebih lebar difokus. */
+    .menu-bingkai { @apply absolute inset-0 overflow-clip border-r border-slate-200 bg-white; }
+    .menu-bingkai > * { @apply w-[259px]; }
+    .menu-baris { @apply relative flex min-h-[44px] w-full items-center gap-3 whitespace-nowrap rounded-lg px-[14px] text-sm transition-colors hover:text-slate-900 focus-visible:outline-none; isolation: isolate; }
     .menu-baris::after { content: ''; @apply absolute inset-0 -z-10 rounded-lg border border-transparent transition-colors; background: var(--latar, transparent); }
+    /* Garis fokus mengikuti latar, karena barisnya sendiri terpotong saat menu dilipat. */
+    .menu-baris:focus-visible::after { @apply outline outline-2 -outline-offset-2 outline-navy-500; }
     .menu-baris:hover { --latar: theme('colors.slate.100'); }
     .menu-baris[data-grup] { @apply font-medium text-slate-600; --latar: theme('colors.slate.100'); }
     .menu-baris[data-grup]:hover { --latar: theme('colors.slate.200'); }
@@ -177,44 +185,44 @@
     .menu-baris[aria-current], .menu-baris.menu-grup-aktif[aria-expanded='false'] { --latar: white; }
     .menu-baris[aria-current]::after, .menu-grup-aktif[aria-expanded='false']::after { @apply border-slate-200 shadow-kartu; }
     .menu-label { @apply min-w-0 flex-1 overflow-hidden text-left; }
-    .menu-ujung { pointer-events: none; }
-    .menu-label, .menu-ujung, #menu .logo-tulisan { transition: opacity var(--gerak), transform var(--gerak); }
+    .menu-ujung { @apply shrink-0; pointer-events: none; }
+    /* Saat dibuka muncul setelah tempatnya ada, saat dilipat hilang lebih dulu: teks tidak terlihat terpotong tepi menu. */
+    .menu-label, .menu-ujung, #menu .logo-tulisan { transition: opacity 150ms 70ms var(--ease); }
+    .menu-ujung { transition: opacity 150ms 70ms var(--ease), transform var(--lipat); }
     [data-grup][aria-expanded='false'] + .menu-isi .menu-label { transition: none; }
     .menu-panah { transform: rotate(180deg); }
-    .menu-panah, .menu-panah-grup { transition: transform var(--gerak); }
+    .menu-panah, .menu-panah-grup { transition: transform var(--lipat); }
     [aria-expanded='true'] .menu-panah-grup { transform: rotate(90deg); }
-    .menu-isi { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--gerak), opacity var(--gerak), visibility var(--gerak); }
+    .menu-isi { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--lipat), opacity var(--lipat), visibility var(--lipat); }
     /* Terpotong hanya selama buka-tutup; sesudahnya sorotan boleh bergeser melewati tepinya. Padding samping memberi ruang bayangan. */
     .menu-isi > ul { @apply -mx-3 px-3; min-height: 0; overflow: hidden; }
     .menu-isi li:first-child { @apply pt-1; }
     .menu-isi li:last-child { @apply pb-2; }
-    [aria-expanded='true'] + .menu-isi > ul { overflow: visible; transition: overflow 0s 250ms allow-discrete; }
+    [aria-expanded='true'] + .menu-isi > ul { overflow: visible; transition: overflow 0s 220ms allow-discrete; }
     [aria-expanded='true'] + .menu-isi { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
-    .menu-titik { @apply absolute left-7 top-2 h-2 w-2 rounded-full bg-status-red opacity-0 ring-2 ring-white; transition: opacity var(--gerak); }
+    .menu-titik { @apply absolute left-7 top-2 h-2 w-2 rounded-full bg-status-red opacity-0 ring-2 ring-white; transition: opacity var(--lipat); }
     .menu-melayang { display: none; }
     @media (min-width: 1280px) {
-        #menu { @apply visible transform-none; }
+        #menu { @apply visible transform-none; width: var(--menu); transition: width var(--lipat); }
         /* Satu grup terbuka selalu muat, jadi scrollbar hanya akan menggeser isi. */
         #menu nav { scrollbar-width: none; }
-        #konten { padding-left: 260px; }
-        :is([data-lipat], [data-gerak]) #konten { padding-left: 72px; }
+        #konten { padding-left: var(--menu); transition: padding-left var(--lipat); }
         /* Peta selalu mulai dari 72 px, sebagian di bawah menu, jadi ukurannya tidak berubah saat menu dilipat. */
-        html:not([data-lipat], [data-gerak]) #map { width: calc(100% + 188px); margin-left: -188px; }
+        #map { width: calc(100% + var(--menu) - 72px); margin-left: calc(72px - var(--menu)); transition: width var(--lipat), margin-left var(--lipat); }
 
-        [data-lipat]:not([data-gerak]) :is(#menu, .menu-bingkai) { width: 72px; }
-        [data-gerak] .menu-bingkai { overflow: hidden; }
-        /* Latar digeser ke kiri di dalam barisnya: baris memotongnya membulat, dan garis kiri kartu digambar ulang di tempat. */
-        [data-gerak] .menu-baris { overflow: hidden; }
-        [data-gerak] .menu-grup-aktif::before, [data-gerak] .menu-baris[aria-current]::before { content: ''; @apply absolute inset-0 rounded-lg border-l border-slate-200; }
         [data-lipat] .menu-panah { transform: none; }
-        [data-lipat] #menu :is(.menu-label, .menu-ujung, .logo-tulisan) { opacity: 0; transform: translateX(-8px); }
+        [data-lipat] #menu :is(.menu-label, .menu-ujung, .logo-tulisan) { opacity: 0; transition-delay: 0s; transition-duration: 110ms, 220ms; }
+        [data-lipat] .menu-ujung { transform: translateX(calc(72px - 260px)); }
+        /* Hanya baris yang latarnya terlihat; sisanya langsung menyempit tanpa membebani tiap frame. */
+        .menu-baris:is([data-grup], [aria-current])::after { transition: background-color var(--gerak), border-color var(--gerak), right var(--lipat); }
+        [data-lipat] .menu-baris::after { right: 187px; }
         [data-lipat] .menu-titik { opacity: 1; }
         [data-lipat] .menu-baris.menu-grup-aktif { --latar: white; }
         [data-lipat] .menu-grup-aktif::after { @apply border-slate-200 shadow-kartu; }
-        [data-lipat]:not([data-gerak]) [data-grup] + .menu-isi { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
-        :is([data-lipat], [data-gerak]) .menu-isi { transition: none; }
-        /* Diposisikan terhadap bingkai, bukan nav yang bergulir, jadi tidak terpotong. Padding kiri menjembatani celah kursor. */
-        [data-lipat] .menu-melayang { display: block; position: absolute; left: 60px; padding-left: 20px; opacity: 0; visibility: hidden; transform: translateX(-8px); transition: opacity var(--gerak), transform var(--gerak), visibility var(--gerak); }
+        [data-lipat] [data-grup] + .menu-isi { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+        [data-lipat] .menu-isi > ul { overflow: hidden; transition: none; }
+        /* Diposisikan terhadap layar, jadi tidak terpotong bingkai. Padding kiri menjembatani celah kursor. */
+        [data-lipat] .menu-melayang { display: block; position: fixed; left: 60px; padding-left: 20px; opacity: 0; visibility: hidden; transform: translateX(-8px); transition: opacity var(--gerak), transform var(--gerak), visibility var(--gerak); }
         [data-lipat] :is(li, .menu-tip):not([data-senyap]):is(:hover, :has(:focus-visible)) > .menu-melayang { opacity: 1; visibility: visible; transform: none; }
     }
 
@@ -257,5 +265,5 @@
 #map .leaflet-bar a { width: 44px; height: 44px; font: 600 20px/44px theme('fontFamily.sans'); color: theme('colors.navy.800'); }
 
 @media (prefers-reduced-motion: reduce) {
-    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
 }

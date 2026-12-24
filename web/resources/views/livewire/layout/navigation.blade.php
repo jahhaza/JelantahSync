@@ -98,7 +98,7 @@ new class extends Component
 
     <aside id="menu" x-trap.noscroll="open" :class="open && 'menu-buka'">
         <div class="menu-tip" x-bind="tip">
-            <button type="button" x-on:click="terlipat = lipatMenu()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
+            <button type="button" x-on:click="$el.parentElement.setAttribute('data-senyap', ''); terlipat = lipatMenu()" :aria-expanded="! terlipat" aria-controls="menu" :aria-label="terlipat ? @js(__('Bentangkan menu')) : @js(__('Lipat menu'))"
                     class="menu-lipat absolute -right-3 top-6 z-10 hidden h-6 w-6 items-center justify-center rounded-full border border-slate-300 bg-white text-navy-800 shadow-panel hover:bg-navy-50 xl:flex">
                 <x-icon name="next" class="menu-panah h-4 w-4" />
             </button>

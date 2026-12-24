@@ -208,6 +208,7 @@
                     let awal = true;
                     new ResizeObserver(() => {
                         if (awal) return awal = false; // panggilan pertama hanya karena mulai diamati
+                        if (document.getElementById('konten').getAnimations().length) return; // menu sedang bergerak; menu-selesai yang menyesuaikan
                         clearTimeout(tunda);
                         tunda = setTimeout(sesuaikan, 100);
                     }).observe(el);
