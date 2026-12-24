@@ -81,6 +81,28 @@ def test_fraud_scenarios_have_device_and_seq(tmp_path):
         assert s["device"].startswith("JS-SWK-")
 
 
+def test_wild_take_mengosongkan_tangki(tmp_path):
+    sa = Simulator(_args(42, str(tmp_path / "r"), nodes=48, days=7, fraud_rate=0.05))
+    asal, sebelum = sa._generate_tick_events, {}
+
+    def catat(node, minute, vendor):
+        n = len(sa.manifest["fraud_scenarios"])
+        events = asal(node, minute, vendor)
+        for s in sa.manifest["fraud_scenarios"][n:]:
+            if s["scenario"] == "wild_take":
+                before = events[-2].get("level_after_cm", events[-2].get("level_cm")) if len(events) > 1 else sebelum[node.device_id]
+                assert events[-1]["type"] == "telemetry" and events[-1]["level_cm"] > before
+                assert abs((events[-1]["level_cm"] - before) / 60 * 100 - s["drop_pct"]) < 0.05
+        sebelum[node.device_id] = node.level_cm
+        return events
+
+    sa._generate_tick_events = catat
+    sa.run()
+    turun = [s["drop_pct"] for s in sa.manifest["fraud_scenarios"] if s["scenario"] == "wild_take"]
+    assert 24 <= len(turun) <= 72, "sekitar sekali per mesin per minggu"
+    assert min(turun) < 15 < max(turun), "harus mencakup di bawah dan di atas ambang"
+
+
 def test_dry_run_queue_clean_and_complete(tmp_path):
     d = str(tmp_path / "r")
     a = _args(42, d, fraud_rate=0.05, offline_rate=0.2, nodes=5, days=3)

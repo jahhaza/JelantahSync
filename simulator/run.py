@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from client import SyncClient, SyncResult
-from fraud import choose_fraud, SCENARIOS
+from fraud import SCENARIOS, WILD_TAKE_L, WILD_TAKE_PER_WEEK, choose_fraud
 from model import (
     DepositEvent,
     DrainEvent,
@@ -309,10 +309,11 @@ class Simulator:
             events.append(self._deposit(node, minute, vendor_index))
         if node.level_pct() >= 70.0:
             events.append(self._drain(node, minute))
-        if self.args.fraud_rate > 0 and self.rng.random() < 0.02:
-            # Wild take: telemetri turun tanpa event drain
-            drop = self.rng.uniform(2.0, 10.0)
-            node.level_cm = max(0.0, node.level_cm - drop)
+        chance = WILD_TAKE_PER_WEEK * TICK_MINUTES / (7 * 24 * 60)
+        if self.args.fraud_rate > 0 and self.rng.random() < chance and node.level_cm < node.tank_height_cm:
+            # Pengambilan liar tanpa event drain. level_cm = jarak sensor ke minyak, jadi bertambah saat minyak diambil.
+            before_cm = node.level_cm
+            node.level_cm = min(node.tank_height_cm, before_cm + cm_from_liters(self.rng.uniform(*WILD_TAKE_L)))
             scenario = "wild_take"
             events.append(
                 TelemetryEvent(
@@ -329,6 +330,7 @@ class Simulator:
                     "seq": events[-1]["seq"],
                     "scenario": scenario,
                     "ts": sim_ts(minute),
+                    "drop_pct": round((node.level_cm - before_cm) / node.tank_height_cm * 100, 2),
                 }
             )
         return events
