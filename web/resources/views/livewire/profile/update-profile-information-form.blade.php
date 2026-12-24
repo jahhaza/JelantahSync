@@ -67,7 +67,8 @@ new class extends Component
         <h2>{{ __('Data akun') }}</h2>
         <p class="text-xs text-slate-600">{{ __('Nama ini tampil di menu dan Audit Log.') }}</p>
     </div></div>
-    <form wire:submit="updateProfileInformation" class="grid gap-4 p-4 sm:grid-cols-2">
+    <form wire:submit="updateProfileInformation">
+        <div class="grid gap-4 p-4 sm:grid-cols-2">
         <x-field name="name" :label="__('Nama')" wajib autocomplete="name" />
         <x-field name="email" :label="__('Email')" type="email" wajib autocomplete="username" />
         @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())
@@ -76,9 +77,10 @@ new class extends Component
                 <x-button variant="secondary" wire:click="sendVerification" class="mt-2">{{ __('Kirim ulang email verifikasi') }}</x-button>
             </x-notice>
         @endif
-        <div class="flex items-center gap-4 sm:col-span-2">
-            <x-button type="submit" wire:loading.attr="disabled">{{ __('Simpan perubahan') }}</x-button>
-            <x-action-message on="profile-updated">{{ __('Tersimpan') }}</x-action-message>
         </div>
+        <x-form-actions>
+            <x-action-message on="profile-updated">{{ __('Tersimpan') }}</x-action-message>
+            <x-button type="submit" wire:loading.attr="disabled">{{ __('Simpan perubahan') }}</x-button>
+        </x-form-actions>
     </form>
 </section>

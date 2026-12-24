@@ -26,10 +26,12 @@ new class extends Component
 <section class="card">
     <div class="card-head"><div>
         <h2>{{ __('Hapus akun') }}</h2>
-        <p class="text-sm text-slate-600">{{ __('Akun Anda dihapus permanen dan tidak bisa dikembalikan.') }}</p>
+        <p class="text-xs text-slate-600">{{ __('Akun Anda dihapus permanen dan tidak bisa dikembalikan.') }}</p>
     </div></div>
-    <form wire:submit="deleteUser" wire:confirm="{{ __('Hapus akun ini secara permanen?') }}" class="space-y-4 p-4">
-        <x-field name="password" id="hapus_password" :label="__('Masukkan kata sandi untuk mengonfirmasi')" type="password" wajib autocomplete="current-password" class="sm:w-[calc(50%-8px)]" />
-        <x-button type="submit" variant="danger" wire:loading.attr="disabled">{{ __('Hapus akun') }}</x-button>
+    <form wire:submit="deleteUser">
+        <div class="grid gap-4 p-4 sm:grid-cols-2"><x-field name="password" id="hapus_password" :label="__('Masukkan kata sandi untuk mengonfirmasi')" type="password" wajib autocomplete="current-password" /></div>
+        <x-form-actions>
+            <x-button type="submit" variant="danger" wire:loading.attr="disabled" data-yakin="{{ __('Hapus akun ini?') }}" data-yakin-isi="{{ __('Akun Anda dihapus permanen dan tidak bisa dikembalikan.') }}" data-yakin-tombol="{{ __('Hapus akun') }}" data-yakin-bahaya>{{ __('Hapus akun') }}</x-button>
+        </x-form-actions>
     </form>
 </section>
