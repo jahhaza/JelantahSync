@@ -70,7 +70,7 @@ class OfftakerIndex extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'price_per_l' => ['nullable', 'numeric', 'min:0'],
+            'price_per_l' => ['nullable', 'numeric', 'between:0,999999'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);

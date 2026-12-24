@@ -58,9 +58,9 @@ class BatchShow extends Component
         $this->authorize('sell', $this->batch);
 
         $validated = $this->validate([
-            'offtakerId' => ['required', 'integer', 'exists:offtakers,id'],
-            'pricePerL' => ['required', 'numeric', 'min:0.01'],
-            'soldAt' => ['nullable', 'date'],
+            'offtakerId' => ['bail', 'required', 'integer', 'exists:offtakers,id'],
+            'pricePerL' => ['required', 'numeric', 'min:0.01', 'max:999999'],
+            'soldAt' => ['nullable', 'date', 'after:1999-12-31', 'before:2100-01-01'],
             'docNo' => ['nullable', 'string', 'max:64'],
         ]);
 

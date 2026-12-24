@@ -2,6 +2,8 @@
 
 // Hanya aturan yang dipakai aplikasi; aturan lain jatuh ke bahasa Inggris bawaan Laravel.
 return [
+    'after' => ':Attribute bukan tanggal yang benar.',
+    'before' => ':Attribute bukan tanggal yang benar.',
     'between' => ['numeric' => ':Attribute harus antara :min dan :max.'],
     'boolean' => ':Attribute harus ya atau tidak.',
     'confirmed' => 'Isian ulang :attribute tidak sama.',
@@ -16,6 +18,7 @@ return [
     'max' => ['numeric' => ':Attribute paling besar :max.', 'string' => ':Attribute paling panjang :max karakter.'],
     'min' => ['numeric' => ':Attribute paling kecil :min.', 'string' => ':Attribute minimal :min karakter.'],
     'numeric' => ':Attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak benar. Ikuti contohnya.',
     'required' => ':Attribute wajib diisi.',
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah dipakai.',
