@@ -33,16 +33,16 @@ it('admin melihat audit log dan bisa memfilter pengguna/aksi/teks/tanggal', func
         ->assertSee('vendor.updated');
 
     $c = Livewire::actingAs($admin)->test(\App\Livewire\Pages\AuditLogIndex::class);
-    expect(array_column($c->get('rows'), 'action'))->toBe(['vendor.updated', 'device.rotated']);
+    expect($c->viewData('rows')->pluck('action')->all())->toBe(['vendor.updated', 'device.rotated']);
 
     $c->set('action', 'device.rotated');
-    expect(array_column($c->get('rows'), 'action'))->toBe(['device.rotated']);
+    expect($c->viewData('rows')->pluck('action')->all())->toBe(['device.rotated']);
 
-    $c->set('q', 'kunci');
-    expect(array_column($c->get('rows'), 'action'))->toBe(['device.rotated']);
+    $c->set('search', 'kunci');
+    expect($c->viewData('rows')->pluck('action')->all())->toBe(['device.rotated']);
 
     $c->set('to', now()->subDays(10)->toDateString());
-    expect($c->get('rows'))->toBe([]);
+    expect($c->viewData('rows')->total())->toBe(0);
 });
 
 it('operator dan collector ditolak 403 dari audit log dan tercatat', function () {
