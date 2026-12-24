@@ -1,6 +1,6 @@
 # Serah terima: branch `redesign-ui`
 
-> **Diperbarui 24 Desember malam:** hasil audit akhir, angka tes terbaru, dan daftar yang masih terbuka ada di `docs/test-reports/2026-12-24-audit-akhir.md`. Kalau berbeda, laporan itu yang berlaku.
+> **Diperbarui 25 Desember:** angka uji terbaru ada di `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`, dan daftar yang masih terbuka di `docs/test-reports/2026-12-24-audit-akhir.md`. Kalau berbeda dengan catatan ini, kedua laporan itu yang berlaku.
 
 Ditulis 24 Desember 2026. Perbarui berkas ini kalau statusnya berubah.
 
@@ -35,7 +35,6 @@ T-01 sampai T-05 terakhir diuji 23 Desember (`docs/test-reports/2026-12-23-uji-u
 - Kotak tanggal mengikuti bahasa browser. Audit Log dan Log Sync belum bisa diurutkan per kolom.
 - Unduh CSV mengikuti dropdown, tetapi tidak mengikuti kata pencarian.
 - Gambar latar peta butuh internet (OpenStreetMap); titik mesin tetap tampil tanpa itu.
-- Tabel hasil uji di `README.md` belum diperbarui.
 
 **Belum dicek:** Firefox, Safari, HP sungguhan, dan pembaca layar.
 

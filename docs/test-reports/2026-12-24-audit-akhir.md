@@ -2,14 +2,16 @@
 
 Branch `redesign-ui`, titik awal tag `sebelum-audit` (`386830d`). Instruksinya di `docs/instruksi-audit.md`.
 
+> **Dikoreksi 25 Desember 2026.** Temuan K1 sudah diperbaiki, dan angka T-01, T-03, T-04, serta T-05 di laporan ini **tidak berlaku lagi**. Angka barunya ada di `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`. Angka lama yang dibiarkan sebagai catatan diberi tanda ~~coret~~.
+
 ## Ringkasan
 
-Aplikasi layak dipakai untuk demo. Tidak ada kebocoran hak akses, dan angka di layar sama dengan database. Tiga dari empat temuan kritis dan 9 dari 11 temuan sedang sudah diperbaiki.
+Aplikasi layak dipakai untuk demo. Tidak ada kebocoran hak akses, dan angka di layar sama dengan database. Keempat temuan kritis dan 9 dari 11 temuan sedang sudah diperbaiki.
 
-- **Yang paling perlu perhatian (K1):** klaim "5 dari 5 jenis kecurangan terdeteksi" tidak boleh dipakai di proposal untuk pengambilan liar. Buktinya tidak sah: 48 anomali "level turun tanpa pengurasan" di data demo adalah alarm palsu. Perbaikannya mengubah aturan anomali, jadi menunggu keputusan pemilik.
+- **Yang paling perlu perhatian (K1):** klaim "5 dari 5 jenis kecurangan terdeteksi" tidak boleh dipakai di proposal untuk pengambilan liar. Buktinya tidak sah: 48 anomali "level turun tanpa pengurasan" di data demo adalah alarm palsu. Sudah diperbaiki 25 Desember. Dari pengambilan liar yang melewati ambang 15%, 64 dari 68 (94,1%) kini tertangkap tanpa salah deteksi.
 - **Perpindahan halaman lambat:** penyebab utamanya server lokal membuka koneksi database baru di tiap permintaan. Setelah diperbaiki, pindah menu rata-rata turun dari 307 menjadi 219 ms, dan dashboard dari 518 menjadi 314 ms.
 - **Tes otomatis web:** 248 tes, 246 lulus, 2 dilewati. Sebelumnya 230 tes, 228 lulus.
-- **PRD:** 36 dari 41 FR P0 sudah penuh, 5 sebagian. Untuk P1, 6 dari 11 sudah dan 5 belum.
+- **PRD:** 37 dari 41 FR P0 sudah penuh, 4 sebagian. Untuk P1, 6 dari 11 sudah dan 5 belum.
 - **T-08 (Wokwi) belum bisa dijalankan** karena firmware-nya belum ada.
 
 ## 1. Temuan
@@ -20,7 +22,7 @@ Status ditulis per temuan. "Usulan" berarti tidak saya ubah karena menyentuh hal
 
 | # | Temuan | Cara mengulang | Status |
 |---|---|---|---|
-| K1 | **Bukti T-03 untuk "pengambilan liar" tidak sah.** Simulator membuat tangki lebih penuh, bukan lebih kosong, dan anomali yang muncul berasal dari pengangkutan sah. Rincian di bagian 5. | Hitung ulang aturan `LEVEL_DROP_NO_DRAIN` dengan `>=` pada waktu drain: 48 anomali menjadi 0 | Usulan |
+| K1 | **Bukti T-03 untuk "pengambilan liar" tidak sah.** Simulator membuat tangki lebih penuh, bukan lebih kosong, dan anomali yang muncul berasal dari pengangkutan sah. Rincian di bagian 5. | Hitung ulang aturan `LEVEL_DROP_NO_DRAIN` dengan `>=` pada waktu drain: 48 anomali menjadi 0 | **Diperbaiki** 25 Des, dengan urutan `seq`, bukan `>=` |
 | K2 | **Satu data mesin yang nilainya di luar batas kolom membuat sync gagal terus.** Server menjawab 500, mesin mengirim ulang batch yang sama, dan antreannya macet. | 11 dari 19 nilai ekstrem menghasilkan 500, misalnya `volume_ml` 1e12, `density` 1000, `fw` 200 huruf | **Diperbaiki** |
 | K3 | **Satu pengangkutan bisa masuk beberapa batch.** | Tiga proses "Buat batch" serentak: 1.490 pengangkutan masuk 3 batch sekaligus | **Diperbaiki** |
 | K4 | **Konfirmasi manual yang terkirim ganda tercatat ganda,** sehingga liter terjual ikut membesar. Di browser, ketukan ganda biasa sudah tertahan; masalahnya muncul dari dua tab, dua HP, atau kiriman ulang. | Tiga proses serentak pada titik yang sama: 3 pengangkutan | **Diperbaiki** |
@@ -57,11 +59,11 @@ Status ditulis per temuan. "Usulan" berarti tidak saya ubah karena menyentuh hal
 | Uji | Hasil 24 Des | Pembanding 23 Des |
 |---|---|---|
 | Tes otomatis sebelum perbaikan | Web 230 tes: 228 lulus, 2 dilewati. Analitik 12 lulus, 4 dilewati. Simulator 26 lulus | - |
-| T-01 sync, 48 mesin x 14 hari | 53.233 event terkirim dan diterima, 0 duplikat, 0 ditolak, 0 tersisa di antrean | 53.233, 0, 0 |
+| T-01 sync, 48 mesin x 14 hari | ~~53.233 event terkirim dan diterima, 0 duplikat, 0 ditolak~~ Tidak berlaku, sekarang 48.570 event dengan hasil yang sama bersihnya | ~~53.233, 0, 0~~ |
 | T-02 integritas | 200 dari 200 payload palsu ditolak | 200 dari 200 |
-| T-03 kecurangan | Skrip melaporkan 5 dari 5 jenis, **tetapi lihat K1** | 5 dari 5 |
-| T-04 rute | Hemat rata-rata 53,12% (44,42–58,89%) dengan lokasi SWK yang masih acak | 53,00% |
-| T-05 prediksi | Meleset rata-rata 11,89 jam, median 2,96 jam, untuk mencapai isi 70% | Sama |
+| T-03 kecurangan | ~~5 dari 5 jenis~~ Tidak berlaku, lihat K1 | ~~5 dari 5~~ |
+| T-04 rute | ~~Hemat rata-rata 53,12%~~ Tidak berlaku, sekarang 41,07% dengan lokasi SWK yang masih acak | ~~53,00%~~ |
+| T-05 prediksi | ~~Meleset rata-rata 11,89 jam, median 2,96 jam~~ Tidak berlaku, sekarang rata-rata 17,66 jam, median 4,58 jam, untuk mencapai isi 70% | ~~Sama~~ |
 | T-06 hak akses | 45 pemeriksaan, 0 gagal | Sama |
 | T-07 performa | 48 marker tampil dalam 0,73–0,75 detik. Ingest 50 event median 253 ms, maksimum 302 ms | 0,54–0,58 detik, 264 ms |
 | T-08 Wokwi | **Tidak bisa dijalankan** | - |
@@ -88,7 +90,7 @@ Status ditulis per temuan. "Usulan" berarti tidak saya ubah karena menyentuh hal
 
 **Integritas:** 22 pemeriksaan data yatim, ganda, dan saldo poin. 21 bernilai 0; satu-satunya temuan adalah R3.
 
-**Setelah perbaikan, uji berikut diulang:** T-02 200/200 ditolak, T-06 45 pemeriksaan dan 0 gagal, T-07 marker 0,51-0,60 detik di server demo dan ingest median 198 ms, T-09 100% cocok. T-01, T-03, T-04, dan T-05 tidak diulang.
+**Setelah perbaikan, uji berikut diulang:** T-02 200/200 ditolak, T-06 45 pemeriksaan dan 0 gagal, T-07 marker 0,51-0,60 detik di server demo dan ingest median 198 ms, T-09 100% cocok. T-01, T-03, T-04, dan T-05 baru diulang 25 Desember.
 
 ### Kenapa pindah halaman terasa lambat
 
@@ -145,6 +147,8 @@ Skor `/impeccable audit`: aksesibilitas 3, performa 3, tema 4, responsif 4, kons
 
 ## 5. Kenapa ke-48 mesin punya anomali tinggi
 
+Keadaan sebelum perbaikan 25 Desember. Butir 1 dan 2 sudah diperbaiki, butir 3 belum.
+
 | Jenis anomali tinggi | Mesin |
 |---|---|
 | Level turun tanpa pengurasan | 48 |
@@ -155,7 +159,7 @@ Skor `/impeccable audit`: aksesibilitas 3, performa 3, tema 4, responsif 4, kons
 2. **Simulator membuat pengambilan liar terbalik.** `level_cm` adalah jarak sensor ke permukaan minyak. Skenario `wild_take` mengurangi angka itu, sehingga tangki justru lebih penuh. Dalam 100 percobaan, 100 kali tangki lebih penuh.
 3. **Setoran bercampur air** muncul karena simulator membuat sekitar 5% setoran berair, dan tiap mesin hanya punya satu pedagang. Tiga penolakan dalam 7 hari jadi mudah tercapai. Aturannya bekerja sesuai PRD, tetapi data simulasinya terlalu padat.
 
-**Usulan:** ubah `>` menjadi `>=` pada `AnomalyService::levelDropNoDrain`, balik tanda di `wild_take`, lalu ulangi T-03 dan isi ulang data demo. Belum saya lakukan karena mengubah aturan anomali. Setelah itu pun, 47 mesin masih punya anomali tinggi dari setoran bercampur air, kecuali kepadatan data simulasinya diturunkan.
+**Perbaikan 25 Desember:** pengurasan dicari menurut nomor urut kejadian (`seq`), bukan jam. Usulan awal di laporan ini, yaitu mengubah `>` menjadi `>=`, ternyata kurang tepat karena masih bisa menunjuk kejadian yang salah. Arah `wild_take` juga dibalik. Hampir semua mesin masih punya anomali tinggi dari setoran bercampur air, kecuali kepadatan data simulasinya diturunkan.
 
 ## 6. Kesesuaian PRD
 
@@ -175,7 +179,7 @@ Skor `/impeccable audit`: aksesibilitas 3, performa 3, tema 4, responsif 4, kons
 | 70, 71 | P0 | Sudah | Tes `BatchTest` |
 | 80, 90 | P0 | Sudah | Angka cocok dengan database |
 | 100, 101, 102, 104, 105 | P0 | Sudah | T-01. Parameter survei masih ASUMSI |
-| 103 | P0 | **Sebagian** | Pengambilan liar terbalik (K1) |
+| 103 | P0 | Sudah | Pengambilan liar diperbaiki 25 Des (K1) |
 | 110, 116 | P0 | Sudah | T-09, 100% cocok |
 | 03, 16, 27, 53, 72, 91 | P1 | Sudah | Audit log, offtaker, Log Sync, tukar poin, penjualan, CSV |
 | 34 | P1 | **Belum** | Peta hanya bisa menyaring data simulasi. Filter kondisi dan sumber ada di daftar Mesin, kecamatan tidak ada |
@@ -188,12 +192,12 @@ Skor `/impeccable audit`: aksesibilitas 3, performa 3, tema 4, responsif 4, kons
 
 | Metrik | Angka | Boleh dipakai? |
 |---|---|---|
-| Data hilang saat koneksi diputus acak | 0 dari 53.233 | Ya, sebagai hasil simulasi |
+| Data hilang saat koneksi diputus acak | 0 dari 48.570 | Ya, sebagai hasil simulasi |
 | Data ganda tersimpan | 0 | Ya |
 | Payload palsu ditolak | 200 dari 200 (100%) | Ya |
-| Kecurangan terdeteksi | 4 dari 5 jenis yang buktinya bisa dibela | **Jangan tulis 5 dari 5.** Hitungannya per mesin, bukan per kejadian, dan ada alarm palsu: "pengurasan tanpa penurunan level" muncul di 45 mesin, padahal hanya 23 yang disisipi |
-| Hemat jarak rute | 53,12% | **Belum.** Lokasi SWK masih acak |
-| Galat prediksi | Rata-rata 11,89 jam, median 2,96 jam, untuk mencapai 70% | Ya, sebutkan syaratnya. Untuk waktu penuh rata-ratanya 44,04 jam |
+| Kecurangan terdeteksi | ~~4 dari 5 jenis~~ Pengambilan liar di atas ambang 15%: 94,1% (64 dari 68), dari seluruh sisipan 76,2% (64 dari 84) | Ya, sebutkan kedua angka. **Jangan tulis 5 dari 5.** Dua aturan lain masih punya banyak salah deteksi, dan setoran bercampur air tidak bisa dibuktikan. Rincian di `2026-12-25-uji-pengambilan-liar.md` |
+| Hemat jarak rute | ~~53,12%~~ 41,07% | **Belum.** Lokasi SWK masih acak |
+| Galat prediksi | ~~Rata-rata 11,89 jam, median 2,96 jam~~ Rata-rata 17,66 jam, median 4,58 jam, untuk mencapai 70% | Ya, sebutkan syaratnya dan tulis keduanya. Untuk waktu penuh rata-ratanya 24,50 jam |
 | Waktu muat peta 48 mesin | 0,51-0,60 detik di laptop lokal, 0,77-0,85 detik saat laptop sibuk | Ya |
 
 ## 7. Daftar commit
@@ -238,7 +242,6 @@ Setelah dipulihkan, jalankan `php artisan migrate` kalau kodenya masih versi ter
 
 | Usulan | Kenapa menunggu |
 |---|---|
-| K1: aturan level turun dan simulator | Mengubah aturan anomali, dan data demo harus diisi ulang |
 | S10: batasi kiriman bertanda tangan salah | Mengubah protokol |
 | S11: `sold_l` memakai setoran, bukan volume pengangkutan | Mengubah hitungan |
 | R4, R5 | Hak akses dan protokol |

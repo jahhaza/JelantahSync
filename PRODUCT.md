@@ -52,7 +52,7 @@ Pendukung, bukan inti: prediksi waktu penuh dan rute teroptimasi, serta protokol
 
 ## Evidence on Hand
 
-- Hasil uji T-01 sampai T-09: `docs/test-reports/`. Laporan terbaru yang berlaku: `2026-12-23-uji-ulang.md`.
+- Hasil uji T-01 sampai T-09: `docs/test-reports/`. Laporan terbaru yang berlaku: `2026-12-25-uji-pengambilan-liar.md`.
 - Semua data mesin saat ini SIMULASI. Nama, koordinat, dan jumlah pedagang di `docs/data/swk.csv` masih ASUMSI.
 - Belum ada pengguna nyata, testimoni, data pilot, atau penjualan. Jangan dikarang.
 
