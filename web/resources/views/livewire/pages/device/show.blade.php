@@ -8,8 +8,7 @@
 <x-page :title="$device->swk?->name ?? $device->code" :subtitle="$device->code.', '.$device->swk?->code" :simulasi="$simulasi ? __('data mesin ini') : null">
     <x-slot name="stats">
         <x-stats :label="__('Kondisi mesin')" :items="[
-            [__('Isi tangki'), $state['pct'], true],
-            [__('Prediksi penuh'), $state['penuh'], false],
+            [__('Prediksi penuh'), $state['penuh'], true],
             [__('Sync terakhir'), $state['sync'], false],
         ]" />
     </x-slot>
@@ -35,12 +34,15 @@
         <section data-masuk class="card">
             <div class="card-head">
                 <div>
-                    <h2>{{ __('Level Tangki 7 Hari') }}</h2>
-                    <p class="text-xs text-slate-600">{{ __('Rata-rata isi tangki per hari, dalam persen kapasitas') }}</p>
+                    <h2>{{ __('Isi tangki') }}</h2>
+                    <p class="text-xs text-slate-600">{{ __('Sekarang, dan rata-rata per hari selama 7 hari terakhir') }}</p>
                 </div>
-                <x-status :status="$condition" />
+                <div class="flex items-center gap-4 text-sm">
+                    @if ($pct !== null)<x-isi-tangki :pct="$pct" :liter="$state['liter']" />@endif
+                    <x-status :status="$condition" />
+                </div>
             </div>
-            <div class="p-4"><x-level-chart :days="$days" :label="__('Level Tangki 7 Hari')" /></div>
+            <div class="p-4"><x-level-chart :days="$days" :label="__('Isi tangki 7 hari terakhir')" /></div>
         </section>
 
         <section data-masuk class="card">
@@ -60,14 +62,14 @@
                         <x-button variant="secondary" :href="route('devices.sync-log', $device->id)" wire:navigate><x-icon name="history" class="h-4 w-4" />{{ __('Log Sync') }}</x-button>
                         <x-button variant="secondary" :href="route('anomalies.index', ['cari' => $device->code])" wire:navigate><x-icon name="alert" class="h-4 w-4" />{{ __('Anomali') }}</x-button>
                         @if ($admin)
-                            <x-button variant="danger" wire:click="rotateKey" wire:confirm="{{ __('Rotasi kunci perangkat? Kunci lama langsung tidak berlaku.') }}" class="sm:col-span-2">{{ __('Rotasi Kunci Perangkat') }}</x-button>
+                            <x-button variant="danger" wire:click="rotateKey" data-yakin="{{ __('Rotasi kunci perangkat?') }}" data-yakin-isi="{{ __('Kunci lama langsung tidak berlaku. Mesin baru bisa mengirim data lagi setelah kunci barunya dipasang.') }}" data-yakin-tombol="{{ __('Rotasi kunci') }}" data-yakin-bahaya class="sm:col-span-2">{{ __('Rotasi kunci perangkat') }}</x-button>
                         @endif
                     </div>
                 @else
                     @php($kalibrasi = $activeTab === 'kalibrasi')
                     <x-empty :icon="$kalibrasi ? 'layers' : 'device'" :title="__('Menunggu integrasi perangkat fisik')">
                         <p>{{ $kalibrasi ? __('Kalibrasi sensor bisa dijalankan setelah mesin fisik terhubung.') : __('Perintah jarak jauh bisa dikirim setelah mesin fisik terhubung.') }}</p>
-                        <x-button variant="secondary" disabled class="mt-4">{{ $kalibrasi ? __('Mulai Kalibrasi') : __('Kirim Perintah') }}</x-button>
+                        <x-button variant="secondary" disabled class="mt-4">{{ $kalibrasi ? __('Mulai kalibrasi') : __('Kirim perintah') }}</x-button>
                     </x-empty>
                 @endif
             </div>

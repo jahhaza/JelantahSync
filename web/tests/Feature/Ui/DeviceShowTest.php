@@ -21,7 +21,7 @@ it('menampilkan detail mesin dengan chart dan badge sumber', function () {
         ->assertStatus(200)
         ->assertSee($device->code)
         ->assertSee('SIMULASI')
-        ->assertSee('Level Tangki 7 Hari');
+        ->assertSee('Isi tangki 7 hari terakhir');
 });
 
 it('grafik 7 hari memakai rata-rata per hari WIB dan menandai hari tanpa data', function () {

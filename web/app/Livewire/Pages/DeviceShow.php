@@ -64,6 +64,7 @@ class DeviceShow extends Component
         return view('livewire.pages.device.show', [
             'days' => $this->levelDays(),
             'condition' => $this->status($this->device, $telemetry, $this->isOffline($this->device)),
+            'pct' => $telemetry?->level_pct,
             'state' => $this->readings($this->device, $telemetry, $prediction),
         ])->title($this->device->code);
     }
