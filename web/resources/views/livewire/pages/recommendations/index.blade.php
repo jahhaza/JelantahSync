@@ -1,22 +1,13 @@
-<div class="py-6" data-gulir>
-    <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-        <div data-masuk class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Rekomendasi Kebijakan') }}</h2>
-        </div>
-
-        <div data-masuk class="card-angkat bg-white shadow sm:rounded-lg p-6 border border-yellow-200">
-            <h3 class="text-lg font-medium text-gray-900 mb-2">{{ __('Tersedia setelah data pilot terkumpul') }}</h3>
-            <p class="text-sm text-gray-600">
-                {{ __('DSS kebijakan (prioritas SWK, lokasi kandidat, kapasitas armada) belum aktif.') }}
-            </p>
-            @if (! ($policy['available'] ?? false))
-                <p class="text-xs text-gray-500 mt-3">
-                    {{ __('Status layanan') }}: {{ $policy['message'] ?? '-' }}
-                    @if (! empty($policy['ref']))
-                        <span class="ml-1">({{ $policy['ref'] }})</span>
-                    @endif
-                </p>
+<div data-gulir>
+<x-page :title="__('Rekomendasi Kebijakan')" :subtitle="__('Prioritas SWK, lokasi kandidat, dan kapasitas armada')">
+    <div data-masuk class="card">
+        <x-empty icon="idea" :title="__('Tersedia setelah data pilot terkumpul')">
+            <p>{{ __('Rekomendasi kebijakan butuh data dari mesin yang sudah beroperasi di lapangan. Untuk kebutuhan harian, pakai Rekomendasi Hari Ini di dashboard.') }}</p>
+            @if (! ($policy['available'] ?? false) && ($policy['code'] ?? '') !== 'NOT_IMPLEMENTED')
+                <p class="mt-2">{{ $policy['message'] ?? '' }}</p>
             @endif
-        </div>
+            <x-button variant="secondary" :href="route('dashboard')" wire:navigate class="mt-4">{{ __('Buka Dashboard') }}</x-button>
+        </x-empty>
     </div>
+</x-page>
 </div>
