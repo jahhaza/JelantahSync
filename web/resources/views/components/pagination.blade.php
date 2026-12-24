@@ -1,12 +1,17 @@
 @props(['page'])
-{{-- page: LengthAwarePaginator dari SortsAndPaginates::table(). Slot: pilihan jumlah baris, di kiri. --}}
+{{-- page: LengthAwarePaginator dari SortsAndPaginates::table(). Slot: pengganti pilihan jumlah baris (properti $tampil) di kiri. --}}
 @php
 $kini = $page->currentPage(); $akhir = $page->lastPage();
 $nomor = collect(range(1, $akhir))->filter(fn ($n) => $akhir <= 7 || in_array($n, [1, $akhir], true) || abs($n - $kini) <= 1);
 @endphp
 <nav aria-label="{{ __('Halaman tabel') }}" class="flex items-center justify-between gap-4 px-4 py-3 text-sm text-slate-600">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-    {{ $slot }}
+    @if ($slot->isEmpty())
+        <span aria-hidden="true">{{ __('Tampilkan') }}</span>
+        <x-select wire:model.live="tampil" :label="__('Tampilkan baris per halaman')" :options="[10 => '10', 25 => '25', 50 => '50']" panel="w-24" class="w-20" />
+    @else
+        {{ $slot }}
+    @endif
     <p>{{ $page->firstItem() }}–{{ $page->lastItem() }} {{ __('dari') }} {{ \App\Support\Format::angka($page->total()) }}</p>
     </div>
     @if ($akhir > 1)

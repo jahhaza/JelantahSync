@@ -6,7 +6,7 @@
     @foreach ($items as [$teks, $nilai, $utama])
         <div class="-ml-px border-l border-slate-200 px-4 max-sm:px-3 {{ count($items) > 3 ? 'xl:max-2xl:px-2' : '' }}">
             <dt class="whitespace-nowrap text-xs text-slate-600">{{ $teks }}</dt>
-            <dd class="whitespace-nowrap {{ $tiga || strlen((string) $nilai) > 12 ? 'max-sm:text-lg' : '' }} font-display text-2xl font-bold {{ $nilai === 0 ? 'text-slate-500' : ($utama ? 'text-navy-500' : 'text-navy-950') }}">{{ $nilai }}</dd>
+            <dd class="whitespace-nowrap {{ $tiga || strlen((string) $nilai) > 10 ? 'max-sm:text-lg' : '' }} font-display text-2xl font-bold {{ $nilai === 0 ? 'text-slate-500' : ($utama ? 'text-navy-500' : 'text-navy-950') }}">{{ $nilai }}</dd>
         </div>
     @endforeach
 </dl>

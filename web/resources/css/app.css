@@ -38,6 +38,16 @@
     .logo-arus { animation: arus 4s linear infinite; }
 }
 
+/* Isi tangki naik setelah halamannya tampil. Saat disorot, bidang isi turun setengah tinggi ombak supaya rata-rata permukaannya tetap di persen asli. */
+@keyframes isi-naik { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+    .siap .tangki-isi { animation: isi-naik var(--gerak) 150ms backwards; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(tr, a, .tangki):hover .tangki-isi { translate: 0 1.5px; }
+    :is(tr, a, .tangki):hover .tangki-ombak { opacity: 1; animation: arus 1.6s linear infinite; }
+}
+
 /* Pembuka halaman tamu, sekali, selesai dalam 1,2 detik: simbol menyatu, gelombang dan garis jejak tergambar, tulisan, lalu form. Hanya opacity dan transform, jadi form tetap bisa diisi. */
 @keyframes putar-kuning { from { opacity: 0; transform: rotate(-150deg); } }
 @keyframes putar-biru { from { opacity: 0; transform: rotate(150deg); } }
@@ -121,7 +131,8 @@
 
     /* Baris yang rinciannya terbuka bila ditekan. */
     .baris-buka { @apply cursor-pointer; }
-    .data-table .baris-buka td { @apply lg:h-10 lg:whitespace-nowrap lg:py-0.5; }
+    /* Satu baris teks per data, untuk semua halaman daftar. */
+    .data-table :is(.baris, .baris-buka) td { @apply lg:h-10 lg:whitespace-nowrap lg:py-0.5; }
     /* Kolom yang mengalah bila tempatnya sempit; isi lengkapnya ada di title dan rincian. */
     .data-table .cell-susut { @apply text-slate-600 lg:w-1/4 lg:max-w-0 lg:truncate; }
     .baris-buka .judul-baris { @apply text-left font-semibold text-slate-900 transition-colors; }
@@ -131,6 +142,11 @@
 
     /* Animasi CSS terulang tiap kali elemen tampil lagi, jadi cukup untuk isi tab dan <details>. */
     .muncul, details[open] > :not(summary) { animation: muncul var(--gerak); }
+
+    /* Tangki <x-isi-tangki>. Isinya bidang penuh yang diturunkan sebesar bagian kosongnya, jadi hanya transform yang bergerak. */
+    .tangki { @apply relative h-7 w-6 shrink-0 overflow-hidden rounded border border-slate-400 bg-white; }
+    .tangki-isi { @apply absolute inset-0; background: currentColor; transform: translateY(calc(100% - var(--isi))); transition: transform var(--gerak), translate var(--gerak); }
+    .tangki-ombak { position: absolute; bottom: calc(100% - 0.5px); left: 0; height: 3px; width: 200%; max-width: none; opacity: 0; transition: opacity var(--gerak); }
 
     /* Buka-tutup setinggi isinya. Saat tertutup, isinya juga lepas dari urutan Tab. */
     .lipat { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--gerak), visibility var(--gerak); }

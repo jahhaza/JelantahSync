@@ -45,15 +45,8 @@ trait ReadsMachineState
         if ($offline) {
             return 'offline';
         }
-        $pct = $telemetry?->level_pct ?? 0;
-        if ($pct < (int) config('jelantahsync.thresholds.green_max', 50)) {
-            return 'green';
-        }
-        if ($pct < (int) config('jelantahsync.thresholds.yellow_max', 80)) {
-            return 'yellow';
-        }
 
-        return 'red';
+        return Format::warnaIsi($telemetry?->level_pct ?? 0);
     }
 
     /** Teks tampilan isi, sync, dan prediksi penuh (WIB). */

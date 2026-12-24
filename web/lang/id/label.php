@@ -48,6 +48,32 @@ return [
     'ingest' => ['accepted' => 'Diterima', 'rejected' => 'Ditolak'],
     'matrix' => ['osrm' => 'jarak jalan (OSRM)', 'haversine' => 'jarak garis lurus', 'mixed' => 'jarak jalan + garis lurus', 'fallback' => 'urutan cadangan lokal'],
     'signal' => ['good' => 'Baik', 'fair' => 'Cukup', 'poor' => 'Lemah'],
+    // deposits.reject_reason, dan INVALID_EVENT dari Log Sync.
+    'reject' => ['WATER' => 'Bercampur air', 'DENSITY' => 'Massa jenis tidak sesuai', 'OVERSIZE' => 'Volume terlalu besar', 'UNKNOWN_CARD' => 'Kartu tidak dikenal', 'INVALID_EVENT' => 'Data tidak sah'],
+    // audit_logs: action = "subject.verb", kecuali yang ditulis utuh di action. field: kunci detail.
+    'audit' => [
+        'action' => [
+            'access.denied' => 'Akses ditolak',
+            'batch.sold' => 'Batch dijual',
+            'device.key_created' => 'Kunci mesin dibuat',
+            'device.key_rotated' => 'Kunci mesin diganti',
+            'pickup.confirmed_manual' => 'Pengambilan dicatat manual',
+            'points.redeemed' => 'Poin ditukar',
+        ],
+        'subject' => ['swk' => 'SWK', 'device' => 'Mesin', 'vendor' => 'Pedagang', 'card' => 'Kartu', 'offtaker' => 'Offtaker', 'points_rule' => 'Aturan poin', 'batch' => 'Batch', 'pickup' => 'Pengangkutan'],
+        'verb' => ['created' => 'ditambahkan', 'updated' => 'diubah', 'deleted' => 'dihapus'],
+        'field' => [
+            'code' => 'Kode', 'name' => 'Nama', 'address' => 'Alamat', 'district' => 'Kecamatan', 'active_stalls' => 'Lapak aktif', 'open_hours' => 'Jam buka',
+            'signal_quality' => 'Kualitas sinyal', 'data_source' => 'Sumber data', 'is_active' => 'Aktif', 'location' => 'Lokasi', 'swk_id' => 'Nomor SWK',
+            'source' => 'Sumber data', 'protocol' => 'Protokol', 'tank_capacity_l' => 'Kapasitas tangki (L)', 'tank_height_cm' => 'Tinggi tangki (cm)', 'status' => 'Status',
+            'firmware_version' => 'Versi firmware', 'config_version' => 'Versi konfigurasi', 'stall_no' => 'No. lapak', 'food_type' => 'Jenis makanan',
+            'holder_type' => 'Jenis pemegang', 'holder_id' => 'Nomor pemegang', 'price_per_l' => 'Harga per liter', 'device_code' => 'Kode mesin', 'device_id' => 'Nomor mesin',
+            'collector_id' => 'Nomor collector', 'route_stop_id' => 'Nomor titik rencana', 'volume_l' => 'Volume (L)', 'pickups_count' => 'Jumlah pengangkutan', 'pickup_ids' => 'Daftar pengangkutan',
+            'sale_id' => 'Nomor penjualan', 'offtaker_id' => 'Nomor offtaker', 'sold_at' => 'Waktu jual', 'doc_no' => 'No. dokumen', 'ledger_id' => 'Nomor catatan poin', 'points' => 'Poin',
+            'ref' => 'Ref', 'balance_after' => 'Sisa poin', 'note' => 'Catatan', 'notes' => 'Catatan', 'per_kg' => 'Poin per kg', 'valid_from' => 'Berlaku dari', 'valid_to' => 'Berlaku sampai',
+            'method' => 'Metode', 'path' => 'Halaman', 'role' => 'Peran', 'id' => 'Nomor',
+        ],
+    ],
     // Kunci: event Livewire yang dikirim halaman setelah berhasil.
     'success' => [
         'anomaly-updated' => 'Tinjauan anomali tersimpan',

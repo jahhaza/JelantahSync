@@ -23,6 +23,16 @@ class Format
         return $nilai === null ? '-' : self::angka($nilai, $desimal).' L';
     }
 
+    /** Warna status isi tangki menurut ambang di config/jelantahsync.php. */
+    public static function warnaIsi(int|float|null $pct): string
+    {
+        return match (true) {
+            $pct < (int) config('jelantahsync.thresholds.green_max', 50) => 'green',
+            $pct < (int) config('jelantahsync.thresholds.yellow_max', 80) => 'yellow',
+            default => 'red',
+        };
+    }
+
     public static function rupiah(int|float|null $nilai): string
     {
         return $nilai === null ? '-' : 'Rp '.self::angka($nilai);
@@ -70,6 +80,31 @@ class Format
             str_ends_with($kunci, '_pct') => self::persen((float) $v, 1),
             default => (string) $v,
         }])->all();
+    }
+
+    /** Nama kejadian audit, mis. "swk.updated" menjadi "SWK diubah". Yang belum punya label tetap tampil dengan kodenya. */
+    public static function aksi(string $aksi): string
+    {
+        [$data, $kerja] = explode('.', $aksi, 2) + [1 => ''];
+
+        return __('label.audit.action')[$aksi]
+            ?? (isset(__('label.audit.subject')[$data], __('label.audit.verb')[$kerja]) ? __('label.audit.subject')[$data].' '.__('label.audit.verb')[$kerja] : $aksi);
+    }
+
+    /** Isi audit_logs.detail satu per satu: label => nilai. Perubahan ditulis "lama menjadi baru"; kolom tanpa label tetap tampil dengan namanya. */
+    public static function rincianAudit(?array $d): array
+    {
+        $teks = fn (mixed $v) => match (true) {
+            $v === null || $v === '' => 'kosong',
+            is_bool($v) => $v ? 'Ya' : 'Tidak',
+            is_array($v) => array_is_list($v) ? self::angka(count($v)).' data' : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            is_float($v) => rtrim(rtrim(number_format($v, 6, ',', '.'), '0'), ','),
+            default => (string) $v,
+        };
+
+        return collect($d['changes'] ?? $d['attributes'] ?? $d)->mapWithKeys(fn ($v, $kunci) => [
+            __('label.audit.field')[$kunci] ?? $kunci => isset($d['changes']) ? $teks($v['from'] ?? null).' menjadi '.$teks($v['to'] ?? null) : $teks($v),
+        ])->all();
     }
 
     /** Rentang minggu dari hari Seninnya: "21–27 Des" atau "28 Des–3 Jan". */
