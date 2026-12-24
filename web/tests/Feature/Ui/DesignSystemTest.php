@@ -114,3 +114,23 @@ it('logo menu mengalir, logo login diam', function () {
     preg_match_all('/ id="((?:tetes|gelombang)-[^"]+)"/', $html, $id);
     expect(substr_count($html, 'class="logo-arus'))->toBe(1)->and($id[1])->toBe(array_unique($id[1]))->toContain('tetes-menu');
 });
+
+it('konfirmasi memakai dialog bersama dengan akibat dan nama aksinya', function () {
+    foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views')) as $file) {
+        $html = $file->getContents();
+        expect($html)->not->toContain('wire:confirm', $file->getRelativePathname());
+        expect(substr_count($html, 'data-yakin="'))->toBe(substr_count($html, 'data-yakin-isi="'), $file->getRelativePathname())
+            ->toBe(substr_count($html, 'data-yakin-tombol="'), $file->getRelativePathname());
+    }
+    $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->assertSee('id="konfirmasi"', false);
+});
+
+it('pesan galat dropdown terhubung ke isiannya', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+    Livewire::actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail())->test(\App\Livewire\Pages\VendorForm::class)
+        ->assertSeeHtml('aria-invalid="false"')
+        ->call('save')->assertHasErrors('swk_id')
+        ->assertSeeHtml('aria-describedby="swk_id-petunjuk swk_id-galat" aria-invalid="true"')
+        ->assertSeeHtml('id="swk_id-galat"');
+});

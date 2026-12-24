@@ -1,12 +1,12 @@
 @props(['name', 'label', 'id' => null, 'type' => 'text', 'hint' => null, 'wajib' => false])
-{{-- Satu isian formulir: label, input, petunjuk, dan pesan galat di bawahnya. Slot menggantikan input bawaan, mis. <x-select>. Password mendapat tombol lihat. --}}
+{{-- Satu isian formulir: label, input, petunjuk, dan pesan galat di bawahnya. Slot menggantikan input bawaan, mis. <x-select>. Password mendapat tombol lihat. Saat pesan galat muncul, fokus pindah ke isian pertama yang salah. --}}
 @php
     $id ??= $name;
     $galat = $errors->first($name);
     $ket = trim(($hint ? "$id-petunjuk " : '').($galat ? "$id-galat" : '')) ?: null;
     $sandi = $type === 'password';
 @endphp
-<div {{ $attributes->only(['class', 'wire:key']) }}>
+<div {{ $attributes->only(['class', 'wire:key']) }} @if ($galat) data-galat @endif>
     @if ($slot->isEmpty())
         <label for="{{ $id }}" class="mb-1 block text-xs text-slate-600">{{ $label }}@if ($wajib)<span class="text-red-700" aria-hidden="true"> *</span>@endif</label>
         <div @if ($sandi) x-data="{ lihat: false }" class="relative" @endif>
@@ -28,5 +28,5 @@
         {{ $slot }}
     @endif
     @if ($hint)<p id="{{ $id }}-petunjuk" class="mt-1 text-xs text-slate-600">{{ $hint }}</p>@endif
-    @if ($galat)<p id="{{ $id }}-galat" role="alert" class="mt-1 text-sm text-red-700">{{ $galat }}</p>@endif
+    @if ($galat)<p id="{{ $id }}-galat" role="alert" x-data x-init="document.querySelector('[data-galat]')?.contains($el) && [...$el.parentElement.querySelectorAll('.field, .pilih')].find((i) => i.checkVisibility())?.focus()" class="mt-1 flex items-start gap-1 text-sm text-red-700"><x-icon name="alert" class="mt-0.5 h-4 w-4 shrink-0" />{{ $galat }}</p>@endif
 </div>

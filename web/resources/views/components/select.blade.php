@@ -1,16 +1,19 @@
 @props(['label', 'options', 'all' => null, 'panel' => 'w-72'])
+@aware(['name' => null, 'wajib' => false])
 {{-- Di bawah lg: select bawaan. Mulai lg: panel sendiri yang mengisi select yang sama (resources/js/panel.js), dengan kotak cari bila pilihannya lebih dari 8. all: teks pilihan kosong, dihilangkan untuk isian yang selalu terisi. panel: lebar daftar pilihan. --}}
 @php
     $model = $attributes->wire('model')->value();
     $semua = ($all === null ? [] : ['' => $all]) + collect($options)->all();
+    // Di dalam <x-field>: petunjuk dan pesan galatnya ikut dibacakan. Id yang sedang tidak ada diabaikan browser.
+    $ket = $name ? "$name-petunjuk $name-galat" : null;
     $awal = $semua[data_get(\Livewire\Livewire::current(), $model)] ?? $all ?? '';
 @endphp
 <div x-data="pilihan(@js($model), @js($awal))" {{ $attributes->only('class') }}>
-    <select x-ref="asli" aria-label="{{ $label }}" {{ $attributes->except('class') }} class="field w-full lg:hidden">
+    <select x-ref="asli" aria-label="{{ $label }}" @if ($ket) aria-describedby="{{ $ket }}" aria-invalid="{{ $errors->has($name) ? 'true' : 'false' }}" @endif @if ($wajib) aria-required="true" @endif {{ $attributes->except('class') }} class="field w-full lg:hidden">
         @foreach ($semua as $value => $teks)<option value="{{ $value }}">{{ $teks }}</option>@endforeach
     </select>
     <div wire:ignore class="max-lg:hidden">
-        <button type="button" x-ref="tombol" popovertarget="pilih-{{ $model }}" aria-haspopup="listbox" :aria-expanded="buka" :aria-label="@js($label.': ') + teks"
+        <button type="button" x-ref="tombol" popovertarget="pilih-{{ $model }}" aria-haspopup="listbox" @if ($ket) aria-describedby="{{ $ket }}" @endif :aria-expanded="buka" :aria-label="@js($label.': ') + teks"
                 x-on:keydown.arrow-down.prevent="$refs.panel.showPopover()" x-on:keydown.arrow-up.prevent="$refs.panel.showPopover()" class="pilih">
             <span class="min-w-0 flex-1 truncate text-left" x-text="teks">{{ $awal }}</span>
             <x-icon name="next" class="pilih-panah h-4 w-4 text-slate-500" />
