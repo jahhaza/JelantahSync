@@ -89,8 +89,8 @@ class SyncLogService
 
         return DeviceEvent::query()
             ->when(! empty($filters['device_id']), fn ($query) => $query->where('device_id', (int) $filters['device_id']))
-            ->when(! empty($filters['from']), fn ($query) => $query->where('received_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
-            ->when(! empty($filters['to']), fn ($query) => $query->where('received_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()))
+            ->when(Carbon::canBeCreatedFromFormat($filters['from'] ?? null, 'Y-m-d'), fn ($query) => $query->where('received_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
+            ->when(Carbon::canBeCreatedFromFormat($filters['to'] ?? null, 'Y-m-d'), fn ($query) => $query->where('received_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()))
             ->when(in_array($filters['status'] ?? null, ['accepted', 'rejected'], true), fn ($query) => $query->where('ingest_status', $filters['status']))
             ->when(! empty($filters['type']), fn ($query) => $query->where('type', (string) $filters['type']));
     }

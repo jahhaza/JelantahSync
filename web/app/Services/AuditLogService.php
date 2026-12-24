@@ -65,8 +65,8 @@ class AuditLogService
                         ->orWhereHas('user', fn ($user) => $user->where('name', 'ilike', $term)->orWhere('email', 'ilike', $term));
                 });
             })
-            ->when(! empty($filters['from']), fn ($query) => $query->where('created_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
-            ->when(! empty($filters['to']), fn ($query) => $query->where('created_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()));
+            ->when(Carbon::canBeCreatedFromFormat($filters['from'] ?? null, 'Y-m-d'), fn ($query) => $query->where('created_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
+            ->when(Carbon::canBeCreatedFromFormat($filters['to'] ?? null, 'Y-m-d'), fn ($query) => $query->where('created_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()));
     }
 
     /** @return Collection<int, string> aksi unik untuk dropdown filter halaman audit */
