@@ -1,42 +1,48 @@
 @php
+    use App\Support\Format;
+
     $stops = $route?->stops ?? collect();
+    $planned = $stops->where('status', 'planned');
     $done = $stops->where('status', 'picked_up')->count();
-    $next = $stops->firstWhere('status', 'planned');
+    $next = $planned->first();
+    $simulasi = $stops->filter(fn ($stop) => in_array($stop->device?->source, ['simulator', 'wokwi'], true))->count();
 @endphp
 <div wire:poll.30s>
-<x-page :title="__('Rencana Angkut Hari Ini')" :subtitle="now(config('jelantahsync.timezone.display'))->translatedFormat('l, j F Y')">
-    @if ($stops->contains(fn ($stop) => in_array($stop->device?->source, ['simulator', 'wokwi'], true)))
-        <x-slot name="actions"><x-simulasi /></x-slot>
+<x-page :title="__('Rencana Angkut Hari Ini')" :subtitle="now(config('jelantahsync.timezone.display'))->translatedFormat('l, j F Y')" :simulasi="$simulasi ? $simulasi.' '.__('dari').' '.$stops->count().' '.__('titik') : null">
+    @if ($stops->isNotEmpty())
+        <x-slot name="stats">
+            <x-stats :label="__('Ringkasan rencana hari ini')" :items="[
+                [__('Diangkut'), $done.'/'.$stops->count(), true],
+                [__('Sisa muatan'), Format::liter($planned->sum('load_l'), 0), false],
+                [__('Jarak rute'), $route->total_distance_m ? Format::angka($route->total_distance_m / 1000, 1).' km' : '-', false],
+            ]" />
+        </x-slot>
     @endif
 
     <div class="mx-auto max-w-xl lg:mx-0">
         @if ($stops->isEmpty())
-            <div class="card p-6 text-center">
-                <x-icon name="truck" class="mx-auto h-10 w-10 text-slate-500" />
-                <p class="mt-3 font-semibold">{{ __('Belum ada rencana angkut untuk hari ini') }}</p>
-                <p class="mt-1 text-sm text-slate-600">{{ __('Rencana dibuat oleh admin DISKOP dan akan muncul di sini.') }}</p>
-                <a href="{{ route('routes.index') }}" wire:navigate class="btn-primary mt-5 w-full">{{ __('Buka Rencana Angkut') }}</a>
+            <div class="card">
+                <x-empty icon="truck" :title="__('Belum ada rencana angkut untuk hari ini')">
+                    <p>{{ __('Rencana dibuat oleh admin DISKOP dan akan muncul di sini.') }}</p>
+                    <x-button variant="secondary" :href="route('routes.index')" wire:navigate class="mt-4">{{ __('Buka Rencana Angkut') }}</x-button>
+                </x-empty>
             </div>
         @else
-            <div data-masuk class="card card-angkat overflow-hidden">
-                <div class="bg-navy-900 p-5 text-white">
-                    <p class="text-4xl font-semibold">{{ $done }}<span class="text-xl text-navy-200"> / {{ $stops->count() }}</span></p>
-                    <p class="mt-1 text-sm text-navy-100">{{ __('titik sudah diangkut') }}</p>
-                    <x-progress :value="$done" :max="$stops->count()" class="mt-3" />
-                </div>
-                <dl class="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
-                    <div class="p-4"><dt class="text-sm text-slate-600">{{ __('Sisa muatan') }}</dt><dd class="text-xl font-semibold">{{ number_format($stops->where('status', 'planned')->sum('load_l'), 0, ',', '.') }} L</dd></div>
-                    <div class="p-4"><dt class="text-sm text-slate-600">{{ __('Jarak rute') }}</dt><dd class="text-xl font-semibold">{{ $route->total_distance_m ? number_format($route->total_distance_m / 1000, 1, ',', '.').' km' : '-' }}</dd></div>
-                </dl>
-                <div class="p-4">
-                    @if ($next)
-                        <p class="text-sm text-slate-600">{{ __('Titik berikutnya') }}</p>
-                        <p class="font-semibold">{{ $next->sequence }}. {{ $next->device?->swk?->name ?? $next->device?->code }}</p>
-                    @else
-                        <p class="flex items-center gap-2 font-semibold"><x-icon name="check" />{{ __('Semua titik hari ini sudah selesai.') }}</p>
-                    @endif
-                    <a href="{{ route('routes.show', $route->id) }}" wire:navigate class="btn-primary mt-4 min-h-[52px] w-full text-base">{{ __('Buka Rencana Angkut') }}<x-icon name="next" /></a>
-                </div>
+            <div data-masuk class="card card-angkat p-4">
+                <x-progress :value="$done" :max="$stops->count()" class="text-navy-800" />
+                @if ($next)
+                    <p class="mt-4 text-sm text-slate-600">{{ __('Titik berikutnya') }}</p>
+                    <div class="mt-1 flex items-center gap-3">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-800 text-xl font-bold text-white">{{ $next->sequence }}</span>
+                        <div class="min-w-0">
+                            <p class="text-base font-semibold">{{ $next->device?->swk?->name ?? $next->device?->code }}</p>
+                            <p class="text-sm text-slate-600">{{ __('Muatan') }} {{ Format::liter($next->load_l) }}, {{ __('isi') }} {{ Format::persen($next->predicted_level_pct) }}</p>
+                        </div>
+                    </div>
+                @else
+                    <p class="mt-4 flex items-center gap-2 font-semibold"><x-icon name="check" />{{ __('Semua titik hari ini sudah selesai.') }}</p>
+                @endif
+                <x-button :href="route('routes.show', $route->id)" wire:navigate class="mt-4 min-h-[52px] w-full !text-base">{{ __('Buka Rencana Angkut') }}<x-icon name="next" /></x-button>
             </div>
         @endif
     </div>
