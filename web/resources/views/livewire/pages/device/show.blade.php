@@ -1,162 +1,77 @@
+@php
+    use App\Support\Format;
+
+    $admin = auth()->user()->isAdmin();
+    $simulasi = in_array($device->source, ['simulator', 'wokwi'], true);
+@endphp
 <div>
-<div class="py-6">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Detail Mesin') }}: {{ $device->code }}
-            </h2>
-        </div>
-        @if ($shownKey)
-            <div class="bg-yellow-50 border border-yellow-300 sm:rounded-lg p-4 mb-6" role="alert">
-                <p class="text-sm font-semibold text-yellow-900">{{ __('Kunci perangkat (hanya ditampilkan sekali)') }}</p>
-                <p class="text-xs text-yellow-800 mt-1">{{ __('Salin dan simpan sekarang. Setelah halaman dimuat ulang kunci tidak dapat dilihat lagi.') }}</p>
-                <div class="mt-3 flex gap-2">
-                    <code id="device-key" class="flex-1 break-all px-3 py-2 bg-white border border-yellow-300 rounded text-sm">{{ $shownKey }}</code>
-                    <button type="button" class="px-3 py-2 bg-gray-800 text-white rounded text-xs font-semibold"
-                            onclick="navigator.clipboard?.writeText(document.getElementById('device-key').textContent)">
-                        {{ __('Salin') }}
-                    </button>
-                </div>
-            </div>
+<x-page :title="$device->swk?->name ?? $device->code" :subtitle="$device->code.', '.$device->swk?->code" :simulasi="$simulasi ? __('data mesin ini') : null">
+    <x-slot name="stats">
+        <x-stats :label="__('Kondisi mesin')" :items="[
+            [__('Isi tangki'), $state['pct'], true],
+            [__('Prediksi penuh'), $state['penuh'], false],
+            [__('Sync terakhir'), $state['sync'], false],
+        ]" />
+    </x-slot>
+    <x-slot name="actions">
+        <x-button variant="secondary" :href="route('devices.index')" wire:navigate>{{ __('Semua mesin') }}</x-button>
+        @if ($admin)
+            <x-button variant="secondary" :href="route('devices.edit', $device->id)" wire:navigate><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</x-button>
         @endif
-        <a href="{{ route('devices.index') }}" class="text-sm text-indigo-600 hover:underline mb-4 inline-block">
-            &larr; {{ __('Kembali ke daftar mesin') }}
-        </a>
+    </x-slot>
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
-            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-start sm:flex-row flex-col gap-3">
-                <div>
-                    <h3 class="text-lg font-medium text-gray-900">{{ $device->code }}</h3>
-                    <p class="text-sm text-gray-500">{{ $device->swk->code }} - {{ $device->swk->name }}</p>
-                </div>
-                <span class="px-3 py-1 rounded-full text-xs font-semibold {{ $this->statusColor() }}">{{ __('label.lifecycle')[$device->status] ?? $device->status }}</span>
+    @if ($shownKey)
+        <x-notice icon="alert" role="alert" class="mb-4">
+            <p class="font-semibold">{{ __('Kunci perangkat (hanya ditampilkan sekali)') }}</p>
+            <p>{{ __('Salin dan simpan sekarang. Setelah halaman dimuat ulang kunci tidak dapat dilihat lagi.') }}</p>
+            <div x-data="{ disalin: false }" class="mt-2 flex flex-wrap items-center gap-2">
+                <code x-ref="kunci" class="min-w-0 flex-1 select-all break-all rounded-lg border border-navy-300 bg-white px-3 py-2 font-sans">{{ $shownKey }}</code>
+                <x-button variant="secondary" x-on:click="navigator.clipboard?.writeText($refs.kunci.textContent).then(() => disalin = true)"><span x-text="disalin ? @js(__('Tersalin')) : @js(__('Salin'))" role="status">{{ __('Salin') }}</span></x-button>
             </div>
-            <div class="px-6 py-4 grid grid-cols-1 gap-4 sm:grid-cols-5 border-t border-gray-200">
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">{{ __('Sumber data') }}</p>
-                    <p class="text-sm font-medium text-gray-900">{{ $this->sourceLabel() }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">{{ __('Protokol') }}</p>
-                    <p class="text-sm font-medium text-gray-900">{{ $device->protocol }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">{{ __('Terakhir dilihat') }}</p>
-                    <p class="text-sm font-medium text-gray-900">{{ $this->lastSeenWib() ?? '-' }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">{{ __('Firmware') }}</p>
-                    <p class="text-sm font-medium text-gray-900">{{ $device->firmware_version ?? '-' }}</p>
-                </div>
-                <div>
-                    <p class="text-xs text-gray-500 uppercase">{{ __('RSSI / Antrian') }}</p>
-                    <p class="text-sm font-medium text-gray-900">{{ $device->rssi_last ?? '-' }} / {{ $device->last_queue_len ?? '-' }}</p>
-                </div>
-            </div>
-        </div>
+        </x-notice>
+    @endif
 
-        <div class="mb-6 flex flex-wrap items-center gap-3">
-            <a href="{{ route('devices.sync-log', $device->id) }}" wire:navigate
-               class="px-3 py-2 border border-indigo-300 text-indigo-700 rounded text-xs font-semibold hover:bg-indigo-50">
-                {{ __('Log Sync') }}
-            </a>
-            @if (auth()->user()->isAdmin())
-                <button wire:click="rotateKey" wire:confirm="{{ __('Rotasi kunci perangkat? Kunci lama langsung tidak berlaku.') }}"
-                        class="px-3 py-2 border border-red-300 text-red-700 rounded text-xs font-semibold hover:bg-red-50">
-                    {{ __('Rotasi Kunci Perangkat') }}
-                </button>
-            @endif
-        </div>
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section data-masuk class="card">
+            <div class="card-head">
+                <div>
+                    <h2>{{ __('Level Tangki 7 Hari') }}</h2>
+                    <p class="text-sm text-slate-600">{{ __('Rata-rata isi tangki per hari, dalam persen kapasitas') }}</p>
+                </div>
+                <x-status :status="$condition" />
+            </div>
+            <div class="p-4"><x-level-chart :days="$days" :label="__('Level Tangki 7 Hari')" /></div>
+        </section>
 
-        <!-- Chart 7 hari -->
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Level Tangki 7 Hari') }}</h3>
-                <p class="text-sm text-gray-500">
-                    {{ __('Persentase isi tangki dari telemetri per hari. Badge: ') }}
-                    <span class="font-semibold">{{ $this->sourceLabel() }}</span>
-                </p>
-            </div>
-            <div class="px-6 py-4">
-                <canvas id="levelChart" height="120"></canvas>
-            </div>
-        </div>
-
-        <!-- Tabs: Kalibrasi & perintah (nonaktif) -->
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mt-6">
-            <div class="px-6 py-4 border-b border-gray-200 flex gap-4 border-b">
-                <button wire:click="setTab('detail')" class="{{ $activeTab === 'detail' ? 'border-b-2 border-indigo-500 text-indigo-600' : 'border-b-2 border-transparent text-gray-500' }} pb-4 text-sm font-medium">
-                    {{ __('Detail') }}
-                </button>
-                <button wire:click="setTab('kalibrasi')" class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed hover:cursor-not-allowed">
-                    {{ __('Kalibrasi') }}
-                </button>
-                <button wire:click="setTab('perintah')" class="text-sm text-gray-400 pb-4 border-b-2 border-transparent cursor-not-allowed hover:cursor-not-allowed">
-                    {{ __('Perintah') }}
-                </button>
-            </div>
-            <div class="px-6 py-6">
+        <section data-masuk class="card">
+            <x-tabs :items="['detail' => [__('Detail'), null], 'kalibrasi' => [__('Kalibrasi'), null], 'perintah' => [__('Perintah'), null]]" model="activeTab" :active="$activeTab" :label="__('Bagian data mesin')" rata class="mx-3 mt-3" />
+            <div wire:key="tab-{{ $activeTab }}" class="muncul">
                 @if ($activeTab === 'detail')
-                    <p class="text-sm text-gray-500">{{ __('Tampilkan detail telemetri dan riwayat setoran di sini (integrasi fase berikutnya).') }}</p>
-                @elseif ($activeTab === 'kalibrasi')
-                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
-                        <p class="text-sm text-yellow-800">{{ __('Kalibrasi belum tersedia. ') }}<strong>{{ __('Menunggu integrasi perangkat fisik') }}</strong>.</p>
-                        <p class="text-xs text-yellow-600 mt-2">{{ __('Flag: ') }} <code>{{ config('jelantahsync.hardware.calibration_enabled') ? 'on' : 'off' }}</code></p>
-                        <button disabled class="mt-3 px-3 py-1 text-xs border border-gray-300 rounded text-gray-500 cursor-not-allowed">
-                            {{ __('Mulai Kalibrasi') }}
-                        </button>
+                    <x-data-list class="py-2" :items="[
+                        __('Sumber data') => $this->sourceLabel(),
+                        __('Protokol') => $device->protocol,
+                        __('Status operasional') => __('label.lifecycle')[$device->status] ?? $device->status,
+                        __('Volume saat ini') => $state['liter'].' '.__('dari').' '.Format::liter($device->tank_capacity_l, 0),
+                        __('Firmware') => $device->firmware_version,
+                        __('Kekuatan sinyal') => $device->rssi_last === null ? null : $device->rssi_last.' dBm',
+                        __('Data menunggu kirim') => $device->last_queue_len,
+                    ]" />
+                    <div class="grid gap-2 border-t border-slate-200 p-3 sm:grid-cols-2">
+                        <x-button variant="secondary" :href="route('devices.sync-log', $device->id)" wire:navigate><x-icon name="history" class="h-4 w-4" />{{ __('Log Sync') }}</x-button>
+                        <x-button variant="secondary" :href="route('anomalies.index', ['cari' => $device->code])" wire:navigate><x-icon name="alert" class="h-4 w-4" />{{ __('Anomali') }}</x-button>
+                        @if ($admin)
+                            <x-button variant="danger" wire:click="rotateKey" wire:confirm="{{ __('Rotasi kunci perangkat? Kunci lama langsung tidak berlaku.') }}" class="sm:col-span-2">{{ __('Rotasi Kunci Perangkat') }}</x-button>
+                        @endif
                     </div>
                 @else
-                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
-                        <p class="text-sm text-yellow-800">{{ __('Tombol perintah belum tersedia. ') }}<strong>{{ __('Menunggu integrasi perangkat fisik') }}</strong>.</p>
-                        <p class="text-xs text-yellow-600 mt-2">{{ __('Flag: ') }} <code>{{ config('jelantahsync.hardware.commands_enabled') ? 'on' : 'off' }}</code></p>
-                        <button disabled class="mt-3 px-3 py-1 text-xs border border-gray-300 rounded text-gray-500 cursor-not-allowed">
-                            {{ __('Kirim Perintah') }}
-                        </button>
-                    </div>
+                    @php($kalibrasi = $activeTab === 'kalibrasi')
+                    <x-empty :icon="$kalibrasi ? 'layers' : 'device'" :title="__('Menunggu integrasi perangkat fisik')">
+                        <p>{{ $kalibrasi ? __('Kalibrasi sensor bisa dijalankan setelah mesin fisik terhubung.') : __('Perintah jarak jauh bisa dikirim setelah mesin fisik terhubung.') }}</p>
+                        <x-button variant="secondary" disabled class="mt-4">{{ $kalibrasi ? __('Mulai Kalibrasi') : __('Kirim Perintah') }}</x-button>
+                    </x-empty>
                 @endif
             </div>
-        </div>
+        </section>
     </div>
-</div>
-
-<script>
-(function () {
-    // Saat pindah halaman lewat menu, <script src> tidak ditunggu, jadi Chart.js dimuat dari sini.
-    if (window.Chart) return gambar();
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js';
-    s.onload = gambar;
-    document.head.append(s);
-
-    function gambar() {
-    const ctx = document.getElementById('levelChart')?.getContext('2d');
-    if (! ctx) return;
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: @js($chartLabels),
-            datasets: [{
-                label: '{{ __('Level %') }}',
-                data: @js($chartData),
-                borderColor: '#2563eb',
-                backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 3,
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: { min: 0, max: 100, title: { display: true, text: 'Level %' } },
-                x: { title: { display: true, text: 'Tanggal' } }
-            },
-            plugins: { legend: { display: false } }
-        }
-    });
-    }
-})();
-</script>
+</x-page>
 </div>

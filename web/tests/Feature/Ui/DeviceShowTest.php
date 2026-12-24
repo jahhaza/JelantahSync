@@ -24,13 +24,27 @@ it('menampilkan detail mesin dengan chart dan badge sumber', function () {
         ->assertSee('Level Tangki 7 Hari');
 });
 
+it('grafik 7 hari memakai rata-rata per hari WIB dan menandai hari tanpa data', function () {
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-24T03:00:00Z'));
+    $user = User::where('email', 'admin@jelantahsync.test')->first();
+    $device = Device::first();
+    \App\Models\Telemetry::where('device_id', $device->id)->delete();
+    // 23 Des 18.00 UTC sudah 24 Des di WIB.
+    foreach ([['2026-12-23T18:00:00Z', 40], ['2026-12-24T01:00:00Z', 60], ['2026-12-17T10:00:00Z', 90]] as [$ts, $pct]) {
+        \App\Models\Telemetry::create(['device_id' => $device->id, 'device_ts' => $ts, 'level_cm' => 1, 'level_pct' => $pct]);
+    }
+
+    Livewire::actingAs($user)->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
+        ->assertViewHas('days', fn ($d) => count($d) === 7 && $d[0] === ['18 Des', null] && $d[6][0] === '24 Des' && (float) $d[6][1] === 50.0);
+});
+
 it('tab kalibrasi menampilkan pesan menunggu integrasi dan aksi nonaktif', function () {
     $user = User::where('email', 'admin@jelantahsync.test')->first();
     $user->update(['email_verified_at' => now()]);
     $device = Device::first();
     Livewire::actingAs($user)
         ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
-        ->call('setTab', 'kalibrasi')
+        ->set('activeTab', 'kalibrasi')
         ->assertSee('Menunggu integrasi perangkat fisik')
         ->assertSee('disabled');
 });
@@ -41,7 +55,7 @@ it('tab perintah menampilkan pesan menunggu integrasi dan aksi nonaktif', functi
     $device = Device::first();
     Livewire::actingAs($user)
         ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])
-        ->call('setTab', 'perintah')
+        ->set('activeTab', 'perintah')
         ->assertSee('Menunggu integrasi perangkat fisik')
         ->assertSee('disabled');
 });
