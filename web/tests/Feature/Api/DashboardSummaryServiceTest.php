@@ -145,3 +145,11 @@ it('membatasi SWK dan mesin operator ke penugasan, admin melihat semua', functio
         ->and(Device::query()->visibleTo($operator)->count())->toBe(5)
         ->and(Device::query()->visibleTo($admin)->count())->toBe(48);
 });
+
+it('menghitung minggu anomali menurut WIB: Minggu 18.00 UTC sudah Senin di Surabaya', function () {
+    $deviceId = DB::table('devices')->where('code', 'JS-SWK-001')->value('id');
+    DB::table('deposits')->insert(['device_id' => $deviceId, 'device_ts' => '2026-12-22 05:00:00+00', 'weight_g' => 900, 'volume_ml' => 1000, 'accepted' => true]);
+    DB::table('anomalies')->insert(['code' => 'AUTH_FAIL', 'device_id' => $deviceId, 'status' => 'terbuka', 'created_at' => '2026-12-20 18:00:00']);
+
+    expect((int) DB::table('swk_metrics_weekly')->where('week', '2026-12-21')->value('anomaly_count'))->toBe(1);
+});
