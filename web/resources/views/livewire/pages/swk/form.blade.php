@@ -1,120 +1,59 @@
 <div>
-<div class="py-6">
-    <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ $isEdit ? __('Ubah SWK') : __('Tambah SWK') }}
-            </h2>
-        </div>
-        <form wire:submit.prevent="save" class="space-y-6">
-            <div class="bg-white shadow sm:rounded-lg p-6">
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <x-input-label for="code" :value="__('Kode SWK')" />
-                        <x-text-input wire:model="code" id="code" type="text" required class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('code')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="name" :value="__('Nama SWK')" />
-                        <x-text-input wire:model="name" id="name" type="text" required class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
-                    </div>
-                    <div class="sm:col-span-2">
-                        <x-input-label for="address" :value="__('Alamat')" />
-                        <x-text-input wire:model="address" id="address" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('address')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="district" :value="__('Distrik')" />
-                        <x-text-input wire:model="district" id="district" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('district')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="active_stalls" :value="__('Aktif Stalls')" />
-                        <x-text-input wire:model="active_stalls" id="active_stalls" type="number" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('active_stalls')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="open_hours" :value="__('Jam Buka')" />
-                        <x-text-input wire:model="open_hours" id="open_hours" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('open_hours')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="signal_quality" :value="__('Kualitas Sinyal')" />
-                        <x-text-input wire:model="signal_quality" id="signal_quality" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('signal_quality')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="data_source" :value="__('Sumber Data')" />
-                        <x-text-input wire:model="data_source" id="data_source" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('data_source')" class="mt-2" />
-                    </div>
-                    <div class="sm:col-span-2 flex items-center gap-2">
-                        <input type="checkbox" wire:model="is_active" id="is_active" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
-                        <x-input-label for="is_active" :value="__('Aktif')" />
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pilih koordinat di peta -->
-            <div class="bg-white shadow sm:rounded-lg p-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">{{ __('Pilih koordinat di peta') }}</h3>
-                <div id="swk-map" style="height: 340px; width: 100%; border: 1px solid #ddd; border-radius: 8px;"></div>
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 mt-3">
-                    <div>
-                        <x-input-label for="lat" :value="__('Latitude (klik peta untuk isi)')" />
-                        <x-text-input wire:model.lazy="lat" id="lat" type="number" step="any" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('lat')" class="mt-2" />
-                    </div>
-                    <div>
-                        <x-input-label for="lng" :value="__('Longitude (klik peta untuk isi)')" />
-                        <x-text-input wire:model.lazy="lng" id="lng" type="number" step="any" class="block mt-1 w-full" />
-                        <x-input-error :messages="$errors->get('lng')" class="mt-2" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex justify-end">
-                <x-primary-button>
-                    {{ $isEdit ? __('Simpan perubahan') : __('Simpan') }}
-                </x-primary-button>
-            </div>
-        </form>
-    </div>
-</div>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<x-form-page :title="$isEdit ? __('Ubah SWK') : __('Tambah SWK')" :back="route('swk.index')" :edit="$isEdit">
+    <x-field name="code" :label="__('Kode SWK')" wajib />
+    <x-field name="name" :label="__('Nama SWK')" wajib />
+    <x-field name="address" :label="__('Alamat')" class="sm:col-span-2" />
+    <x-field name="district" :label="__('Kecamatan')" />
+    <x-field name="active_stalls" :label="__('Lapak aktif')" type="number" min="0" />
+    <x-field name="open_hours" :label="__('Jam Buka')" :hint="__('Contoh 16:00-23:00')" />
+    <x-field name="signal_quality" :label="__('Kualitas Sinyal')" />
+    <x-field name="data_source" :label="__('Sumber Data')" />
+    <x-switch wire:model="is_active" :label="__('Aktif')" class="sm:mt-6" />
+
+    <div class="sm:col-span-2">
+        <h2>{{ __('Lokasi') }}</h2>
+        <p class="text-sm text-slate-600">{{ __('Klik peta untuk mengisi koordinat, atau ketik langsung.') }}</p>
+        <div wire:ignore id="peta-lokasi" class="isolate mt-2 grid h-80 place-items-center overflow-hidden rounded-lg border border-slate-300 bg-slate-100 text-sm text-slate-600">{{ __('Memuat peta...') }}</div>
+    </div>
+    <x-field name="lat" :label="__('Latitude')" type="number" step="any" wajib />
+    <x-field name="lng" :label="__('Longitude')" type="number" step="any" wajib />
+</x-form-page>
 <script>
-    (function () {
-        const map = L.map('swk-map').setView([-7.2575, 112.7521], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19,
-        }).addTo(map);
+    (() => {
+        const el = document.getElementById('peta-lokasi');
+        const lat = document.getElementById('lat');
+        const lng = document.getElementById('lng');
 
-        const latInput = document.getElementById('lat');
-        const lngInput = document.getElementById('lng');
-        const initLat = latInput ? parseFloat(latInput.value) : null;
-        const initLng = lngInput ? parseFloat(lngInput.value) : null;
-        let marker = null;
-
-        if (initLat && initLng) {
-            map.setView([initLat, initLng], 15);
-            marker = L.marker([initLat, initLng]).addTo(map);
+        function render() {
+            if (! el.isConnected) return; // sudah pindah halaman selagi mengunduh
+            el.textContent = '';
+            el.classList.remove('grid');
+            const awal = [@js($swk?->lat), @js($swk?->lng)];
+            const ada = awal[0] !== null && awal[1] !== null;
+            const map = L.map(el).setView(ada ? awal : [-7.2575, 112.7521], ada ? 15 : 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+            let titik = null;
+            const pasang = (p) => { titik ? titik.setLatLng(p) : titik = L.circleMarker(p, { radius: 9, color: '#fff', weight: 3, fillColor: '#183262', fillOpacity: 1 }).addTo(map); };
+            if (ada) pasang(awal);
+            map.on('click', ({ latlng }) => {
+                pasang(latlng);
+                map.panTo(latlng);
+                // Event input supaya wire:model ikut menerima nilainya.
+                [[lat, latlng.lat], [lng, latlng.lng]].forEach(([i, n]) => { i.value = n.toFixed(6); i.dispatchEvent(new Event('input', { bubbles: true })); });
+            });
+            [lat, lng].forEach((i) => i.addEventListener('change', () => {
+                const p = [parseFloat(lat.value), parseFloat(lng.value)];
+                if (p.every(Number.isFinite)) { pasang(p); map.panTo(p); }
+            }));
         }
 
-        map.on('click', function (e) {
-            latInput.value = e.latlng.lat.toFixed(6);
-            lngInput.value = e.latlng.lng.toFixed(6);
-            if (marker) {
-                marker.setLatLng(e.latlng);
-            } else {
-                marker = L.marker(e.latlng).addTo(map);
-            }
-            map.panTo(e.latlng);
-        });
+        if (window.L) return render();
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        s.onload = render;
+        s.onerror = () => { el.textContent = @js(__('Peta gagal dimuat. Ketik koordinatnya di bawah.')); };
+        document.head.append(s);
     })();
 </script>
 </div>
