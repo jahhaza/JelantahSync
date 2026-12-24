@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
+use App\Support\Format;
 use App\Models\Vendor;
 use App\Services\PointRedemptionService;
 use Livewire\Attributes\Layout;
@@ -11,9 +13,10 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class VendorShow extends Component
 {
+    use SortsAndPaginates;
+
     public $vendor;
     public int $balance = 0;
-    public array $ledger = [];
 
     public string $points = '';
     public string $ref = '';
@@ -33,16 +36,7 @@ class VendorShow extends Component
 
     public function load(PointRedemptionService $service): void
     {
-        $tz = config('jelantahsync.timezone.display');
         $this->balance = $service->balance($this->vendor);
-        $this->ledger = $this->vendor->ledger()->orderByDesc('id')->limit(50)->get()
-            ->map(fn ($row) => [
-                'id' => $row->id,
-                'created_at' => $row->created_at?->copy()->timezone($tz)->format('d M Y H:i'),
-                'delta' => (int) $row->delta,
-                'reason' => $row->reason,
-                'ref' => $row->ref,
-            ])->toArray();
     }
 
     public function redeem(PointRedemptionService $service): void
@@ -64,11 +58,23 @@ class VendorShow extends Component
 
     public function render()
     {
+        $columns = [
+            'alasan' => ['label' => __('Keterangan')],
+            'poin' => ['label' => __('Poin'), 'num' => true],
+            'waktu' => ['label' => __('Waktu'), 'num' => true],
+        ];
+        $rows = $this->vendor->ledger()->orderByDesc('id')->limit(50)->get()->toBase()
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'ref' => $row->ref,
+                'waktu' => Format::waktu($row->created_at),
+                'urut' => ['alasan' => __('label.points')[$row->reason] ?? $row->reason, 'poin' => (int) $row->delta, 'waktu' => $row->created_at?->timestamp],
+            ]);
+
         return view('livewire.pages.vendors.show', [
-            'vendor' => $this->vendor,
-            'balance' => $this->balance,
-            'ledger' => $this->ledger,
+            'columns' => $columns,
+            'rows' => $this->table($rows, $columns),
             'canRedeem' => auth()->user()->can('redeem', $this->vendor),
-        ]);
+        ])->title($this->vendor->code);
     }
 }
