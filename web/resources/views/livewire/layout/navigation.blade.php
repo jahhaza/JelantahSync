@@ -107,7 +107,7 @@ new class extends Component
         <div class="menu-bingkai"><div class="flex h-full flex-col">
         <div class="menu-tip shrink-0" x-bind="tip">
             <a href="{{ route('dashboard') }}" wire:navigate class="flex h-[72px] items-center overflow-hidden px-[22px] focus-visible:-outline-offset-2">
-                <x-application-logo id="menu" class="h-9 w-auto" />
+                <x-application-logo id="menu" arus class="h-9 w-auto" />
             </a>
             <div class="menu-melayang" aria-hidden="true"><div class="panel ml-3 whitespace-nowrap px-3 py-2 text-sm font-medium text-navy-950">JelantahSync</div></div>
         </div>

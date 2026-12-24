@@ -90,3 +90,9 @@ document.addEventListener('livewire:navigated', () => {
     }
     asal = null;
 });
+
+// Menu digambar ulang tiap pindah halaman; gelombang logo melanjutkan posisinya, tidak mulai dari awal.
+const arus = () => document.querySelector('.logo-arus')?.getAnimations()[0];
+let mulaiArus = null;
+document.addEventListener('livewire:navigating', () => { mulaiArus = arus()?.startTime ?? null; });
+document.addEventListener('livewire:navigated', () => { if (mulaiArus !== null && arus()) arus().startTime = mulaiArus; });

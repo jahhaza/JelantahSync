@@ -106,3 +106,11 @@ it('tiap event berhasil punya kabar di layar, dan halaman galat berbahasa Indone
 
     $this->get('/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
 });
+
+// Gelombang logo hanya di menu, dan id potongannya tidak boleh kembar.
+it('logo menu mengalir, logo login diam', function () {
+    $this->get('/login')->assertOk()->assertDontSee('logo-arus');
+    $html = $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->getContent();
+    preg_match_all('/ id="((?:tetes|gelombang)-[^"]+)"/', $html, $id);
+    expect(substr_count($html, 'class="logo-arus'))->toBe(1)->and($id[1])->toBe(array_unique($id[1]))->toContain('tetes-menu');
+});

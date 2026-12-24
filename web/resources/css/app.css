@@ -32,6 +32,12 @@
     html:not(.siap) [data-masuk] { opacity: 0; animation: tampil 1ms 800ms forwards; }
 }
 
+/* Gelombang logo di menu: geser satu periode, yaitu separuh lebar gambarnya. Dimatikan dengan membuang atribut arus pada <x-application-logo> di navigation.blade.php. */
+@keyframes arus { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+    .logo-arus { animation: arus 4s linear infinite; }
+}
+
 /* Pembuka halaman tamu, sekali, selesai dalam 1,2 detik: simbol menyatu, gelombang dan garis jejak tergambar, tulisan, lalu form. Hanya opacity dan transform, jadi form tetap bisa diisi. */
 @keyframes putar-kuning { from { opacity: 0; transform: rotate(-150deg); } }
 @keyframes putar-biru { from { opacity: 0; transform: rotate(150deg); } }
