@@ -99,6 +99,7 @@ class OfftakerIndex extends Component
         $service->delete($offtaker);
 
         $this->cancel();
+        $this->dispatch('offtaker-deleted');
     }
 
     public function render()

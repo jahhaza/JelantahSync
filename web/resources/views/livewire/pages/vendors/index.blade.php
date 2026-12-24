@@ -39,7 +39,7 @@
                                 <a href="{{ route('vendors.show', $v->id) }}" wire:navigate class="menu-item"><x-icon name="user" class="h-4 w-4" />{{ __('Lihat detail') }}</a>
                                 @if ($admin)
                                     <a href="{{ route('vendors.edit', $v->id) }}" wire:navigate class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</a>
-                                    <button type="button" wire:click="destroy({{ $v->id }})" wire:confirm="{{ __('Hapus pedagang') }} {{ $v->code }}?" class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                    <button type="button" wire:click="destroy({{ $v->id }})" data-yakin="{{ __('Hapus pedagang') }} {{ $v->code }}?" data-yakin-isi="{{ __('Riwayat dan saldo poinnya ikut terhapus dan tidak bisa dikembalikan. Setoran yang sudah tercatat tetap ada, tanpa nama pedagang.') }}" data-yakin-tombol="{{ __('Hapus pedagang') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
                                 @endif
                             </x-row-menu>
                         </td>

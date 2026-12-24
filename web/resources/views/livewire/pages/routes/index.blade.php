@@ -6,7 +6,7 @@
 <div>
 <x-page :title="__('Rencana Angkut')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
     @if (auth()->user()->isAdmin())
-        <div data-masuk class="mb-4 flex justify-end"><x-button wire:click="create" :wire:confirm="$hariIni ? __('Hari ini sudah ada').' '.$hariIni.' '.__('rencana angkut. Buat lagi? Collector akan memakai yang terbaru.') : null" wire:loading.attr="disabled"><x-icon name="plus" class="h-4 w-4" /><span wire:loading.remove wire:target="create">{{ __('Buat rencana') }}</span><span wire:loading wire:target="create">{{ __('Menghitung rute...') }}</span></x-button></div>
+        <div data-masuk class="mb-4 flex justify-end"><x-button wire:click="create" :data-yakin="$hariIni ? __('Buat rencana lagi?') : null" :data-yakin-isi="$hariIni ? __('Hari ini sudah ada').' '.$hariIni.' '.__('rencana angkut. Collector akan memakai yang terbaru.') : null" :data-yakin-tombol="$hariIni ? __('Buat rencana') : null" wire:loading.attr="disabled"><x-icon name="plus" class="h-4 w-4" /><span wire:loading.remove wire:target="create">{{ __('Buat rencana') }}</span><span wire:loading wire:target="create">{{ __('Menghitung rute...') }}</span></x-button></div>
     @endif
 
     <div data-masuk class="card">

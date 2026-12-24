@@ -58,7 +58,7 @@
                                     </x-button>
                                 @endif
                                 @if ($s['status'] === 'planned' && $canConfirm)
-                                    <x-button variant="secondary" wire:click="confirmManual({{ $s['id'] }})" wire:loading.attr="disabled" wire:confirm="{{ __('Catat pengambilan manual untuk') }} {{ $s['swk_name'] ?? $s['device_code'] }}?" class="min-h-[52px] w-full">
+                                    <x-button variant="secondary" wire:click="confirmManual({{ $s['id'] }})" wire:loading.attr="disabled" data-yakin="{{ __('Catat pengambilan manual?') }}" data-yakin-isi="{{ $s['swk_name'] ?? $s['device_code'] }}, {{ Format::liter($s['load_l']) }}. {{ __('Catatan ini akan ditinjau admin sebagai anomali rendah.') }}" data-yakin-tombol="{{ __('Catat pengambilan') }}" class="min-h-[52px] w-full">
                                         <x-icon name="check" /><span wire:loading.remove wire:target="confirmManual({{ $s['id'] }})">{{ __('Konfirmasi Pengambilan Manual') }}</span><span wire:loading wire:target="confirmManual({{ $s['id'] }})">{{ __('Menyimpan...') }}</span>
                                     </x-button>
                                 @endif

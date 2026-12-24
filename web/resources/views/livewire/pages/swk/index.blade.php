@@ -39,7 +39,7 @@
                             <td class="cell-menu num">
                                 <x-row-menu id="menu-swk-{{ $s->id }}" :label="__('Aksi untuk').' '.$s->code">
                                     <a href="{{ route('swk.edit', $s->id) }}" wire:navigate class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</a>
-                                    <button type="button" wire:click="destroy({{ $s->id }})" wire:confirm="{{ __('Hapus SWK') }} {{ $s->code }}?" class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                    <button type="button" wire:click="destroy({{ $s->id }})" data-yakin="{{ __('Hapus SWK') }} {{ $s->code }}?" data-yakin-isi="{{ __('SWK yang masih punya mesin atau pedagang tidak bisa dihapus.') }}" data-yakin-tombol="{{ __('Hapus SWK') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
                                 </x-row-menu>
                             </td>
                         @endif

@@ -29,6 +29,7 @@
         </main>
 
         @if (auth()->user()?->role !== 'collector')<x-pesan-berhasil />@endif
+        <x-konfirmasi />
         <x-galat-muat>{{ __('Data gagal dimuat, yang tampil adalah data terakhir. Periksa koneksi, lalu muat ulang.') }}</x-galat-muat>
     </body>
 </html>

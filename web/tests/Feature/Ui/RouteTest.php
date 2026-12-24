@@ -135,8 +135,8 @@ it('rencana yang melebihi kapasitas kendaraan menyebut jumlah perjalanan minimal
 
 it('membuat rencana kedua di hari yang sama minta konfirmasi dulu', function () {
     $admin = routeUser('admin@jelantahsync.test');
-    actingAs($admin)->get('/routes')->assertDontSee('wire:confirm', false);
+    actingAs($admin)->get('/routes')->assertDontSee('data-yakin=', false);
 
     routeWithStops($admin->id, now()->timezone(config('jelantahsync.timezone.display'))->toDateString());
-    actingAs($admin)->get('/routes')->assertSee('Hari ini sudah ada 1 rencana angkut');
+    actingAs($admin)->get('/routes')->assertSee('data-yakin=', false)->assertSee('Hari ini sudah ada 1 rencana angkut');
 });

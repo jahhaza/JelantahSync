@@ -14,7 +14,7 @@
     <div data-masuk class="mb-4">
         <x-filters :placeholder="__('Cari kode batch')" :active="$search !== '' || $status !== ''">
             @if (auth()->user()->isAdmin())
-                <x-slot name="aksi"><x-button wire:click="create" :disabled="! $siap->jumlah" wire:confirm="{{ __('Buat batch dari') }} {{ Format::angka($siap->jumlah) }} {{ __('pengangkutan') }} ({{ Format::liter($siap->liter, 0) }})?" wire:loading.attr="disabled"><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Buat batch') }}</span></x-button></x-slot>
+                <x-slot name="aksi"><x-button wire:click="create" :disabled="! $siap->jumlah" data-yakin="{{ __('Buat batch sekarang?') }}" data-yakin-isi="{{ Format::angka($siap->jumlah) }} {{ __('pengangkutan') }} ({{ Format::liter($siap->liter, 0) }}) {{ __('digabung menjadi satu batch.') }}" data-yakin-tombol="{{ __('Buat batch') }}" wire:loading.attr="disabled"><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Buat batch') }}</span></x-button></x-slot>
             @endif
             <x-filter model="status" :label="__('Status')" :options="$filters['status']" lebar="lg:w-44" />
         </x-filters>

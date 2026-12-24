@@ -44,7 +44,7 @@
                                 <a href="{{ route('devices.sync-log', $d->id) }}" wire:navigate class="menu-item"><x-icon name="history" class="h-4 w-4" />{{ __('Log Sync') }}</a>
                                 @if ($admin)
                                     <a href="{{ route('devices.edit', $d->id) }}" wire:navigate class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</a>
-                                    <button type="button" wire:click="destroy({{ $d->id }})" wire:confirm="{{ __('Hapus mesin') }} {{ $d->code }}?" class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                    <button type="button" wire:click="destroy({{ $d->id }})" data-yakin="{{ __('Hapus mesin') }} {{ $d->code }}?" data-yakin-isi="{{ __('Mesin yang sudah pernah mengirim data atau masuk rencana angkut tidak bisa dihapus. Ubah status operasionalnya kalau mesin tidak dipakai lagi.') }}" data-yakin-tombol="{{ __('Hapus mesin') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
                                 @endif
                             </x-row-menu>
                         </td>

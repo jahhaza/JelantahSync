@@ -82,6 +82,7 @@ return [
         'card-saved' => 'Kartu tersimpan',
         'device-deleted' => 'Mesin dihapus',
         'device-saved' => 'Mesin tersimpan',
+        'offtaker-deleted' => 'Offtaker dihapus',
         'offtaker-saved' => 'Offtaker tersimpan',
         'points-redeemed' => 'Penukaran poin tercatat',
         'swk-deleted' => 'SWK dihapus',

@@ -36,7 +36,7 @@
                             <td class="cell-menu num">
                                 <x-row-menu id="menu-kartu-{{ $r['id'] }}" :label="__('Aksi untuk').' '.$r['urut']['uid']">
                                     <a href="{{ route('cards.edit', $r['id']) }}" wire:navigate class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</a>
-                                    <button type="button" wire:click="destroy({{ $r['id'] }})" wire:confirm="{{ __('Hapus kartu') }} {{ $r['urut']['uid'] }}?" class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                    <button type="button" wire:click="destroy({{ $r['id'] }})" data-yakin="{{ __('Hapus kartu') }} {{ $r['urut']['uid'] }}?" data-yakin-isi="{{ __('Kartu harus didaftarkan ulang kalau ingin dipakai lagi.') }}" data-yakin-tombol="{{ __('Hapus kartu') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
                                 </x-row-menu>
                             </td>
                         @endif

@@ -33,7 +33,7 @@
                         <td class="cell-menu num">
                             <x-row-menu id="menu-offtaker-{{ $r['id'] }}" :label="__('Aksi untuk').' '.$r['urut']['nama']">
                                 <button type="button" wire:click="edit({{ $r['id'] }})" class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</button>
-                                <button type="button" wire:click="destroy({{ $r['id'] }})" wire:confirm="{{ __('Hapus offtaker') }} {{ $r['urut']['nama'] }}?" class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                <button type="button" wire:click="destroy({{ $r['id'] }})" data-yakin="{{ __('Hapus offtaker') }} {{ $r['urut']['nama'] }}?" data-yakin-isi="{{ __('Offtaker yang sudah dipakai penjualan tidak bisa dihapus.') }}" data-yakin-tombol="{{ __('Hapus offtaker') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
                             </x-row-menu>
                         </td>
                     </tr>
