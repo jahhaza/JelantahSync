@@ -9,6 +9,7 @@ use App\Models\RouteStop;
 use App\Models\Telemetry;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -80,31 +81,33 @@ class RoutePlanService
 
         $plan = $payload['stops'] === [] ? $this->fallback($payload, 'Tidak ada mesin yang memenuhi ambang angkut.') : $this->optimize($payload);
 
-        $route = Route::create([
-            'date' => $date->copy()->timezone(config('jelantahsync.timezone.display'))->toDateString(),
-            'status' => 'planned',
-            'total_distance_m' => $plan['total_distance_m'],
-            'baseline_distance_m' => $plan['baseline_distance_m'],
-            'saving_pct' => $plan['saving_pct'],
-            'matrix_source' => $plan['matrix_source'],
-            'warnings' => $plan['warnings'],
-            'created_by' => $createdBy,
-        ]);
-
-        $ordered = collect($plan['order'])->map(fn ($id) => $candidates->firstWhere('device.id', (int) $id))->filter();
-
-        foreach ($ordered->values() as $i => $stop) {
-            RouteStop::create([
-                'route_id' => $route->id,
-                'device_id' => $stop['device']->id,
-                'sequence' => $i + 1,
-                'predicted_level_pct' => $stop['level_pct'],
-                'load_l' => $stop['load_l'],
+        return DB::transaction(function () use ($date, $createdBy, $candidates, $plan) {
+            $route = Route::create([
+                'date' => $date->copy()->timezone(config('jelantahsync.timezone.display'))->toDateString(),
                 'status' => 'planned',
+                'total_distance_m' => $plan['total_distance_m'],
+                'baseline_distance_m' => $plan['baseline_distance_m'],
+                'saving_pct' => $plan['saving_pct'],
+                'matrix_source' => $plan['matrix_source'],
+                'warnings' => $plan['warnings'],
+                'created_by' => $createdBy,
             ]);
-        }
 
-        return $route->refresh();
+            $ordered = collect($plan['order'])->map(fn ($id) => $candidates->firstWhere('device.id', (int) $id))->filter();
+
+            foreach ($ordered->values() as $i => $stop) {
+                RouteStop::create([
+                    'route_id' => $route->id,
+                    'device_id' => $stop['device']->id,
+                    'sequence' => $i + 1,
+                    'predicted_level_pct' => $stop['level_pct'],
+                    'load_l' => $stop['load_l'],
+                    'status' => 'planned',
+                ]);
+            }
+
+            return $route->refresh();
+        });
     }
 
     /** @return array<string, mixed> */
