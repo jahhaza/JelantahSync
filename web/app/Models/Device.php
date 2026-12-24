@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Device extends Model
 {
+    /** Sumber yang datanya simulasi (PRD FR-26). */
+    public const SIMULATED = ['simulator', 'wokwi'];
+
     /** Badge sumber data (PRD FR-26); is_simulated hanya untuk simulator/wokwi. */
     public const SOURCES = [
         'simulator' => 'SIMULASI',

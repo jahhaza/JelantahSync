@@ -22,7 +22,7 @@ it('admin dan operator mengunduh CSV dataset, collector ditolak', function () {
 
     $op = p1User('operator@jelantahsync.test');
     $res = actingAs($op)->get('/exports/swk-metrics')->assertStatus(200);
-    expect($res->streamedContent())->toContain('swk_code');
+    expect($res->streamedContent())->toContain('Kode SWK');
 
     actingAs($op)->get('/exports/tidak-ada')->assertStatus(404);
     actingAs(p1User('collector@jelantahsync.test'))->get('/exports/deposits')->assertStatus(403);

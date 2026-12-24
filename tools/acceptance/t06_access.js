@@ -34,7 +34,7 @@ async (page) => {
     }
     if (role === 'operator') {
       const csv = await page.evaluate(async (u) => (await fetch(u)).text(), B + '/exports/deposits');
-      const swks = [...new Set(csv.trim().split('\n').slice(1).map(l => l.split(',')[2]))].sort();
+      const swks = [...new Set(csv.trim().split('\n').slice(1).map(l => l.split(';')[2]))].sort();
       results.push({ role, route: 'isi /exports/deposits', expected: 'SWK-001..005', got: swks.join(' ') });
     }
   }

@@ -26,6 +26,7 @@ class MonthlyReportService
         $perSwk = DB::table('deposits')
             ->join('devices', 'devices.id', '=', 'deposits.device_id')
             ->join('swk', 'swk.id', '=', 'devices.swk_id')
+            ->leftJoin('device_events as e', 'e.id', '=', 'deposits.event_id')
             ->whereBetween('deposits.device_ts', [$start, $end])
             ->when($swkIds !== null, fn ($q) => $q->whereIn('devices.swk_id', $swkIds))
             ->groupBy('swk.id', 'swk.code', 'swk.name')
@@ -33,6 +34,7 @@ class MonthlyReportService
             ->selectRaw('coalesce(sum(deposits.volume_ml) filter (where deposits.accepted), 0) / 1000.0 as volume_l')
             ->selectRaw('count(distinct deposits.vendor_id) filter (where deposits.vendor_id is not null) as active_vendors')
             ->selectRaw('count(*) filter (where not deposits.accepted) as rejected_deposits')
+            ->selectRaw("bool_or(coalesce(e.is_simulated, devices.source in ('simulator', 'wokwi'))) as is_simulated")
             ->orderBy('swk.code')
             ->get()
             ->keyBy('swk_id');
@@ -50,6 +52,8 @@ class MonthlyReportService
                 'swk_code' => $row->swk_code,
                 'swk_name' => $row->swk_name,
                 'volume_l' => round($volume, 2),
+                'volume_l_exact' => $volume, // untuk CSV: jumlah barisnya harus sama dengan total
+                'is_simulated' => (bool) $row->is_simulated,
                 'active_vendors' => (int) $row->active_vendors,
                 'rejected_deposits' => (int) $row->rejected_deposits,
                 'sold_l' => round((float) ($soldBySwk[$row->swk_id] ?? 0), 2),
@@ -91,7 +95,8 @@ class MonthlyReportService
                 'volume_l' => round((float) $perSwk->sum(fn ($row) => (float) $row->volume_l), 2),
                 'sold_l' => round(array_sum($soldBySwk), 2),
                 'rejected_deposits' => (int) $perSwk->sum('rejected_deposits'),
-                'estimated_value' => round((float) $perSwk->sum(fn ($row) => (float) $row->volume_l) * $price, 2),
+                // Jumlah baris yang tampil (rupiah bulat), supaya sama dengan penjumlahan di Excel.
+                'estimated_value' => (float) $swkRows->sum(fn ($row) => round($row['estimated_value'])),
             ],
         ];
     }
