@@ -33,7 +33,7 @@ it('menampilkan peta dashboard untuk admin', function () {
     actingAs(verifiedUser('admin@jelantahsync.test'))->get('/dashboard')
         ->assertStatus(200)
         ->assertSee('Ringkasan SWK')
-        ->assertSee('leaflet');
+        ->assertSee('muatPeta', false)->assertDontSee('unpkg.com', false);
 });
 
 it('menampilkan tautan Rencana Angkut di dashboard collector', function () {

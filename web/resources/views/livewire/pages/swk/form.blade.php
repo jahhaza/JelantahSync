@@ -1,5 +1,4 @@
 <div>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <x-form-page :title="$isEdit ? __('Ubah SWK') : __('Tambah SWK')" :back="route('swk.index')" :edit="$isEdit">
     <x-field name="code" :label="__('Kode SWK')" wajib />
     <x-field name="name" :label="__('Nama SWK')" wajib />
@@ -48,12 +47,10 @@
             }));
         }
 
-        if (window.L) return render();
-        const s = document.createElement('script');
-        s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        s.onload = render;
-        s.onerror = () => { el.textContent = @js(__('Peta gagal dimuat. Ketik koordinatnya di bawah.')); };
-        document.head.append(s);
+        const mulai = () => muatPeta().then(render, () => { el.textContent = @js(__('Peta gagal dimuat. Ketik koordinatnya di bawah.')); });
+        // Saat halaman dimuat penuh, app.js baru berjalan setelah skrip ini.
+        if (window.muatPeta) mulai();
+        else addEventListener('DOMContentLoaded', mulai, { once: true });
     })();
 </script>
 </div>

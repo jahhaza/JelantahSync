@@ -22,8 +22,7 @@
             'items' => $pickups->take(5)->map(fn ($i) => [
                 'nama' => $nama($byDevice->get($i['device_id']), $i['device_code']),
                 'ket' => $i['device_code'].', '.(($f = $fullAt->get($i['device_id'])) ? __('penuh').' '.$f : Format::liter($i['load_l'])),
-                'nilai' => Format::persen($i['level_pct']), 'url' => $i['url'],
-                'tangki' => [$i['level_pct'], $byDevice->get($i['device_id'])['status'] ?? 'offline'],
+                'isi' => (float) $i['level_pct'], 'url' => $i['url'],
             ]),
             'semua' => [route('devices.index', ['urut' => 'isi', 'arah' => 'desc']), __('Lihat semua mesin')],
         ],
@@ -44,8 +43,6 @@
     $warna = ['green' => 'bg-status-green', 'yellow' => 'bg-status-yellow', 'red' => 'bg-status-red', 'offline' => 'bg-status-offline'];
 @endphp
 <div wire:poll.30s>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-
 <x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('D, j M')" fill>
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan SWK')" :items="array_filter([
@@ -139,12 +136,11 @@
                         @forelse ($list['items'] as $item)
                             <li wire:key="{{ $key }}-{{ $loop->index }}">
                                 <a href="{{ $item['url'] }}" wire:navigate class="group flex h-14 items-center gap-4 px-4 py-2 transition-colors hover:bg-navy-50 focus-visible:-outline-offset-2">
-                                    @isset($item['tangki'])<x-tangki :pct="$item['tangki'][0]" :status="$item['tangki'][1]" />@endisset
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold text-slate-900">{!! $item['nama'] !!}</span>
                                         <span class="block truncate text-xs text-slate-600" title="{{ $item['ket'] }}">{{ $item['ket'] }}</span>
                                     </span>
-                                    <span class="whitespace-nowrap text-sm font-semibold text-navy-950">{{ $item['nilai'] }}</span>
+                                    @isset($item['isi'])<x-isi-tangki :pct="$item['isi']" class="text-sm" />@else<span class="whitespace-nowrap text-sm font-semibold text-navy-950">{{ $item['nilai'] }}</span>@endisset
                                     <x-icon name="next" class="h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-navy-800" />
                                 </a>
                             </li>
@@ -265,15 +261,10 @@
                 map.fitBounds(layer.getBounds(), { paddingTopLeft: [kiri() + 24, 24], paddingBottomRight: [64, kiri() ? 80 : 24], animate: false });
             }
 
-            // Saat pindah halaman lewat menu, <script src> tidak ditunggu, jadi Leaflet dimuat dari sini.
-            if (window.L) render();
-            else {
-                const s = document.createElement('script');
-                s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-                s.onload = render;
-                s.onerror = () => { if (document.getElementById('peta-gagal')) { tampil('peta-memuat', false); tampil('peta-gagal', true); } };
-                document.head.append(s);
-            }
+            const mulai = () => muatPeta().then(render, () => { if (document.getElementById('peta-gagal')) { tampil('peta-memuat', false); tampil('peta-gagal', true); } });
+            // Saat halaman dimuat penuh, app.js baru berjalan setelah skrip ini.
+            if (window.muatPeta) mulai();
+            else addEventListener('DOMContentLoaded', mulai, { once: true });
 
             function boot() { Livewire.hook('morphed', render); }
             if (window.Livewire) boot();
