@@ -42,16 +42,15 @@ class SwkMetrics extends Component
             ->when($allowed !== null, fn ($rows) => $rows->whereIn('swk_code', $allowed));
 
         $filtered = $all
-            ->when($this->week !== '', fn ($rows) => $rows->where('week', $this->week))
-            ->when(trim($this->search) !== '', fn ($rows) => $rows->filter(
-                fn ($row) => str_contains(mb_strtolower("$row->swk_code $row->swk_name"), mb_strtolower(trim($this->search)))
-            ))
+            ->filter(fn ($row) => $this->matches($row->swk_code, $row->swk_name))
             ->map(fn ($row) => [
                 'swk_code' => $row->swk_code,
                 'swk_name' => $row->swk_name,
                 'week' => (string) $row->week,
+                'saring' => ['week' => (string) $row->week],
                 'urut' => [
-                    'swk' => $row->swk_code,
+                    'swk' => $row->swk_name,
+                    'kode' => $row->swk_code,
                     'minggu' => (string) $row->week,
                     'liter' => (float) $row->volume_l,
                     'pedagang' => (int) $row->active_vendors,
@@ -62,6 +61,7 @@ class SwkMetrics extends Component
 
         $columns = [
             'swk' => ['label' => __('SWK')],
+            'kode' => ['label' => __('Kode SWK')],
             'minggu' => ['label' => __('Minggu'), 'num' => true],
             'liter' => ['label' => __('Terkumpul'), 'num' => true],
             'pedagang' => ['label' => __('Pedagang aktif'), 'num' => true],
@@ -69,11 +69,14 @@ class SwkMetrics extends Component
             'anomali' => ['label' => __('Anomali'), 'num' => true],
         ];
 
+        $weeks = $all->pluck('week')->unique()->mapWithKeys(fn ($w) => [(string) $w => Format::minggu(Carbon::parse($w))]);
+
         return view('livewire.pages.metrics.index', [
             'total' => $all->count(),
             'columns' => $columns,
-            'rows' => $this->table($filtered, $columns),
-            'weeks' => $all->pluck('week')->unique()->mapWithKeys(fn ($w) => [(string) $w => Format::minggu(Carbon::parse($w))]),
+            'rows' => $this->table($this->saring($filtered), $columns),
+            'weeks' => $weeks,
+            'filters' => ['week' => $this->pilihanDari($filtered, 'week', $weeks)],
             'simulasi' => Device::query()->visibleTo(auth()->user())->whereIn('source', ['simulator', 'wokwi'])->exists(),
         ])->title('Metrik SWK');
     }
