@@ -118,7 +118,7 @@ it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', fun
 
 it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana sesuai hak akses', function () {
     $isi = fn (string $email) => preg_replace('/\s+/', ' ', strip_tags(preg_replace(['#<script.*?</script>#s', '/</'], ['', ' <'], actingAs(verifiedUser($email))->get('/dashboard')->assertOk()
-        ->assertDontSee('Mesin merah')->assertDontSee('Unduh CSV')->assertDontSee('Sertakan data simulasi')->getContent())));
+        ->assertDontSee('Mesin merah')->assertDontSee('Segera penuh')->assertDontSee('Unduh CSV')->assertDontSee('Sertakan data simulasi')->getContent())));
 
     $admin = $isi('admin@jelantahsync.test');
     $angkut = count(app(\App\Services\RecommendationService::class)->daily()['pickup_today']);

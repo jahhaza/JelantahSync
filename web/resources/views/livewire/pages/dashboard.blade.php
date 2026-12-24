@@ -37,17 +37,6 @@
             ]),
             'semua' => [route('anomalies.index'), __('Tinjau semua anomali')],
         ],
-        'penuh' => [
-            'tab' => [__('Segera penuh'), count($recommendations['full_in_24h'])],
-            'catatan' => __('Dalam 24 jam'),
-            'kosong' => __('Belum ada prediksi penuh dalam 24 jam.'),
-            'items' => collect($recommendations['full_in_24h'])->take(5)->map(fn ($i) => [
-                'nama' => $nama($byDevice->get($i['device_id']), $i['device_code']),
-                'ket' => $i['device_code'].', '.__('kini').' '.Format::persen($i['level_pct']),
-                'nilai' => $fullAt->get($i['device_id']), 'url' => $i['url'],
-            ]),
-            'semua' => [route('devices.index', ['urut' => 'penuh']), __('Lihat semua mesin')],
-        ],
     ];
     [$hijau, $merah] = [config('jelantahsync.thresholds.green_max'), config('jelantahsync.thresholds.yellow_max')];
     $batas = ['red' => "≥ $merah%", 'yellow' => $hijau.'–'.($merah - 1).'%', 'green' => "< $hijau%", 'offline' => '> '.config('jelantahsync.thresholds.offline_hours').' '.__('jam')];
