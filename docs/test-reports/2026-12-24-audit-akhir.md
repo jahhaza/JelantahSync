@@ -6,7 +6,7 @@ Branch `redesign-ui`, titik awal tag `sebelum-audit` (`386830d`). Instruksinya d
 
 Aplikasi layak dipakai untuk demo. Tidak ada kebocoran hak akses, dan angka di layar sama dengan database. Tiga dari empat temuan kritis dan 9 dari 11 temuan sedang sudah diperbaiki.
 
-- **Yang paling perlu perhatian (K1):** klaim "5 dari 5 jenis kecurangan terdeteksi" tidak boleh dipakai di proposal untuk pengambilan liar. Buktinya tidak sah, dan inilah sebab utama ke-48 mesin selalu punya anomali tinggi. Perbaikannya mengubah aturan anomali, jadi menunggu keputusan pemilik.
+- **Yang paling perlu perhatian (K1):** klaim "5 dari 5 jenis kecurangan terdeteksi" tidak boleh dipakai di proposal untuk pengambilan liar. Buktinya tidak sah: 48 anomali "level turun tanpa pengurasan" di data demo adalah alarm palsu. Perbaikannya mengubah aturan anomali, jadi menunggu keputusan pemilik.
 - **Perpindahan halaman lambat:** penyebab utamanya server lokal membuka koneksi database baru di tiap permintaan. Setelah diperbaiki, pindah menu rata-rata turun dari 307 menjadi 219 ms, dan dashboard dari 518 menjadi 314 ms.
 - **Tes otomatis web:** 248 tes, 246 lulus, 2 dilewati. Sebelumnya 230 tes, 228 lulus.
 - **PRD:** 36 dari 41 FR P0 sudah penuh, 5 sebagian. Untuk P1, 6 dari 11 sudah dan 5 belum.
@@ -155,7 +155,7 @@ Skor `/impeccable audit`: aksesibilitas 3, performa 3, tema 4, responsif 4, kons
 2. **Simulator membuat pengambilan liar terbalik.** `level_cm` adalah jarak sensor ke permukaan minyak. Skenario `wild_take` mengurangi angka itu, sehingga tangki justru lebih penuh. Dalam 100 percobaan, 100 kali tangki lebih penuh.
 3. **Setoran bercampur air** muncul karena simulator membuat sekitar 5% setoran berair, dan tiap mesin hanya punya satu pedagang. Tiga penolakan dalam 7 hari jadi mudah tercapai. Aturannya bekerja sesuai PRD, tetapi data simulasinya terlalu padat.
 
-**Usulan:** ubah `>` menjadi `>=` pada `AnomalyService::levelDropNoDrain`, balik tanda di `wild_take`, lalu ulangi T-03 dan isi ulang data demo. Belum saya lakukan karena mengubah aturan anomali.
+**Usulan:** ubah `>` menjadi `>=` pada `AnomalyService::levelDropNoDrain`, balik tanda di `wild_take`, lalu ulangi T-03 dan isi ulang data demo. Belum saya lakukan karena mengubah aturan anomali. Setelah itu pun, 47 mesin masih punya anomali tinggi dari setoran bercampur air, kecuali kepadatan data simulasinya diturunkan.
 
 ## 6. Kesesuaian PRD
 
