@@ -10,6 +10,7 @@ use App\Models\Telemetry;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /** FR-62/FR-63: pencocokan drain ke stop rencana + konfirmasi manual. */
 class PickupService
@@ -34,12 +35,23 @@ class PickupService
 
     /**
      * FR-63: konfirmasi manual oleh collector (cadangan bila event drain hilang).
-     * Volume dari input, atau estimasi dari telemetri terakhir.
+     * Volume dari input, atau estimasi dari telemetri terakhir. Titik yang sudah diangkut
+     * tidak dicatat dua kali: kiriman ganda mendapat catatan yang sudah ada.
      */
     public function confirmManual(Device $device, ?float $volumeL = null, ?User $collector = null, ?RouteStop $stop = null): Pickup
     {
         $stop ??= $this->matchRouteStop($device, Carbon::now());
 
+        return DB::transaction(function () use ($device, $volumeL, $collector, $stop) {
+            $stop = $stop ? RouteStop::query()->lockForUpdate()->find($stop->id) : null;
+            $recorded = $stop?->status === 'picked_up' ? Pickup::query()->where('route_stop_id', $stop->id)->first() : null;
+
+            return $recorded ?? $this->recordManual($device, $volumeL, $collector, $stop);
+        });
+    }
+
+    private function recordManual(Device $device, ?float $volumeL, ?User $collector, ?RouteStop $stop): Pickup
+    {
         if ($volumeL === null) {
             $levelPct = (float) (Telemetry::query()
                 ->where('device_id', $device->id)
