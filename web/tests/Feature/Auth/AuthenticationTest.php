@@ -8,7 +8,8 @@ test('login screen can be rendered', function () {
 
     $response
         ->assertOk()
-        ->assertSeeVolt('pages.auth.login');
+        ->assertSeeVolt('pages.auth.login')
+        ->assertSee(['Tampilkan kata sandi', 'Sembunyikan kata sandi']);
 });
 
 test('users can authenticate using the login screen', function (string $role) {

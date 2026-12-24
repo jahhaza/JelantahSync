@@ -20,6 +20,8 @@
 }
 
 [x-cloak], [hidden] { display: none !important; }
+/* Edge punya tombol mata sendiri; cukup satu. */
+::-ms-reveal { display: none; }
 
 /* Satu standar gerak, semuanya ease-out: 250 ms, kecuali panel dropdown yang buka 150 ms dan tutup 100 ms. Indikator memuat berputar terus, jadi dikecualikan. */
 :root { --ease: cubic-bezier(0, 0, 0.2, 1); --gerak: 250ms var(--ease); }

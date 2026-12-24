@@ -13,7 +13,14 @@
             <input id="{{ $id }}" name="{{ $id }}" type="{{ $type }}" @if ($sandi) x-bind:type="lihat ? 'text' : 'password'" @endif aria-describedby="{{ $ket }}" aria-invalid="{{ $galat ? 'true' : 'false' }}" @if ($wajib) aria-required="true" @endif
                    {{ $attributes->except(['class', 'wire:key'])->merge(['wire:model' => $name]) }} class="field w-full {{ $sandi ? '!pr-12' : '' }}" />
             @if ($sandi)
-                <button type="button" x-on:click="lihat = ! lihat" x-bind:aria-pressed="lihat" aria-pressed="false" aria-label="{{ __('Tampilkan kata sandi') }}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 focus-visible:-outline-offset-2 aria-pressed:text-navy-600"><x-icon name="eye" /></button>
+                {{-- Area klik 44 px walau kotaknya 40 px. Latar hover tembus pandang supaya terlihat juga di atas biru isian otomatis browser. --}}
+                <button type="button" x-on:click="lihat = ! lihat" x-data="{ get teks() { return this.lihat ? @js(__('Sembunyikan kata sandi')) : @js(__('Tampilkan kata sandi')) } }"
+                        x-bind:aria-label="teks" x-bind:title="teks" aria-label="{{ __('Tampilkan kata sandi') }}" title="{{ __('Tampilkan kata sandi') }}" aria-controls="{{ $id }}"
+                        class="group absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-navy-800 focus-visible:-outline-offset-4">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-[inherit] transition-colors group-hover:bg-navy-800/10 group-active:bg-navy-800/20">
+                        <x-icon name="eye" class="h-6 w-6" x-show="! lihat" /><x-icon name="eye-off" class="h-6 w-6" x-show="lihat" x-cloak />
+                    </span>
+                </button>
             @endif
         </div>
     @else
