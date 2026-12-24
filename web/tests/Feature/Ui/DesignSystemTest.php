@@ -9,25 +9,18 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-// Halaman yang belum dirombak. Hapus barisnya begitu halaman memakai komponen bersama; daftar ini harus habis.
-const BELUM_DIROMBAK = [
-    'anomalies/index', 'audit-logs/index', 'batches/index', 'batches/show', 'card/form', 'card/index', 'collector/home',
-    'device/form', 'device/show', 'device/sync-log', 'offtakers/index', 'recommendations/index', 'reports/monthly',
-    'routes/index', 'routes/show', 'swk/form', 'swk/index', 'vendors/form', 'vendors/index', 'vendors/show',
-];
-
-it('halaman yang sudah dirombak hanya memakai komponen dan skala design system', function () {
+it('semua halaman hanya memakai komponen dan skala design system', function () {
     $root = resource_path('views/livewire/pages');
     $checked = 0;
     foreach (\Illuminate\Support\Facades\File::allFiles($root) as $file) {
         $page = str_replace(['\\', '.blade.php'], ['/', ''], $file->getRelativePathname());
-        if (in_array($page, BELUM_DIROMBAK, true) || str_starts_with($page, 'auth/')) {
+        if (str_starts_with($page, 'auth/')) {
             continue;
         }
         $html = $file->getContents();
         $checked++;
 
-        expect(str_contains($html, '<x-page'))->toBeTrue($page);
+        expect((bool) preg_match('/<x-(form-)?page/', $html))->toBeTrue($page);
         expect($html)
             // 4 ukuran teks: xs, sm, base, xl
             ->not->toMatch('/\btext-(lg|[2-9]xl|\[)/', $page)
@@ -35,7 +28,7 @@ it('halaman yang sudah dirombak hanya memakai komponen dan skala design system',
             ->not->toMatch('/\b(p|m|gap|space)[trblxy]?(-[xy])?-(\d+\.5|5|7|9|10|11|\[)/', $page)
             ->not->toMatch('/<table|<select|font-mono|number_format|<button[^>]*class="btn/', $page);
     }
-    expect($checked)->toBeGreaterThan(2);
+    expect($checked)->toBeGreaterThan(20);
 });
 
 it('semua gerak memakai satu durasi: bawaan 250 ms', function () {
