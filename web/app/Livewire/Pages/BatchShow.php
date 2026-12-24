@@ -83,6 +83,7 @@ class BatchShow extends Component
     {
         $columns = [
             'mesin' => ['label' => __('Mesin')],
+            'swk' => ['label' => __('Kode SWK')],
             'diangkut' => ['label' => __('Diangkut'), 'num' => true],
             'volume' => ['label' => __('Volume'), 'num' => true],
             'setoran' => ['label' => __('Setoran'), 'num' => true],
@@ -90,6 +91,7 @@ class BatchShow extends Component
         ];
         $rows = collect($this->chain)->map(fn (array $r) => $r + ['urut' => [
             'mesin' => $r['device_code'],
+            'swk' => $r['swk_code'],
             'diangkut' => $r['drained_at'],
             'volume' => $r['volume_l'],
             'setoran' => $r['deposits_count'],

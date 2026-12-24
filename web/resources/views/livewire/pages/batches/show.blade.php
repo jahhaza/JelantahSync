@@ -19,7 +19,7 @@
         <section data-masuk class="card">
             <div class="card-head">
                 <div>
-                    <h2>{{ __('Rantai Batch') }}</h2>
+                    <h2>{{ __('Rantai batch') }}</h2>
                     <p class="text-xs text-slate-600">{{ __('Asal minyak: mesin, setoran, dan pedagang penyetornya') }}</p>
                 </div>
             </div>
@@ -28,7 +28,7 @@
                     ['users', __('Pedagang'), Format::angka($chain->pluck('vendor_codes')->flatten()->unique()->count())],
                     ['device', __('Mesin'), Format::angka($chain->unique('device_code')->count())],
                     ['truck', __('Pengangkutan'), Format::angka($chain->count())],
-                    ['building', __('Pembeli'), $sale['offtaker'] ?? __('Belum dijual')],
+                    ['building', __('Offtaker'), $sale['offtaker'] ?? __('Belum dijual')],
                 ] as [$ikon, $tahap, $isi])
                     <li class="flex items-center gap-3 rounded-lg bg-slate-100 px-3 py-2">
                         <x-icon :name="$ikon" class="h-5 w-5 text-navy-700" />
@@ -43,14 +43,15 @@
             @if ($rows->isEmpty())
                 <x-empty icon="truck" :title="__('Batch belum berisi pengangkutan.')">{{ __('Pengangkutan masuk ke batch saat batch dibuat.') }}</x-empty>
             @else
-                <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Rantai Batch')">
+                <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Rantai batch')">
                     @foreach ($rows as $r)
-                        <tr wire:key="angkut-{{ $r['pickup_id'] }}">
-                            <x-cell-title :title="$r['device_code']" :code="$r['swk_code']" />
+                        <tr class="baris" wire:key="angkut-{{ $r['pickup_id'] }}">
+                            <x-cell-title :title="$r['device_code']" />
+                            <td data-label="{{ __('Kode SWK') }}">{{ $r['swk_code'] }}</td>
                             <td class="num" data-label="{{ __('Diangkut') }}">{{ Format::waktu(\Illuminate\Support\Carbon::parse($r['drained_at'])) }}</td>
                             <td class="num" data-label="{{ __('Volume') }}">{{ Format::liter($r['volume_l']) }}</td>
                             <td class="num" data-label="{{ __('Setoran') }}">{{ $r['deposits_count'] }}</td>
-                            <td class="cell-wide" data-label="{{ __('Pedagang') }}">{{ implode(', ', $r['vendor_codes']) ?: '-' }}</td>
+                            <td class="cell-susut" data-label="{{ __('Pedagang') }}" title="{{ implode(', ', $r['vendor_codes']) }}">{{ implode(', ', $r['vendor_codes']) ?: '-' }}</td>
                         </tr>
                     @endforeach
                 </x-table>
@@ -59,7 +60,7 @@
         </section>
 
         <section data-masuk class="card">
-            <div class="card-head"><h2>{{ __('Penjualan Batch') }}</h2></div>
+            <div class="card-head"><h2>{{ __('Penjualan batch') }}</h2></div>
             @if ($sale)
                 <x-data-list class="py-2" :items="[
                     __('Offtaker') => $sale['offtaker'],
@@ -74,8 +75,10 @@
                     <x-field name="offtakerId" :label="__('Offtaker')" wajib><x-select wire:model="offtakerId" :label="__('Offtaker')" :all="__('Pilih offtaker')" :options="collect($offtakers)->pluck('name', 'id')" /></x-field>
                     <x-field name="pricePerL" :label="__('Harga per liter (Rp)')" type="number" step="0.01" min="0" wajib />
                     <x-field name="soldAt" :label="__('Tanggal jual')" type="datetime-local" :hint="__('Kosongkan untuk memakai waktu sekarang.')" />
+                    {{-- Isian tanggal mengikuti bahasa browser, jadi hasilnya ditulis ulang dalam Bahasa Indonesia. --}}
+                    <p x-data x-show="$wire.soldAt" x-cloak aria-live="polite" class="!mt-1 text-xs text-slate-600">{{ __('Tercatat') }}: <span x-text="$wire.soldAt && new Date($wire.soldAt).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' }) + ' WIB'"></span></p>
                     <x-field name="docNo" :label="__('No. dokumen')" />
-                    <x-button type="submit" wire:loading.attr="disabled" class="w-full">{{ __('Jual Batch') }}</x-button>
+                    <x-button type="submit" wire:loading.attr="disabled" class="w-full">{{ __('Jual batch') }}</x-button>
                 </form>
             @else
                 <p class="p-4 text-sm text-slate-600">{{ __('Batch belum dijual.') }}</p>
