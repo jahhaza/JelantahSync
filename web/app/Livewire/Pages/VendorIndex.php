@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
+use Livewire\Attributes\Url;
 use App\Models\Vendor;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -9,12 +11,17 @@ use Livewire\Attributes\Layout;
 #[Layout('layouts.app')]
 class VendorIndex extends Component
 {
-    public array $vendors = [];
+    use SortsAndPaginates;
+
+    #[Url(as: 'cari', except: '')]
+    public string $search = '';
+
+    #[Url(except: '')]
+    public string $swk = '';
 
     public function mount(): void
     {
         $this->authorize('viewAny', Vendor::class);
-        $this->load();
     }
 
     protected function accessibleQuery()
@@ -26,20 +33,10 @@ class VendorIndex extends Component
         return $q;
     }
 
-    public function load(): void
+    public function resetFilters(): void
     {
-        $this->vendors = $this->accessibleQuery()
-            ->orderBy('code')
-            ->get()
-            ->map(fn ($v) => [
-                'id' => $v->id,
-                'code' => $v->code,
-                'swk_code' => $v->swk?->code,
-                'stall_no' => $v->stall_no,
-                'food_type' => $v->food_type,
-                'is_active' => (bool) $v->is_active,
-            ])
-            ->toArray();
+        $this->reset('search', 'swk');
+        $this->resetPage();
     }
 
     public function destroy(int $id): void
@@ -47,12 +44,30 @@ class VendorIndex extends Component
         $vendor = $this->accessibleQuery()->findOrFail($id);
         $this->authorize('delete', $vendor);
         $vendor->delete();
-        $this->load();
         $this->dispatch('vendor-deleted');
     }
 
     public function render()
     {
-        return view('livewire.pages.vendors.index', ['vendors' => $this->vendors]);
+        $all = $this->accessibleQuery()->orderBy('code')->get();
+        $rows = $all
+            ->when($this->swk !== '', fn ($c) => $c->where('swk_id', $this->swk))
+            ->filter(fn (Vendor $v) => $this->matches($v->code, $v->stall_no, $v->food_type, $v->swk?->code, $v->swk?->name))
+            ->toBase()
+            ->map(fn (Vendor $v) => ['vendor' => $v, 'urut' => ['kode' => $v->code, 'swk' => $v->swk?->code, 'lapak' => $v->stall_no]]);
+
+        $columns = [
+            'kode' => ['label' => __('Pedagang')],
+            'swk' => ['label' => __('SWK')],
+            'lapak' => ['label' => __('No. lapak')],
+            'aksi' => ['label' => __('Aksi'), 'sort' => false],
+        ];
+
+        return view('livewire.pages.vendors.index', [
+            'total' => $all->count(),
+            'columns' => $columns,
+            'rows' => $this->table($rows, $columns),
+            'swks' => $all->pluck('swk')->filter()->unique('id')->sortBy('code')->mapWithKeys(fn ($s) => [$s->id => $s->code.' '.$s->name]),
+        ])->title('Pedagang');
     }
 }
