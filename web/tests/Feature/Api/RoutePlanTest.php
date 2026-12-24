@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use App\Models\Device;
 use App\Models\Prediction;
 use App\Models\Telemetry;
@@ -99,4 +100,11 @@ it('tidak memasukkan mesin yang level terakhirnya di bawah ambang dan tanpa pred
 
     expect($route->stops)->toHaveCount(0);
     Http::assertNothingSent();
+});
+
+it('memilih kandidat dengan satu query, berapa pun jumlah mesinnya', function () {
+    DB::enableQueryLog();
+    app(RoutePlanService::class)->candidates();
+
+    expect(DB::getQueryLog())->toHaveCount(1);
 });

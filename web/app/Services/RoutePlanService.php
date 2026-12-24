@@ -31,24 +31,19 @@ class RoutePlanService
             ->join('swk', 'swk.id', '=', 'devices.swk_id')
             ->select('devices.*')
             ->selectRaw('ST_Y(swk.location::geometry) as lat, ST_X(swk.location::geometry) as lng')
+            ->addSelect([
+                'level_now' => Telemetry::query()->select('level_pct')->whereColumn('device_id', 'devices.id')->orderByDesc('device_ts')->orderByDesc('id')->limit(1),
+                'full_at' => Prediction::query()->select('full_at')->whereColumn('device_id', 'devices.id')->orderByDesc('id')->limit(1),
+            ])
             ->orderBy('devices.id')
             ->get();
 
         return $devices->map(function (Device $device) use ($now, $threshold, $horizon) {
-            $level = (float) (Telemetry::query()
-                ->where('device_id', $device->id)
-                ->orderByDesc('device_ts')
-                ->orderByDesc('id')
-                ->value('level_pct') ?? 0);
-
-            $fullAt = Prediction::query()
-                ->where('device_id', $device->id)
-                ->orderByDesc('id')
-                ->value('full_at');
+            $level = (float) $device->level_now;
 
             // full_at null tidak masuk daftar "penuh dalam 24 jam".
-            $fullSoon = $fullAt !== null
-                && Carbon::parse($fullAt)->between($now, $horizon);
+            $fullSoon = $device->full_at !== null
+                && Carbon::parse($device->full_at)->between($now, $horizon);
 
             if (! $fullSoon && $level < $threshold) {
                 return null;
