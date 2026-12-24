@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Pages;
 
-use Livewire\WithPagination;
+use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Support\Format;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -13,7 +14,7 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AuditLogIndex extends Component
 {
-    use WithPagination;
+    use SortsAndPaginates;
 
     public string $userId = '';
     public string $action = '';
@@ -21,19 +22,9 @@ class AuditLogIndex extends Component
     public string $from = '';
     public string $to = '';
 
-    public array $users = [];
-    public array $actions = [];
-
-    public function mount(AuditLogService $service): void
+    public function mount(): void
     {
         $this->authorize('viewAny', AuditLog::class);
-        $this->users = User::query()->orderBy('name')->get()->mapWithKeys(fn (User $u) => [$u->id => $u->name.' ('.__('label.role.'.$u->role).')'])->all();
-        $this->actions = $service->actions()->mapWithKeys(fn ($a) => [$a => $a])->all();
-    }
-
-    public function updated(): void
-    {
-        $this->resetPage();
     }
 
     public function resetFilters(): void
@@ -44,9 +35,18 @@ class AuditLogIndex extends Component
 
     public function render(AuditLogService $service)
     {
+        $filters = ['user_id' => $this->userId, 'action' => $this->action, 'q' => $this->search, 'from' => $this->from, 'to' => $this->to];
+        $aksi = $service->actions()->mapWithKeys(fn (string $a) => [$a => Format::aksi($a)])->sort();
+        $pengguna = User::query()->whereIn('id', AuditLog::query()->select('user_id'))->orderBy('name')->get()
+            ->mapWithKeys(fn (User $u) => [$u->id => $u->name]);
+
         return view('livewire.pages.audit-logs.index', [
-            'rows' => $service->search(['user_id' => $this->userId, 'action' => $this->action, 'q' => $this->search, 'from' => $this->from, 'to' => $this->to], 20),
-            'columns' => collect(['aksi_log' => __('Aksi'), 'pengguna' => __('Pengguna'), 'detail' => __('Detail'), 'ip' => __('IP'), 'waktu' => __('Waktu')])
+            'rows' => $service->search($filters, $this->perPage()),
+            'filters' => [
+                'userId' => $this->pilihan('userId', $service->counts(['user_id' => ''] + $filters, 'user_id'), $pengguna),
+                'action' => $this->pilihan('action', $service->counts(['action' => ''] + $filters, 'action'), $aksi),
+            ],
+            'columns' => collect(['kejadian' => __('Kejadian'), 'nomor' => __('Nomor data'), 'detail' => __('Rincian'), 'pengguna' => __('Pengguna'), 'peran' => __('Peran'), 'ip' => __('IP'), 'waktu' => __('Waktu')])
                 ->map(fn ($label, $key) => ['label' => $label, 'sort' => false, 'num' => $key === 'waktu'])->all(),
         ])->title('Audit Log');
     }

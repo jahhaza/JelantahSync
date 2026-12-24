@@ -1,25 +1,50 @@
+@php
+    use App\Support\Format;
+
+    $disaring = $search !== '' || $userId !== '' || $action !== '' || $from !== '' || $to !== '';
+@endphp
 <div>
-<x-page :title="__('Audit Log')" :subtitle="__('Jejak perubahan data dan akses yang ditolak, waktu dalam WIB')">
-    @php($disaring = $search !== '' || $userId !== '' || $action !== '' || $from !== '' || $to !== '')
-    <div data-masuk class="card">
-        <x-filters :placeholder="__('Cari aksi, detail, pengguna')" :active="$disaring">
-            <x-select wire:model.live="userId" :label="__('Pengguna')" :all="__('Semua pengguna')" :options="$users" class="lg:w-44" />
-            <x-select wire:model.live="action" :label="__('Aksi')" :all="__('Semua aksi')" :options="$actions" class="lg:w-36" />
+<x-page :title="__('Audit Log')">
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="__('Cari isi atau pengguna')" :active="$disaring">
+            <x-filter model="action" :label="__('Kejadian')" :options="$filters['action']" lebar="lg:w-56" />
+            <x-filter model="userId" :label="__('Pengguna')" :options="$filters['userId']" lebar="lg:w-56" />
             <x-date-range />
         </x-filters>
+    </div>
 
+    <div data-masuk class="card" x-data="{ buka: null, klik(e, id) { if (! e.target.closest('a, [popover], button:not([aria-controls])') && getSelection().isCollapsed) this.buka = this.buka === id ? null : id } }">
         @if ($rows->isEmpty())
-            <x-empty icon="history" :title="__('Tidak ada log.')">{{ $disaring ? __('Ubah kata kunci atau hapus filter untuk melihat log lain.') : __('Perubahan data dan akses yang ditolak akan tercatat di sini.') }}</x-empty>
+            @if ($disaring)
+                <x-empty :title="__('Tidak ada log yang cocok')">
+                    <p>{{ __('Ubah kata kunci atau hapus filter untuk melihat log lain.') }}</p>
+                    <x-button wire:click="resetFilters" class="mt-4">{{ __('Hapus filter') }}</x-button>
+                </x-empty>
+            @else
+                <x-empty icon="history" :title="__('Tidak ada log.')">{{ __('Perubahan data dan akses yang ditolak akan tercatat di sini.') }}</x-empty>
+            @endif
         @else
             <x-table :columns="$columns" :label="__('Audit Log')">
                 @foreach ($rows as $log)
-                    @php($detail = collect($log->detail)->map(fn ($v, $k) => $k.': '.(is_string($v) ? $v : json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)))->implode(', ') ?: '-')
-                    <tr wire:key="log-{{ $log->id }}">
-                        <x-cell-title :title="$log->action" :code="$log->subject_type ? class_basename($log->subject_type).' #'.$log->subject_id : __('Tanpa subjek')" />
-                        <td data-label="{{ __('Pengguna') }}">{{ $log->user?->name ?? '-' }}<span class="block text-xs text-slate-600">{{ $log->user ? __('label.role.'.$log->user->role) : '' }}</span></td>
-                        <td class="cell-wide text-xs text-slate-600 [overflow-wrap:anywhere] lg:max-w-md" data-label="{{ __('Detail') }}">@if (mb_strlen($detail) > 200)<details><summary class="cursor-pointer max-lg:min-h-[44px]">{{ Str::limit($detail, 160) }} <span class="link">{{ __('Lihat lengkap') }}</span></summary><p class="mt-2">{{ $detail }}</p></details>@else{{ $detail }}@endif</td>
+                    @php($rincian = Format::rincianAudit($log->detail))
+                    @php($ringkas = collect($rincian)->map(fn ($v, $k) => $k.': '.$v)->implode(', ') ?: '-')
+                    <tr wire:key="log-{{ $log->id }}" class="baris-buka" x-bind:data-terbuka="buka === {{ $log->id }}" x-on:click="klik($event, {{ $log->id }})">
+                        <td class="cell-title"><button type="button" aria-expanded="false" x-bind:aria-expanded="buka === {{ $log->id }}" aria-controls="rincian-{{ $log->id }}" class="judul-baris max-lg:-my-3 max-lg:py-3">{{ Format::aksi($log->action) }}</button></td>
+                        <td data-label="{{ __('Nomor data') }}">{{ $log->subject_type ? '#'.$log->subject_id : '-' }}</td>
+                        <td class="cell-wide cell-susut" data-label="{{ __('Rincian') }}">{{ \Illuminate\Support\Str::limit($ringkas, 160) }}</td>
+                        <td data-label="{{ __('Pengguna') }}">{{ $log->user?->name ?? '-' }}</td>
+                        <td data-label="{{ __('Peran') }}">{{ $log->user ? __('label.role')[$log->user->role] ?? $log->user->role : '-' }}</td>
                         <td data-label="{{ __('IP') }}">{{ $log->ip ?? '-' }}</td>
-                        <td class="num" data-label="{{ __('Waktu') }}">{{ \App\Support\Format::waktu($log->created_at) }}</td>
+                        <td class="num" data-label="{{ __('Waktu') }}">{{ Format::waktu($log->created_at) }}</td>
+                    </tr>
+                    <tr wire:key="rincian-{{ $log->id }}" id="rincian-{{ $log->id }}" x-show="buka === {{ $log->id }}" x-cloak class="baris-rincian">
+                        <td colspan="{{ count($columns) }}" class="cell-wide">
+                            <dl class="muncul grid grid-cols-2 gap-x-6 gap-y-3 py-2 lg:grid-cols-4">
+                                @foreach ([__('Kode kejadian') => $log->action] + $rincian as $teks => $nilai)
+                                    <div class="min-w-0"><dt class="text-xs text-slate-600">{{ $teks }}</dt><dd class="break-words">{{ $nilai }}</dd></div>
+                                @endforeach
+                            </dl>
+                        </td>
                     </tr>
                 @endforeach
             </x-table>
