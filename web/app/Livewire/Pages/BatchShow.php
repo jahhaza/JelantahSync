@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\Batch;
 use App\Models\Offtaker;
 use App\Models\Sale;
@@ -14,6 +15,8 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class BatchShow extends Component
 {
+    use SortsAndPaginates;
+
     public $batch;
     public array $chain = [];
     public ?array $sale = null;
@@ -44,7 +47,7 @@ class BatchShow extends Component
         $this->sale = $sale ? [
             'offtaker' => $sale->offtaker?->name,
             'price_per_l' => $sale->price_per_l,
-            'sold_at' => $sale->sold_at?->copy()->timezone($tz)->format('d M Y H:i'),
+            'sold_at' => $sale->sold_at?->copy()->timezone($tz)->translatedFormat('j M Y H.i'),
             'doc_no' => $sale->doc_no,
             'total' => round($sale->price_per_l * (float) $this->batch->volume_l, 2),
         ] : null;
@@ -78,12 +81,25 @@ class BatchShow extends Component
 
     public function render()
     {
+        $columns = [
+            'mesin' => ['label' => __('Mesin')],
+            'diangkut' => ['label' => __('Diangkut'), 'num' => true],
+            'volume' => ['label' => __('Volume'), 'num' => true],
+            'setoran' => ['label' => __('Setoran'), 'num' => true],
+            'pedagang' => ['label' => __('Pedagang')],
+        ];
+        $rows = collect($this->chain)->map(fn (array $r) => $r + ['urut' => [
+            'mesin' => $r['device_code'],
+            'diangkut' => $r['drained_at'],
+            'volume' => $r['volume_l'],
+            'setoran' => $r['deposits_count'],
+            'pedagang' => count($r['vendor_codes']),
+        ]]);
+
         return view('livewire.pages.batches.show', [
-            'batch' => $this->batch,
-            'chain' => $this->chain,
-            'sale' => $this->sale,
-            'offtakers' => $this->offtakers,
+            'columns' => $columns,
+            'rows' => $this->table($rows, $columns),
             'canSell' => auth()->user()->can('sell', $this->batch),
-        ]);
+        ])->title($this->batch->code);
     }
 }
