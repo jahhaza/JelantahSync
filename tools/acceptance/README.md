@@ -1,6 +1,6 @@
 # Skrip uji penerimaan T-01 s.d. T-09
 
-Hasil terakhir: `docs/test-reports/2026-12-23-uji-ulang.md`.
+Hasil terakhir: `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`.
 
 ## Persiapan
 1. Siapkan database bersih, lalu ekspor kunci perangkat ke luar repo:
@@ -31,6 +31,7 @@ Hasil terakhir: `docs/test-reports/2026-12-23-uji-ulang.md`.
 | Uji | Perintah |
 |---|---|
 | T-01 | `python simulator/run.py --nodes 48 --days 14 --seed 42 --offline-rate 0.2 --fraud-rate 0.05 --base-url http://127.0.0.1:8001 --keys <keys.csv> --report-dir <folder>` |
+| T-03 (awal) | `python t03_fraud.py --pasang` **sebelum T-01**, hanya di database uji. Untuk uji tanpa kecurangan, ulangi T-01 dan T-03 di database uji lain dengan `--fraud-rate 0`. |
 | T-02 | `python t02_integrity.py <keys.csv>` |
 | T-03 | `python t03_fraud.py <folder>/manifest.json` |
 | T-04 | `python t04_routes.py` |
