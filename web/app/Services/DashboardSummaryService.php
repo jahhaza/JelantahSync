@@ -34,7 +34,7 @@ class DashboardSummaryService
             ->sum('deposits.volume_ml') / 1000;
 
         $latest = $this->latestLevels($visible);
-        $red = $latest->filter(fn ($row) => (float) $row->level_pct > (float) config('jelantahsync.thresholds.yellow_max'))->count();
+        $red = $latest->filter(fn ($row) => (float) $row->level_pct >= (float) config('jelantahsync.thresholds.yellow_max'))->count();
 
         $offlineBefore = Carbon::now()->subHours((int) config('jelantahsync.thresholds.offline_hours'));
 

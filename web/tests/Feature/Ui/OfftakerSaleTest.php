@@ -57,7 +57,7 @@ it('admin mengelola offtaker (buat, ubah, hapus)', function () {
         ->call('destroy', $offtaker->id);
     expect(Offtaker::find($offtaker->id))->toBeNull();
 
-    actingAs($admin)->get('/offtakers')->assertStatus(200)->assertSee('Master Offtaker');
+    actingAs($admin)->get('/offtakers')->assertStatus(200)->assertSee('Daftar Offtaker');
 });
 
 it('menolak lat tanpa lng', function () {
@@ -81,7 +81,7 @@ it('admin menjual batch ke offtaker dan status menjadi sold', function () {
         ->set('docNo', 'INV-1')
         ->call('sell')
         ->assertHasNoErrors()
-        ->assertSee('Penjualan Batch');
+        ->assertSee('Penjualan batch');
 
     expect($batch->fresh()->status)->toBe('sold');
     expect(Sale::where('batch_id', $batch->id)->value('price_per_l'))->toBe(2100.0);
@@ -89,12 +89,12 @@ it('admin menjual batch ke offtaker dan status menjadi sold', function () {
     // Batch sudah dijual: tidak bisa dijual lagi.
     Livewire::actingAs($admin)
         ->test(\App\Livewire\Pages\BatchShow::class, ['batch' => $batch->id])
-        ->assertDontSee('Jual Batch');
+        ->assertDontSee('Jual batch');
 
     actingAs($admin)->get('/batches/'.$batch->id)->assertStatus(200)->assertSee('PT Uji')->assertSee('INV-1');
 });
 
-it('operator dan collector ditolak dari offtaker; only admin lihat tombol Jual Batch', function () {
+it('operator dan collector ditolak dari offtaker; only admin lihat tombol Jual batch', function () {
     $batch = openBatchForSale();
 
     actingAs(p1User('operator@jelantahsync.test'))->get('/offtakers')->assertStatus(403);

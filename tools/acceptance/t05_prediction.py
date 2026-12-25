@@ -3,8 +3,9 @@
 Prediksi = full_at dari POST /predict/fill atas seri sesudah drain terakhir.
 Aktual (metode laporan 19 Des) = ekstrapolasi linear laju pengisian 24 jam berikutnya (berhenti saat drain) ke 100%.
 Pembanding kedua = waktu pengangkutan berikutnya.
-Pembanding ketiga (teramati, tanpa ekstrapolasi) = waktu telemetri pertama >= 70% (ambang angkut) sesudah t,
+Pembanding ketiga (teramati, tanpa ekstrapolasi) = saat isi pertama kali tercatat >= 70% (ambang angkut) sesudah t,
 dibanding waktu 70% menurut laju model (rate_l_per_h). Tangki jarang mencapai 100% karena diangkut di ~70%.
+Isi dibaca dari telemetri DAN level sebelum drain: tangki dikuras begitu menyentuh 70%, sering di antara dua telemetri.
 """
 
 from __future__ import annotations
@@ -36,8 +37,8 @@ def main() -> int:
             future = {r["device_id"]: r for r in sql_json(f"""
                 select d.id as device_id,
                        (select min(drained_at) from pickups p where p.device_id = d.id and p.drained_at > '{iso}') as next_pickup,
-                       (select min(device_ts) from telemetry tl where tl.device_id = d.id and tl.device_ts > '{iso}' and tl.level_pct >= 70
-                           and tl.device_ts < coalesce((select min(drained_at) from pickups p where p.device_id = d.id and p.drained_at > '{iso}'), 'infinity')) as cross70,
+                       (select min(e.device_ts) from device_events e where e.device_id = d.id and e.device_ts > '{iso}' and e.ingest_status = 'accepted'
+                           and round((1 - coalesce(e.payload->>'level_cm', case when e.type = 'drain' then e.payload->>'level_before_cm' end)::numeric / d.tank_height_cm) * 100, 1) >= 70) as cross70,
                        (select coalesce(json_agg(json_build_object('ts', device_ts, 'level_pct', level_pct::float) order by device_ts), '[]'::json)
                           from telemetry tl where tl.device_id = d.id and tl.device_ts > '{iso}' and tl.device_ts <= '{end}'
                            and tl.device_ts < coalesce((select min(drained_at) from pickups p where p.device_id = d.id and p.drained_at > '{iso}'), 'infinity')) as next24

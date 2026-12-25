@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest')] class extends Component
+new #[Layout('layouts.guest', ['title' => 'Masuk'])] class extends Component
 {
     public LoginForm $form;
 
@@ -20,57 +20,23 @@ new #[Layout('layouts.guest')] class extends Component
 
         Session::regenerate();
 
-        // Redirect setelah login sesuai peran.
-        $target = match (auth()->user()->role) {
-            'admin' => route('swk.index', absolute: false),
-            default => route('dashboard', absolute: false),
-        };
-        $this->redirect($target, navigate: true);
+        // Dashboard menyesuaikan isinya dengan peran.
+        $this->redirect(route('dashboard', absolute: false), navigate: true);
     }
 }; ?>
 
-<div>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<div class="w-full max-w-sm">
+    <h1>{{ __('Masuk') }}</h1>
 
-    <form wire:submit="login">
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+    @if (session('status'))<x-notice role="status" class="mt-6">{{ session('status') }}</x-notice>@endif
+
+    <form wire:submit="login" novalidate class="mt-8 space-y-4">
+        <x-field name="form.email" id="email" :label="__('Email')" type="email" required autofocus autocomplete="username" />
+        <x-field name="form.password" id="password" :label="__('Kata sandi')" type="password" required autocomplete="current-password" />
+        <div class="flex flex-wrap items-center justify-between gap-x-4">
+            <label class="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm"><input wire:model="form.remember" id="remember" name="remember" type="checkbox" class="h-5 w-5 rounded border-slate-400 text-navy-800 focus:ring-navy-600">{{ __('Ingat saya') }}</label>
+            <a href="{{ route('password.request') }}" wire:navigate class="link flex min-h-[44px] items-center text-sm">{{ __('Lupa kata sandi?') }}</a>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input wire:model="form.password" id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember" class="inline-flex items-center">
-                <input wire:model="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}" wire:navigate>
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <x-button type="submit" wire:loading.attr="disabled" class="min-h-[52px] w-full"><span wire:loading.remove wire:target="login">{{ __('Masuk') }}</span><span wire:loading wire:target="login">{{ __('Memeriksa...') }}</span></x-button>
     </form>
 </div>

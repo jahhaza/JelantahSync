@@ -22,12 +22,14 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 ## Prasyarat
 
-- PHP ≥ 8.4 dengan ekstensi `pdo_pgsql`, `pgsql`, `intl`, `gd`, `zip`, `bcmath`, `curl`, `mbstring`, `xml` (opcache disarankan), Composer 2.
-- PostgreSQL 17 + PostGIS (`spatial_ref_sys` dikecualikan dari drop saat `migrate:fresh`).
-- Node.js 20+ (build Vite/Tailwind).
+- PHP ≥ 8.3 dengan ekstensi `pdo_pgsql`, `pgsql`, `intl`, `gd`, `zip`, `bcmath`, `curl`, `mbstring`, `xml` (opcache disarankan), Composer 2.
+- PostgreSQL 16 atau 17 + PostGIS (`spatial_ref_sys` dikecualikan dari drop saat `migrate:fresh`).
+- Node.js 22.12+ (build Vite/Tailwind).
 - Python 3.11+ untuk `analytics/` dan `simulator/` (venv terpisah).
 
 ## Menjalankan
+
+Untuk server, ikuti `docs/deploy.md`. Langkah di bawah ini untuk laptop pengembang.
 
 ```bash
 # 1. Database
@@ -59,6 +61,12 @@ cd simulator && python -m venv .venv && .venv/bin/pip install -r requirements.tx
   --base-url http://127.0.0.1:8000 --keys /tmp/keys.csv --report-dir /tmp/sim-run
 ```
 
+Sebelum demo (Windows), isi ulang database demo supaya mesin terbaca online selama 6 jam. **Perintah ini menghapus seluruh isi database yang disebut**, lalu membuat 2 rencana angkut; lamanya sekitar 8 menit:
+
+```powershell
+simulator\.venv\Scripts\python.exe tools\demo\isi_ulang.py --hapus-isi <nama DB_DATABASE di web/.env>
+```
+
 Scheduler Laravel (`php artisan schedule:work`) menjalankan job per jam: `DetectOfflineDevices` dan `RefreshPredictions` (memanggil `POST {ANALYTICS_URL}/predict/fill`, fallback regresi linear lokal).
 
 ## Pengujian
@@ -69,17 +77,17 @@ cd analytics && .venv/bin/pytest                   # prediksi + rute + stub DSS
 .venv/bin/pytest simulator                           # dari root repo: protokol, klien, model, dry-run deterministik
 ```
 
-Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-reports/`:
+Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-reports/`. Tabel ini dari `2026-12-25-uji-pengambilan-liar.md`:
 
 | Uji | Hasil |
 |---|---|
-| T-01 Keandalan sync | 53233 event/ack, 0 hilang, 0 duplikat, 0 ditolak, 275 401 (disengaja), durasi 939 s |
+| T-01 Keandalan sync | 48.570 event/ack, 0 hilang, 0 duplikat, 0 ditolak, 267 respons 401 (disengaja), durasi 559 s |
 | T-02 Integritas | 100/100 payload diubah → 401, 100/100 kunci salah → 401, 0 baris baru |
-| T-03 Anti-fraud | Semua 5 tipe skenario terdeteksi di 100% device penerimanya |
-| T-04 Optimasi rute | 10 rencana, rata-rata `saving_pct` 58,10% (OSRM) |
-| T-05 Prediksi | MAE 23,96 jam (latih 10 hari, uji 4 hari, 63 pasangan) |
-| T-06 Hak akses | 42 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
-| T-07 Performa | Peta 48 marker 0,92–1,19 s (target ≤2 s); ingest 50 event 0,94 s (target 500 ms belum tercapai di dev server) |
+| T-03 Anti-fraud | Pengambilan liar di atas ambang 15%: 64 dari 68 tertangkap (94,1%), 0 salah deteksi. Dari seluruh sisipan 64 dari 84 (76,2%). Aturan lain: lihat laporan |
+| T-04 Optimasi rute | 10 rencana, rata-rata `saving_pct` 41,07% (OSRM). Lokasi SWK masih ASUMSI |
+| T-05 Prediksi | Waktu mencapai 70%: MAE 17,66 jam, median 4,58 jam (171 pasangan). Waktu penuh: MAE 24,50 jam, median 15,34 jam |
+| T-06 Hak akses | 45 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
+| T-07 Performa | Peta 48 marker 0,58–1,02 s (target ≤2 s); ingest 50 event median 332 ms, maks 432 ms (target ≤500 ms) |
 | T-08 Wokwi | Skip (perangkat keras, di luar cakupan) |
 | T-09 DSS operasional | 100% cocok dengan query manual (4 keluaran) |
 

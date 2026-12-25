@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Batch;
-use App\Models\Deposit;
 use App\Models\Pickup;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -14,29 +13,34 @@ class BatchService
 {
     public function __construct(private readonly AuditLogService $audit) {}
 
+    /** Gabungkan semua pengangkutan yang belum dibatch. Yang kedua dari dua permintaan serentak menunggu, lalu tidak kebagian apa-apa. */
     public function createFromUnbatched(?string $code = null): Batch
     {
-        $pickups = Pickup::query()
-            ->whereNotIn('id', DB::table('batch_pickups')->select('pickup_id'))
-            ->orderBy('drained_at')
-            ->get();
+        return DB::transaction(function () use ($code) {
+            DB::statement('LOCK TABLE batch_pickups IN SHARE ROW EXCLUSIVE MODE');
 
-        $batch = Batch::create([
-            'code' => $code ?? 'BATCH-'.Carbon::now()->format('Ymd').'-'.Str::upper(Str::random(4)),
-            'volume_l' => round((float) $pickups->sum('volume_l'), 2),
-            'status' => 'open',
-        ]);
+            $pickups = Pickup::query()
+                ->whereNotIn('id', DB::table('batch_pickups')->select('pickup_id'))
+                ->orderBy('drained_at')
+                ->get();
 
-        $batch->pickups()->attach($pickups->pluck('id')->all());
+            $batch = Batch::create([
+                'code' => $code ?? 'BATCH-'.Carbon::now()->format('Ymd').'-'.Str::upper(Str::random(4)),
+                'volume_l' => round((float) $pickups->sum('volume_l'), 2),
+                'status' => 'open',
+            ]);
 
-        $this->audit->record(auth()->user(), 'batch.created', $batch, [
-            'code' => $batch->code,
-            'volume_l' => (float) $batch->volume_l,
-            'pickups_count' => $pickups->count(),
-            'pickup_ids' => $pickups->pluck('id')->values()->all(),
-        ]);
+            $batch->pickups()->attach($pickups->pluck('id')->all());
 
-        return $batch->refresh();
+            $this->audit->record(auth()->user(), 'batch.created', $batch, [
+                'code' => $batch->code,
+                'volume_l' => (float) $batch->volume_l,
+                'pickups_count' => $pickups->count(),
+                'pickup_ids' => $pickups->pluck('id')->values()->all(),
+            ]);
+
+            return $batch->refresh();
+        });
     }
 
     /**
@@ -47,24 +51,21 @@ class BatchService
      */
     public function chain(Batch $batch): array
     {
-        return $batch->pickups()->with('device.swk')->get()->map(function (Pickup $pickup) {
-            $previousDrain = Pickup::query()
-                ->where('device_id', $pickup->device_id)
-                ->where('drained_at', '<', $pickup->drained_at)
-                ->max('drained_at');
+        // Satu query untuk semua pengangkutan; satu query per pengangkutan terlalu lambat untuk batch besar.
+        $rentang = $batch->pickups()->getQuery()->select('pickups.id', 'pickups.device_id', 'pickups.drained_at')
+            ->selectRaw("coalesce((select max(x.drained_at) from pickups x where x.device_id = pickups.device_id and x.drained_at < pickups.drained_at), pickups.drained_at - interval '30 days') as sejak")
+            ->toBase();
+        $setoran = DB::query()->fromSub($rentang, 'p')
+            ->join('deposits as d', fn ($join) => $join->on('d.device_id', '=', 'p.device_id')
+                ->on('d.device_ts', '>', 'p.sejak')->on('d.device_ts', '<=', 'p.drained_at')
+                ->where('d.accepted', true))
+            ->leftJoin('vendors as v', 'v.id', '=', 'd.vendor_id')
+            ->orderBy('d.device_ts')
+            ->get(['p.id', 'v.code'])
+            ->groupBy('id');
 
-            $since = $previousDrain !== null
-                ? Carbon::parse($previousDrain)
-                : $pickup->drained_at->copy()->subDays(30);
-
-            $deposits = Deposit::query()
-                ->where('device_id', $pickup->device_id)
-                ->where('accepted', true)
-                ->where('device_ts', '>', $since)
-                ->where('device_ts', '<=', $pickup->drained_at)
-                ->with('vendor')
-                ->orderBy('device_ts')
-                ->get();
+        return $batch->pickups()->with('device.swk')->get()->map(function (Pickup $pickup) use ($setoran) {
+            $deposits = $setoran->get($pickup->id, collect());
 
             return [
                 'pickup_id' => $pickup->id,
@@ -73,7 +74,7 @@ class BatchService
                 'drained_at' => $pickup->drained_at->toIso8601ZuluString(),
                 'volume_l' => (float) $pickup->volume_l,
                 'deposits_count' => $deposits->count(),
-                'vendor_codes' => $deposits->pluck('vendor.code')->filter()->unique()->values()->all(),
+                'vendor_codes' => $deposits->pluck('code')->filter()->unique()->values()->all(),
             ];
         })->all();
     }

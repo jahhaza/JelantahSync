@@ -1,107 +1,51 @@
-<div class="py-6">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Laporan Bulanan') }}</h2>
-            <div class="flex items-end gap-3">
-                <div>
-                    <x-input-label for="month" :value="__('Bulan')" />
-                    <input type="month" wire:model.live="month" id="month" class="mt-1 border-gray-300 rounded-md text-sm" />
-                </div>
-                <a href="{{ route('exports', ['dataset' => 'monthly-report', 'month' => $month]) }}"
-                   class="px-3 py-2 bg-gray-800 text-white rounded text-xs font-semibold">CSV</a>
-            </div>
-        </div>
+@php
+    use App\Support\Format;
 
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-            <div class="bg-white shadow sm:rounded-lg p-4">
-                <p class="text-xs text-gray-500 uppercase">{{ __('Liter terkumpul') }}</p>
-                <p class="text-xl font-semibold">{{ number_format($report['totals']['volume_l'] ?? 0, 1) }} L</p>
-            </div>
-            <div class="bg-white shadow sm:rounded-lg p-4">
-                <p class="text-xs text-gray-500 uppercase">{{ __('Liter terjual') }}</p>
-                <p class="text-xl font-semibold">{{ number_format($report['totals']['sold_l'] ?? 0, 1) }} L</p>
-                @if (($report['totals']['sold_l'] ?? 0) == 0)
-                    <p class="text-xs text-gray-400">{{ __('Belum ada penjualan') }}</p>
-                @endif
-            </div>
-            <div class="bg-white shadow sm:rounded-lg p-4">
-                <p class="text-xs text-gray-500 uppercase">{{ __('Setoran ditolak') }}</p>
-                <p class="text-xl font-semibold">{{ $report['totals']['rejected_deposits'] ?? 0 }}</p>
-            </div>
-            <div class="bg-white shadow sm:rounded-lg p-4">
-                <p class="text-xs text-gray-500 uppercase">{{ __('Estimasi nilai') }}</p>
-                <p class="text-xl font-semibold">Rp {{ number_format($report['totals']['estimated_value'] ?? 0, 0, ',', '.') }}</p>
-            </div>
-        </div>
+    $t = $report['totals'];
+    $perSwk = $tab === '';
+@endphp
+<div data-gulir>
+<x-page polos :title="__('Laporan Bulanan')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+    <x-slot name="actions">
+        <x-button variant="secondary" :href="route('exports', ['dataset' => 'monthly-report', 'month' => $month])"><x-icon name="download" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Unduh CSV') }}</span></x-button>
+    </x-slot>
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-6">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Per SWK') }}</h3>
-            </div>
-            <div class="px-6 py-4 overflow-x-auto">
-                @if (empty($report['swk']))
-                    <div class="text-center py-6 text-gray-500">{{ __('Belum ada data bulan ini.') }}</div>
-                @else
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('SWK') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Liter') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Pedagang aktif') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Ditolak') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Terjual') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Estimasi nilai') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($report['swk'] as $row)
-                                <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-900">{{ $row['swk_code'] }} <span class="text-xs text-gray-500">{{ $row['swk_name'] }}</span></td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ number_format($row['volume_l'], 1) }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['active_vendors'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['rejected_deposits'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ number_format($row['sold_l'], 1) }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">Rp {{ number_format($row['estimated_value'], 0, ',', '.') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
-        </div>
+    <x-ringkasan-laporan class="mb-4" :totals="$t" :summary="$summary" :harga="$report['price_per_l']" :bulan="$months[$month]" />
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Per Pedagang') }}</h3>
-            </div>
-            <div class="px-6 py-4 overflow-x-auto">
-                @if (empty($report['vendors']))
-                    <div class="text-center py-6 text-gray-500">{{ __('Belum ada data bulan ini.') }}</div>
-                @else
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Pedagang') }}</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('SWK') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Liter') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Poin') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Ditolak') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($report['vendors'] as $row)
-                                <tr>
-                                    <td class="px-4 py-3 text-sm text-gray-900">{{ $row['vendor_code'] }} <span class="text-xs text-gray-500">{{ $row['vendor_name'] }}</span></td>
-                                    <td class="px-4 py-3 text-sm">{{ $row['swk_code'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ number_format($row['volume_l'], 1) }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['points'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['rejected_deposits'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
-        </div>
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="$perSwk ? __('Cari kode atau nama SWK') : __('Cari kode pedagang atau SWK')" :active="$search !== ''">
+            <x-filter model="month" :label="__('Bulan')" :options="$months" />
+            <x-filter model="tab" :label="__('Rincian')" :options="$rincian" />
+            @error('month')<p role="alert" class="text-sm text-red-700">{{ $message }}</p>@enderror
+            @if ($t['sold_l'] == 0)<p class="text-xs text-slate-600">{{ __('Belum ada penjualan') }}</p>@endif
+        </x-filters>
     </div>
+
+    <div data-masuk class="card">
+        @if ($rows->isEmpty())
+            <x-empty icon="report" :title="$search === '' ? __('Belum ada data bulan ini.') : __('Tidak ada baris yang cocok')">{{ $search === '' ? __('Pilih bulan lain, atau tunggu setoran pertama.') : __('Ubah kata kunci atau hapus filter.') }}</x-empty>
+        @else
+            <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="$perSwk ? __('Laporan per SWK') : __('Laporan per pedagang')">
+                @foreach ($rows as $r)
+                    @php($u = $r['urut'])
+                    <tr data-muncul class="baris" wire:key="laporan-{{ $tab }}-{{ $r['kode'] }}">
+                        <x-cell-title :title="$perSwk ? $r['nama'] : $r['kode']" />
+                        <td data-label="{{ __('Kode SWK') }}">{{ $r['swk'] }}</td>
+                        <td class="num text-kuat" data-label="{{ __('Terkumpul') }}">{{ Format::liter($u['liter']) }}</td>
+                        @if ($perSwk)
+                            <td class="num" data-label="{{ __('Pedagang aktif') }}">{{ $u['pedagang'] }}</td>
+                            <td class="num" data-label="{{ __('Setoran ditolak') }}">{{ $u['ditolak'] }}</td>
+                            <td class="num" data-label="{{ __('Terjual') }}">{{ Format::liter($u['terjual']) }}</td>
+                            <td class="num" data-label="{{ __('Estimasi nilai') }}">{{ Format::rupiah($u['nilai']) }}</td>
+                        @else
+                            <td class="num" data-label="{{ __('Poin') }}">{{ Format::angka($u['poin']) }}</td>
+                            <td class="num" data-label="{{ __('Setoran ditolak') }}">{{ $u['ditolak'] }}</td>
+                        @endif
+                    </tr>
+                @endforeach
+            </x-table>
+            <x-pagination :page="$rows" />
+        @endif
+    </div>
+</x-page>
 </div>

@@ -52,6 +52,8 @@ class EventIngestor
             // cukup untuk audit; perbaiki bila firmware mulai kirim ts rusak.
             $deviceTs = $event->deviceTs ?? $receivedAt->copy();
             $json = json_encode($event->raw, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
+            // jsonb menolak \u0000; dibuang supaya event yang ditolak tetap tersimpan.
+            $json = preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\\\\u0000/', '$1', $json);
 
             // Event mentah + tabel domain dalam satu transaksi: bila handler gagal,
             // event ikut batal sehingga kiriman ulang diproses lagi, bukan dianggap duplikat.
@@ -59,7 +61,7 @@ class EventIngestor
                 $id = $this->insertEvent(
                     $device,
                     $event->seq,
-                    (string) ($event->type ?? 'unknown'),
+                    mb_substr(str_replace("\0", '', $event->type ?? 'unknown'), 0, 16),
                     $deviceTs,
                     $receivedAt,
                     $json,
@@ -98,8 +100,8 @@ class EventIngestor
         $device->forceFill([
             'last_seen_at' => $receivedAt,
             'last_ip' => $ip,
-            'last_queue_len' => $queueLen,
-            'firmware_version' => $firmware ?? $device->firmware_version,
+            'last_queue_len' => $queueLen === null ? null : max(0, min($queueLen, 2147483647)),
+            'firmware_version' => $firmware === null ? $device->firmware_version : mb_substr(str_replace("\0", '', $firmware), 0, 32),
             'rssi_last' => $rssiLast ?? $device->rssi_last,
         ])->save();
 

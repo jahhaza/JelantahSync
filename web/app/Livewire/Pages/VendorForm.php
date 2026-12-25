@@ -69,7 +69,7 @@ class VendorForm extends Component
     public function rules(): array
     {
         return [
-            'swk_id' => ['required', 'exists:swk,id', function ($attribute, $value, $fail) {
+            'swk_id' => ['bail', 'required', 'integer', 'exists:swk,id', function ($attribute, $value, $fail) {
                 if ($this->accessibleSwkQuery()->find($value) === null) {
                     $fail(__('SWK tidak tersedia untuk peran Anda.'));
                 }

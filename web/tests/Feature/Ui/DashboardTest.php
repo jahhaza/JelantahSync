@@ -33,7 +33,7 @@ it('menampilkan peta dashboard untuk admin', function () {
     actingAs(verifiedUser('admin@jelantahsync.test'))->get('/dashboard')
         ->assertStatus(200)
         ->assertSee('Ringkasan SWK')
-        ->assertSee('leaflet');
+        ->assertSee('muatPeta', false)->assertDontSee('unpkg.com', false);
 });
 
 it('menampilkan tautan Rencana Angkut di dashboard collector', function () {
@@ -114,4 +114,44 @@ it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', fun
     // Summary ikut berubah (offline karena last_seen_at device belum diupdate).
     $summaryOff = $livewireOff->instance()->summary($rowsOff);
     expect($summaryOff['offline'])->toBe(1);
+});
+
+it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana sesuai hak akses', function () {
+    $isi = fn (string $email) => preg_replace('/\s+/', ' ', strip_tags(preg_replace(['#<script.*?</script>#s', '/</'], ['', ' <'], actingAs(verifiedUser($email))->get('/dashboard')->assertOk()
+        ->assertDontSee('Mesin merah')->assertDontSee('Segera penuh')->assertDontSee('Unduh CSV')->assertDontSee('Sertakan data simulasi')->getContent())));
+
+    $admin = $isi('admin@jelantahsync.test');
+    $angkut = count(app(\App\Services\RecommendationService::class)->daily()['pickup_today']);
+    expect($admin)->toContain('Perlu diangkut '.$angkut.' Terkumpul bulan ini')->not->toContain('Mesin penuh')->toContain('Unduh setoran')
+        ->toContain('Lihat semua mesin')->toContain('Buat rencana angkut')
+        ->and(substr_count($admin, 'SIMULASI'))->toBe(1);
+
+    // Mesin penuh hanya ditulis di header kalau ada.
+    \App\Models\Device::query()->update(['last_seen_at' => now()]);
+    config(['jelantahsync.thresholds.green_max' => 0, 'jelantahsync.thresholds.yellow_max' => 0]);
+    expect($isi('admin@jelantahsync.test'))->toContain('Mesin penuh');
+
+    // Operator tidak boleh membuat rencana, jadi tombolnya tidak menjanjikan itu.
+    expect($isi('operator@jelantahsync.test'))->toContain('Buka rencana angkut')->not->toContain('Buat rencana angkut');
+});
+
+it('ambang warna sama dengan FR-30, termasuk nilai tepat di batas', function (float $pct, string $status) {
+    $mesin = new class { use \App\Livewire\Concerns\ReadsMachineState; };
+
+    expect($mesin->status(null, (object) ['level_pct' => $pct], false))->toBe($status)
+        ->and($mesin->status(null, (object) ['level_pct' => $pct], true))->toBe('offline');
+})->with([[0, 'green'], [49.99, 'green'], [50, 'yellow'], [79.99, 'yellow'], [80, 'red'], [100, 'red']]);
+
+it('legenda dan jumlah Penuh memakai ambang FR-30', function () {
+    actingAs(verifiedUser('admin@jelantahsync.test'))->get('/dashboard')->assertOk()
+        ->assertSeeInOrder(['≥ 80%', '50–79%', '< 50%'])->assertDontSee('≤');
+
+    // Tepat 80% ikut dihitung sebagai mesin penuh.
+    $merah = fn () => app(\App\Services\DashboardSummaryService::class)->summary(includeSimulated: true)['red_devices'];
+    $sebelum = $merah();
+    $device = Device::firstOrFail();
+    $data = ['device_id' => $device->id, 'device_ts' => now()];
+    $event = DeviceEvent::create($data + ['seq' => 999999, 'type' => 'telemetry', 'received_at' => now(), 'payload' => [], 'source' => 'simulator', 'is_simulated' => true]);
+    Telemetry::create($data + ['event_id' => $event->id, 'level_pct' => 80, 'level_cm' => 12]);
+    expect($merah())->toBe($sebelum + 1);
 });

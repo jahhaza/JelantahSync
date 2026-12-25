@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -36,10 +37,21 @@ class AuditLogService
      */
     public function search(array $filters = [], int $perPage = 25): LengthAwarePaginator
     {
+        return $this->query($filters)->with('user:id,name,email,role')->orderByDesc('id')->paginate($perPage)->withQueryString();
+    }
+
+    /** @return Collection<array-key, int> jumlah log per nilai $column (user_id atau action), untuk dropdown filter */
+    public function counts(array $filters, string $column): Collection
+    {
+        return $this->query($filters)->toBase()->groupBy($column)->selectRaw("$column as nilai, count(*) as jumlah")->pluck('jumlah', 'nilai');
+    }
+
+    /** @return Builder<AuditLog> */
+    private function query(array $filters): Builder
+    {
         $tz = config('jelantahsync.timezone.display');
 
         return AuditLog::query()
-            ->with('user:id,name,email,role')
             ->when(! empty($filters['user_id']), fn ($query) => $query->where('user_id', (int) $filters['user_id']))
             ->when(! empty($filters['action']), fn ($query) => $query->where('action', (string) $filters['action']))
             ->when(! empty($filters['subject_type']), fn ($query) => $query->where('subject_type', (string) $filters['subject_type']))
@@ -53,11 +65,8 @@ class AuditLogService
                         ->orWhereHas('user', fn ($user) => $user->where('name', 'ilike', $term)->orWhere('email', 'ilike', $term));
                 });
             })
-            ->when(! empty($filters['from']), fn ($query) => $query->where('created_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
-            ->when(! empty($filters['to']), fn ($query) => $query->where('created_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()))
-            ->orderByDesc('id')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->when(Carbon::canBeCreatedFromFormat($filters['from'] ?? null, 'Y-m-d'), fn ($query) => $query->where('created_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
+            ->when(Carbon::canBeCreatedFromFormat($filters['to'] ?? null, 'Y-m-d'), fn ($query) => $query->where('created_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()));
     }
 
     /** @return Collection<int, string> aksi unik untuk dropdown filter halaman audit */

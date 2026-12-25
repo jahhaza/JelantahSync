@@ -9,6 +9,7 @@ use App\Models\RouteStop;
 use App\Models\Telemetry;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -30,24 +31,19 @@ class RoutePlanService
             ->join('swk', 'swk.id', '=', 'devices.swk_id')
             ->select('devices.*')
             ->selectRaw('ST_Y(swk.location::geometry) as lat, ST_X(swk.location::geometry) as lng')
+            ->addSelect([
+                'level_now' => Telemetry::query()->select('level_pct')->whereColumn('device_id', 'devices.id')->orderByDesc('device_ts')->orderByDesc('id')->limit(1),
+                'full_at' => Prediction::query()->select('full_at')->whereColumn('device_id', 'devices.id')->orderByDesc('id')->limit(1),
+            ])
             ->orderBy('devices.id')
             ->get();
 
         return $devices->map(function (Device $device) use ($now, $threshold, $horizon) {
-            $level = (float) (Telemetry::query()
-                ->where('device_id', $device->id)
-                ->orderByDesc('device_ts')
-                ->orderByDesc('id')
-                ->value('level_pct') ?? 0);
-
-            $fullAt = Prediction::query()
-                ->where('device_id', $device->id)
-                ->orderByDesc('id')
-                ->value('full_at');
+            $level = (float) $device->level_now;
 
             // full_at null tidak masuk daftar "penuh dalam 24 jam".
-            $fullSoon = $fullAt !== null
-                && Carbon::parse($fullAt)->between($now, $horizon);
+            $fullSoon = $device->full_at !== null
+                && Carbon::parse($device->full_at)->between($now, $horizon);
 
             if (! $fullSoon && $level < $threshold) {
                 return null;
@@ -80,31 +76,33 @@ class RoutePlanService
 
         $plan = $payload['stops'] === [] ? $this->fallback($payload, 'Tidak ada mesin yang memenuhi ambang angkut.') : $this->optimize($payload);
 
-        $route = Route::create([
-            'date' => $date->copy()->timezone(config('jelantahsync.timezone.display'))->toDateString(),
-            'status' => 'planned',
-            'total_distance_m' => $plan['total_distance_m'],
-            'baseline_distance_m' => $plan['baseline_distance_m'],
-            'saving_pct' => $plan['saving_pct'],
-            'matrix_source' => $plan['matrix_source'],
-            'warnings' => $plan['warnings'],
-            'created_by' => $createdBy,
-        ]);
-
-        $ordered = collect($plan['order'])->map(fn ($id) => $candidates->firstWhere('device.id', (int) $id))->filter();
-
-        foreach ($ordered->values() as $i => $stop) {
-            RouteStop::create([
-                'route_id' => $route->id,
-                'device_id' => $stop['device']->id,
-                'sequence' => $i + 1,
-                'predicted_level_pct' => $stop['level_pct'],
-                'load_l' => $stop['load_l'],
+        return DB::transaction(function () use ($date, $createdBy, $candidates, $plan) {
+            $route = Route::create([
+                'date' => $date->copy()->timezone(config('jelantahsync.timezone.display'))->toDateString(),
                 'status' => 'planned',
+                'total_distance_m' => $plan['total_distance_m'],
+                'baseline_distance_m' => $plan['baseline_distance_m'],
+                'saving_pct' => $plan['saving_pct'],
+                'matrix_source' => $plan['matrix_source'],
+                'warnings' => $plan['warnings'],
+                'created_by' => $createdBy,
             ]);
-        }
 
-        return $route->refresh();
+            $ordered = collect($plan['order'])->map(fn ($id) => $candidates->firstWhere('device.id', (int) $id))->filter();
+
+            foreach ($ordered->values() as $i => $stop) {
+                RouteStop::create([
+                    'route_id' => $route->id,
+                    'device_id' => $stop['device']->id,
+                    'sequence' => $i + 1,
+                    'predicted_level_pct' => $stop['level_pct'],
+                    'load_l' => $stop['load_l'],
+                    'status' => 'planned',
+                ]);
+            }
+
+            return $route->refresh();
+        });
     }
 
     /** @return array<string, mixed> */

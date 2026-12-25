@@ -4,33 +4,32 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="theme-color" content="#FFFFFF">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ isset($title) ? $title.' · ' : '' }}JelantahSync</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32">
+        <link rel="icon" href="/logo/simbol.svg" type="image/svg+xml">
 
-        <!-- Scripts -->
+
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            <livewire:layout.navigation />
+    <body>
+        <a href="#konten" class="btn-primary fixed left-3 top-3 z-50 -translate-y-20 focus:translate-y-0">{{ __('Langsung ke isi halaman') }}</a>
 
-            <!-- Page Heading -->
+        {{-- Dijalankan sebelum menu digambar, juga tiap pindah halaman, supaya status lipat tidak berkedip. --}}
+        <script>try { document.documentElement.toggleAttribute('data-lipat', !! localStorage.getItem('menu-lipat')); } catch {}</script>
+        <livewire:layout.navigation />
+
+        <main id="konten" tabindex="-1" class="outline-none {{ auth()->user()?->role === 'collector' ? 'pb-20 xl:pb-0' : '' }}">
             @if (isset($header))
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
+                <div class="px-4 pt-5 sm:px-6">{{ $header }}</div>
             @endif
+            {{ $slot }}
+        </main>
 
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
-        </div>
+        @if (auth()->user()?->role !== 'collector')<x-pesan-berhasil />@endif
+        <x-konfirmasi />
+        <x-galat-muat>{{ __('Data gagal dimuat, yang tampil adalah data terakhir. Periksa koneksi, lalu muat ulang.') }}</x-galat-muat>
     </body>
 </html>

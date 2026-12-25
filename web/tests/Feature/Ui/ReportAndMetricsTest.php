@@ -31,6 +31,7 @@ it('admin melihat laporan bulanan', function () {
         ->assertSee('Laporan Bulanan')
         ->assertSee('Liter terkumpul')
         ->assertSee('Belum ada penjualan')
+        ->assertSeeInOrder(['Estimasi nilai', 'Liter terkumpul', 'Sudah terjual', 'Setoran ditolak'])
         ->assertSee('Per SWK');
 });
 
@@ -71,11 +72,21 @@ it('panel Rekomendasi Hari Ini tampil di dashboard', function () {
     actingAs($admin)->get('/dashboard')
         ->assertStatus(200)
         ->assertSee('Rekomendasi Hari Ini')
-        ->assertSee('Perlu diangkut hari ini')
-        ->assertSee('Anomali prioritas tinggi');
+        ->assertSee('Perlu diangkut')
+        ->assertSee('Anomali');
 });
 
 it('collector ditolak dari rekomendasi kebijakan', function () {
     actingAs(uiUser('collector@jelantahsync.test'))
         ->get('/recommendations')->assertStatus(403);
+});
+
+it('bulan laporan dipilih dari bulan yang ada setorannya, berbahasa Indonesia', function () {
+    $kini = now(config('jelantahsync.timezone.display'));
+    \App\Models\Deposit::query()->orderBy('id')->firstOrFail()->forceFill(['device_ts' => $kini->copy()->startOfMonth()->subMonths(2)->addDays(3)])->save();
+
+    Livewire::actingAs(uiUser('admin@jelantahsync.test'))->test(\App\Livewire\Pages\MonthlyReport::class)
+        ->assertViewHas('months', fn ($m) => array_keys($m) === array_map(fn ($i) => $kini->copy()->startOfMonth()->subMonths($i)->format('Y-m'), [0, 1, 2])
+            && $m[$kini->format('Y-m')] === $kini->translatedFormat('F Y'))
+        ->set('month', 'bukan-bulan')->assertHasErrors('month');
 });

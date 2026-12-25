@@ -26,6 +26,7 @@ class MonthlyReportService
         $perSwk = DB::table('deposits')
             ->join('devices', 'devices.id', '=', 'deposits.device_id')
             ->join('swk', 'swk.id', '=', 'devices.swk_id')
+            ->leftJoin('device_events as e', 'e.id', '=', 'deposits.event_id')
             ->whereBetween('deposits.device_ts', [$start, $end])
             ->when($swkIds !== null, fn ($q) => $q->whereIn('devices.swk_id', $swkIds))
             ->groupBy('swk.id', 'swk.code', 'swk.name')
@@ -33,6 +34,7 @@ class MonthlyReportService
             ->selectRaw('coalesce(sum(deposits.volume_ml) filter (where deposits.accepted), 0) / 1000.0 as volume_l')
             ->selectRaw('count(distinct deposits.vendor_id) filter (where deposits.vendor_id is not null) as active_vendors')
             ->selectRaw('count(*) filter (where not deposits.accepted) as rejected_deposits')
+            ->selectRaw("bool_or(coalesce(e.is_simulated, devices.source in ('simulator', 'wokwi'))) as is_simulated")
             ->orderBy('swk.code')
             ->get()
             ->keyBy('swk_id');
@@ -50,6 +52,8 @@ class MonthlyReportService
                 'swk_code' => $row->swk_code,
                 'swk_name' => $row->swk_name,
                 'volume_l' => round($volume, 2),
+                'volume_l_exact' => $volume, // untuk CSV: jumlah barisnya harus sama dengan total
+                'is_simulated' => (bool) $row->is_simulated,
                 'active_vendors' => (int) $row->active_vendors,
                 'rejected_deposits' => (int) $row->rejected_deposits,
                 'sold_l' => round((float) ($soldBySwk[$row->swk_id] ?? 0), 2),
@@ -91,8 +95,52 @@ class MonthlyReportService
                 'volume_l' => round((float) $perSwk->sum(fn ($row) => (float) $row->volume_l), 2),
                 'sold_l' => round(array_sum($soldBySwk), 2),
                 'rejected_deposits' => (int) $perSwk->sum('rejected_deposits'),
-                'estimated_value' => round((float) $perSwk->sum(fn ($row) => (float) $row->volume_l) * $price, 2),
+                // Jumlah baris yang tampil (rupiah bulat), supaya sama dengan penjumlahan di Excel.
+                'estimated_value' => (float) $swkRows->sum(fn ($row) => round($row['estimated_value'])),
             ],
+        ];
+    }
+
+    /**
+     * Angka kartu ringkasan, dengan batas bulan dan SWK yang sama seperti build().
+     * traced_sold_l: setoran bulan ini yang pengangkutannya masuk batch terjual. Bukan sold_l, karena sold_l memakai
+     * volume pengangkutan dan bisa memuat minyak bulan lain, jadi tidak bisa dibagi dengan liter setoran.
+     *
+     * @param  list<int>|null  $swkIds
+     * @return array{days: list<array{date: string, volume_l: float}>, deposits: int, rejected: int, traced_sold_l: float}
+     */
+    public function summary(CarbonInterface $month, ?array $swkIds = null): array
+    {
+        $tz = config('jelantahsync.timezone.display');
+        $start = Carbon::parse($month)->timezone($tz)->startOfMonth();
+        $end = $start->copy()->endOfMonth();
+
+        $perDay = DB::table('deposits')
+            ->join('devices', 'devices.id', '=', 'deposits.device_id')
+            ->whereBetween('deposits.device_ts', [$start->copy()->utc(), $end->copy()->utc()])
+            ->when($swkIds !== null, fn ($q) => $q->whereIn('devices.swk_id', $swkIds))
+            ->selectRaw('(deposits.device_ts at time zone ?)::date::text as hari', [$tz])
+            ->selectRaw('coalesce(sum(deposits.volume_ml) filter (where deposits.accepted), 0) / 1000.0 as volume_l')
+            ->selectRaw('count(*) as setoran, count(*) filter (where not deposits.accepted) as ditolak')
+            // Pengangkutan pertama sesudah setoran, sama dengan jendela BatchService::chain().
+            ->selectRaw('coalesce(sum(deposits.volume_ml) filter (where deposits.accepted and exists (
+                select 1 from pickups p join batch_pickups bp on bp.pickup_id = p.id join sales s on s.batch_id = bp.batch_id
+                where p.device_id = deposits.device_id and p.drained_at = (
+                    select min(x.drained_at) from pickups x where x.device_id = deposits.device_id and x.drained_at >= deposits.device_ts))), 0) / 1000.0 as terjual_l')
+            ->groupByRaw('1')
+            ->get()
+            ->keyBy('hari');
+
+        $days = [];
+        for ($d = $start->copy(), $last = $end->min(Carbon::now($tz)); $d->lte($last); $d->addDay()) {
+            $days[] = ['date' => $d->toDateString(), 'volume_l' => round((float) ($perDay[$d->toDateString()]->volume_l ?? 0), 2)];
+        }
+
+        return [
+            'days' => $days,
+            'deposits' => (int) $perDay->sum('setoran'),
+            'rejected' => (int) $perDay->sum('ditolak'),
+            'traced_sold_l' => round((float) $perDay->sum(fn ($r) => (float) $r->terjual_l), 2),
         ];
     }
 

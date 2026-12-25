@@ -97,6 +97,9 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Di Windows, membuka koneksi baru di tiap permintaan menambah 80-100 ms. Server lokal (php -S) hanya satu proses,
+            // jadi cukup satu koneksi yang dipakai ulang. Server lain tetap seperti biasa, kecuali DB_PERSISTENT diisi.
+            'options' => [PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTENT', PHP_SAPI === 'cli-server')],
             // Sesi DB harus UTC: Carbon mengirim timestamp tanpa offset.
             // Tanpa ini Postgres menafsirkan waktu UTC sebagai Asia/Jakarta.
             'timezone' => 'UTC',

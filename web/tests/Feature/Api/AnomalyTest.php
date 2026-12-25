@@ -106,6 +106,26 @@ it('tidak membuat LEVEL_DROP_NO_DRAIN bila ada event drain di antaranya', functi
         ->and(Anomaly::query()->where('code', 'DRAIN_NO_LEVEL_DROP')->count())->toBe(0);
 });
 
+it('mengurutkan pengurasan menurut seq, bukan jam, untuk LEVEL_DROP_NO_DRAIN', function () {
+    $ada = fn () => Anomaly::query()->where('code', 'LEVEL_DROP_NO_DRAIN')->count();
+
+    // Dikuras pada menit yang sama dengan laporan level sebelumnya: sah.
+    jsSend([
+        jsTelemetry(1, ['ts' => '2026-12-20T19:30:00+07:00', 'level_cm' => 9.3]),
+        jsDrain(2, ['ts' => '2026-12-20T19:30:00+07:00', 'level_before_cm' => 9.3, 'level_after_cm' => 38.61]),
+        jsTelemetry(3, ['ts' => '2026-12-20T20:00:00+07:00', 'level_cm' => 36.61]),
+    ])->assertOk();
+    expect($ada())->toBe(0);
+
+    // Diambil liar pada menit yang sama, sesudah pengurasan sah: tetap terdeteksi.
+    jsSend([
+        jsDrain(4, ['ts' => '2026-12-20T20:30:00+07:00', 'level_before_cm' => 36.61, 'level_after_cm' => 40]),
+        jsTelemetry(5, ['ts' => '2026-12-20T20:30:00+07:00', 'level_cm' => 40]),
+        jsTelemetry(6, ['ts' => '2026-12-20T20:30:00+07:00', 'level_cm' => 52]),
+    ])->assertOk();
+    expect($ada())->toBe(1);
+});
+
 it('membuat DEVICE_OFFLINE dalam jam operasional dan dedupe saat job diulang', function () {
     $this->travelTo(Carbon::parse('2026-12-19 21:00', config('jelantahsync.timezone.display')));
 

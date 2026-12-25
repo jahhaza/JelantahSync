@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
+use Livewire\Attributes\Url;
 use App\Models\Offtaker;
 use App\Services\OfftakerService;
 use Livewire\Attributes\Layout;
@@ -11,7 +13,12 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class OfftakerIndex extends Component
 {
-    public array $rows = [];
+    use SortsAndPaginates;
+
+    #[Url(as: 'cari', except: '')]
+    public string $search = '';
+
+    public bool $formOpen = false;
 
     public ?int $editingId = null;
     public string $name = '';
@@ -22,18 +29,19 @@ class OfftakerIndex extends Component
     public function mount(): void
     {
         $this->authorize('viewAny', Offtaker::class);
-        $this->load();
     }
 
-    public function load(): void
+    public function resetFilters(): void
     {
-        $this->rows = Offtaker::query()->orderBy('name')->get()
-            ->map(fn (Offtaker $o) => [
-                'id' => $o->id,
-                'name' => $o->name,
-                'price_per_l' => $o->price_per_l,
-                'sales_count' => $o->sales()->count(),
-            ])->toArray();
+        $this->reset('search');
+        $this->resetPage();
+    }
+
+    public function create(): void
+    {
+        $this->authorize('create', Offtaker::class);
+        $this->cancel();
+        $this->formOpen = true;
     }
 
     public function edit(int $id): void
@@ -41,6 +49,8 @@ class OfftakerIndex extends Component
         $offtaker = Offtaker::findOrFail($id);
         $this->authorize('update', $offtaker);
 
+        $this->resetValidation();
+        $this->formOpen = true;
         $this->editingId = $offtaker->id;
         $this->name = $offtaker->name;
         $this->price_per_l = $offtaker->price_per_l !== null ? (string) $offtaker->price_per_l : '';
@@ -50,7 +60,8 @@ class OfftakerIndex extends Component
 
     public function cancel(): void
     {
-        $this->reset(['editingId', 'name', 'price_per_l', 'lat', 'lng']);
+        $this->reset(['formOpen', 'editingId', 'name', 'price_per_l', 'lat', 'lng']);
+        $this->resetValidation();
     }
 
     public function save(OfftakerService $service): void
@@ -59,7 +70,7 @@ class OfftakerIndex extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:255'],
-            'price_per_l' => ['nullable', 'numeric', 'min:0'],
+            'price_per_l' => ['nullable', 'numeric', 'between:0,999999'],
             'lat' => ['nullable', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
@@ -78,7 +89,6 @@ class OfftakerIndex extends Component
         }
 
         $this->cancel();
-        $this->load();
         $this->dispatch('offtaker-saved');
     }
 
@@ -89,11 +99,23 @@ class OfftakerIndex extends Component
         $service->delete($offtaker);
 
         $this->cancel();
-        $this->load();
+        $this->dispatch('offtaker-deleted');
     }
 
     public function render()
     {
-        return view('livewire.pages.offtakers.index', ['rows' => $this->rows]);
+        $all = Offtaker::query()->withCount('sales')->orderBy('name')->get();
+        $rows = $all->toBase()
+            ->filter(fn (Offtaker $o) => $this->matches($o->name))
+            ->map(fn (Offtaker $o) => ['id' => $o->id, 'urut' => ['nama' => $o->name, 'harga' => $o->price_per_l, 'penjualan' => $o->sales_count]]);
+
+        $columns = [
+            'nama' => ['label' => __('Nama')],
+            'harga' => ['label' => __('Harga per liter'), 'num' => true],
+            'penjualan' => ['label' => __('Penjualan'), 'num' => true],
+            'menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true],
+        ];
+
+        return view('livewire.pages.offtakers.index', ['total' => $all->count(), 'columns' => $columns, 'rows' => $this->table($rows, $columns)])->title('Offtaker');
     }
 }

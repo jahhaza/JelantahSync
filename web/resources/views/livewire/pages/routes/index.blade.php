@@ -1,38 +1,41 @@
-<div class="py-6">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Rencana Angkut') }}</h2>
-            @if (auth()->user()->isAdmin())
-                <button wire:click="create" wire:loading.attr="disabled" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                    {{ __('Buat Rencana') }}
-                </button>
-            @endif
-        </div>
+@php
+    use App\Support\Format;
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Daftar Rencana') }}</h3>
-            </div>
-            <div class="px-6 py-4">
-                @if (empty($routes))
-                    <div class="text-center py-8 text-gray-500">{{ __('Belum ada rencana angkut.') }}</div>
-                @else
-                    <div class="space-y-3">
-                        @foreach ($routes as $r)
-                            <div class="border border-gray-200 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <p class="text-sm font-medium text-gray-900">{{ $r['date'] }} <span class="text-xs text-gray-500">· {{ $r['status'] }}</span></p>
-                                    <p class="text-xs text-gray-500">
-                                        {{ $r['stops_count'] }} {{ __('stop') }} · {{ $r['total_distance_m'] ? number_format($r['total_distance_m'] / 1000, 1) . ' km' : '-' }}
-                                        · {{ __('hemat') }} {{ $r['saving_pct'] }}% · {{ $r['matrix_source'] }}
-                                    </p>
-                                </div>
-                                <a href="{{ route('routes.show', $r['id']) }}" wire:navigate class="text-sm text-indigo-600 hover:underline font-medium">{{ __('Lihat detail') }}</a>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </div>
+    $today = now(config('jelantahsync.timezone.display'))->toDateString();
+@endphp
+<div>
+<x-page :title="__('Rencana Angkut')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+    @if (auth()->user()->isAdmin())
+        <div data-masuk class="mb-4 flex justify-end"><x-button wire:click="create" :data-yakin="$hariIni ? __('Buat rencana lagi?') : null" :data-yakin-isi="$hariIni ? __('Hari ini sudah ada').' '.$hariIni.' '.__('rencana angkut. Collector akan memakai yang terbaru.') : null" :data-yakin-tombol="$hariIni ? __('Buat rencana') : null" wire:loading.attr="disabled"><x-icon name="plus" class="h-4 w-4" /><span wire:loading.remove wire:target="create">{{ __('Buat rencana') }}</span><span wire:loading wire:target="create">{{ __('Menghitung rute...') }}</span></x-button></div>
+    @endif
+
+    <div data-masuk class="card">
+        @if ($rows->isEmpty())
+            <x-empty icon="truck" :title="__('Belum ada rencana angkut.')">{{ auth()->user()->isAdmin() ? __('Tekan Buat rencana untuk menyusun rute dari mesin yang perlu diangkut.') : __('Rencana dibuat oleh admin DISKOP dan akan muncul di sini.') }}</x-empty>
+        @else
+            <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar rencana angkut')">
+                @foreach ($rows as $r)
+                    <tr class="baris" wire:key="rute-{{ $r['id'] }}">
+                        <x-cell-title :title="$r['date']?->translatedFormat('l, j F Y')" :href="route('routes.show', $r['id'])">
+                            @if ($r['date']?->toDateString() === $today)<strong class="font-medium text-navy-700">{{ __('Hari ini') }}</strong>@endif
+                        </x-cell-title>
+                        <td data-label="{{ __('Rencana') }}">#{{ $r['id'] }}</td>
+                        <td class="num" data-label="{{ __('Diangkut') }}">{{ $r['picked'] }}/{{ $r['stops'] }}</td>
+                        <td class="num" data-label="{{ __('Jarak') }}">{{ $r['urut']['jarak'] ? Format::angka($r['urut']['jarak'] / 1000, 1).' km' : '-' }}</td>
+                        <td class="num" data-label="{{ __('Hemat jarak') }}">{{ Format::persen($r['urut']['hemat'], 1) }}</td>
+                        <td class="cell-menu num">
+                            <x-row-menu id="menu-rencana-{{ $r['id'] }}" :label="__('Aksi untuk rencana').' #'.$r['id']">
+                                <a href="{{ route('routes.show', $r['id']) }}" wire:navigate class="menu-item"><x-icon name="next" class="h-4 w-4" />{{ __('Lihat detail') }}</a>
+                            </x-row-menu>
+                        </td>
+                    </tr>
+                    @if ($r['warnings'])
+                        <tr wire:key="catatan-{{ $r['id'] }}" class="hover:!bg-transparent"><td colspan="{{ count($columns) }}" class="cell-wide text-slate-600">{{ __('Catatan rencana') }} #{{ $r['id'] }}: {{ implode(' ', $r['warnings']) }}</td></tr>
+                    @endif
+                @endforeach
+            </x-table>
+            <x-pagination :page="$rows" />
+        @endif
     </div>
+</x-page>
 </div>

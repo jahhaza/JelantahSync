@@ -1,6 +1,6 @@
 // T-07 Performa peta — jalankan lewat MCP Playwright (filename=tools/acceptance/t07_map.js). Target: 48 marker <= 2 detik.
 async (page) => {
-  const B = 'http://127.0.0.1:8001';
+  const B = globalThis.process?.env?.JS_BASE_URL ?? 'http://127.0.0.1:8001';
   await page.context().clearCookies();
   await page.goto(B + '/login');
   await page.fill('#email', 'admin@jelantahsync.test');

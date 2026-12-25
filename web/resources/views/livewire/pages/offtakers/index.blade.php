@@ -1,76 +1,62 @@
-<div class="py-6">
-    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Master Offtaker') }}</h2>
-        </div>
+@php
+    use App\Support\Format;
+@endphp
+<div>
+<x-page :title="__('Daftar Offtaker')">
+    @error('offtaker')<x-notice icon="alert" role="alert" class="mb-4">{{ $message }}</x-notice>@enderror
 
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden mb-4">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ $editingId ? __('Ubah Offtaker') : __('Tambah Offtaker') }}</h3>
-            </div>
-            <form wire:submit.prevent="save" class="px-6 py-4 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
-                <div>
-                    <x-input-label for="of-name" :value="__('Nama')" />
-                    <x-text-input wire:model="name" id="of-name" class="mt-1 block w-full" />
-                    <x-input-error :messages="$errors->get('name')" class="mt-1" />
-                </div>
-                <div>
-                    <x-input-label for="of-price" :value="__('Harga / liter')" />
-                    <x-text-input wire:model="price_per_l" id="of-price" type="number" step="0.01" min="0" class="mt-1 block w-full" />
-                    <x-input-error :messages="$errors->get('price_per_l')" class="mt-1" />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <x-input-label for="of-lat" :value="__('Lat')" />
-                        <x-text-input wire:model="lat" id="of-lat" class="mt-1 block w-full" />
-                    </div>
-                    <div>
-                        <x-input-label for="of-lng" :value="__('Lng')" />
-                        <x-text-input wire:model="lng" id="of-lng" class="mt-1 block w-full" />
-                    </div>
-                </div>
-                <div class="flex gap-2">
-                    <x-primary-button>{{ $editingId ? __('Simpan') : __('Tambah') }}</x-primary-button>
-                    @if ($editingId)
-                        <x-secondary-button type="button" wire:click="cancel">{{ __('Batal') }}</x-secondary-button>
-                    @endif
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="__('Cari nama offtaker')" :active="$search !== ''">
+            <x-slot name="aksi">
+                <x-button wire:click="create"><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Tambah offtaker') }}</span></x-button>
+            </x-slot>
+        </x-filters>
+    </div>
+
+    <div data-masuk class="card">
+        @if ($rows->isEmpty())
+            @if ($total)
+                <x-empty :title="__('Tidak ada offtaker yang cocok')">
+                    <p>{{ __('Ubah kata kunci atau hapus filter untuk melihat offtaker lain.') }}</p>
+                    <x-button wire:click="resetFilters" class="mt-4">{{ __('Hapus filter') }}</x-button>
+                </x-empty>
+            @else
+                <x-empty icon="building" :title="__('Belum ada offtaker.')">{{ __('Tambahkan pembeli sebelum menjual batch.') }}</x-empty>
+            @endif
+        @else
+            <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar offtaker')">
+                @foreach ($rows as $r)
+                    <tr class="baris" wire:key="offtaker-{{ $r['id'] }}">
+                        <td class="cell-title text-kuat">{{ $r['urut']['nama'] }}</td>
+                        <td class="num" data-label="{{ __('Harga per liter') }}">{{ Format::rupiah($r['urut']['harga']) }}</td>
+                        <td class="num" data-label="{{ __('Penjualan') }}">{{ $r['urut']['penjualan'] }}</td>
+                        <td class="cell-menu num">
+                            <x-row-menu id="menu-offtaker-{{ $r['id'] }}" :label="__('Aksi untuk').' '.$r['urut']['nama']">
+                                <button type="button" wire:click="edit({{ $r['id'] }})" class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</button>
+                                <button type="button" wire:click="destroy({{ $r['id'] }})" data-yakin="{{ __('Hapus offtaker') }} {{ $r['urut']['nama'] }}?" data-yakin-isi="{{ __('Offtaker yang sudah dipakai penjualan tidak bisa dihapus.') }}" data-yakin-tombol="{{ __('Hapus offtaker') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                            </x-row-menu>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+            <x-pagination :page="$rows" />
+        @endif
+    </div>
+
+    @if ($formOpen)
+        <x-dialog id="form-offtaker" :title="$editingId ? __('Ubah offtaker') : __('Tambah offtaker')" cancel="cancel">
+            <form wire:submit="save" class="grid gap-4 sm:grid-cols-2">
+                <x-field name="name" :label="__('Nama')" wajib class="sm:col-span-2" />
+                <x-field name="price_per_l" :label="__('Harga per liter (Rp)')" type="number" step="0.01" min="0" class="sm:col-span-2" />
+                <x-field name="lat" :label="__('Latitude')" inputmode="decimal" />
+                <x-field name="lng" :label="__('Longitude')" inputmode="decimal" />
+                <p class="text-xs text-slate-600 sm:col-span-2">{{ $editingId ? __('Isi koordinat hanya bila lokasinya berubah.') : __('Koordinat boleh dikosongkan, tetapi harus diisi berpasangan.') }}</p>
+                <div class="flex justify-end gap-2 sm:col-span-2">
+                    <x-button variant="secondary" wire:click="cancel">{{ __('Batal') }}</x-button>
+                    <x-button type="submit" wire:loading.attr="disabled">{{ $editingId ? __('Simpan perubahan') : __('Simpan') }}</x-button>
                 </div>
             </form>
-            <x-input-error :messages="$errors->get('lat')" class="px-6 pb-2" />
-            <x-input-error :messages="$errors->get('lng')" class="px-6 pb-2" />
-            <x-input-error :messages="$errors->get('offtaker')" class="px-6 pb-2" />
-        </div>
-
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 overflow-x-auto">
-                @if (empty($rows))
-                    <div class="text-center py-8 text-gray-500">{{ __('Belum ada offtaker.') }}</div>
-                @else
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Nama') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Harga / liter') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Penjualan') }}</th>
-                                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Aksi') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($rows as $row)
-                                <tr>
-                                    <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ $row['name'] }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['price_per_l'] !== null ? 'Rp '.number_format($row['price_per_l'], 0, ',', '.') : '-' }}</td>
-                                    <td class="px-4 py-3 text-sm text-right">{{ $row['sales_count'] }}</td>
-                                    <td class="px-4 py-3 text-right text-sm space-x-3">
-                                        <button wire:click="edit({{ $row['id'] }})" class="text-indigo-600 hover:text-indigo-900">{{ __('Ubah') }}</button>
-                                        <button wire:click="destroy({{ $row['id'] }})" wire:confirm="{{ __('Hapus offtaker ini?') }}" class="text-red-600 hover:text-red-900">{{ __('Hapus') }}</button>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
-        </div>
-    </div>
+        </x-dialog>
+    @endif
+</x-page>
 </div>

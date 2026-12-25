@@ -54,7 +54,7 @@ it('admin melihat daftar batch dan rantai lengkap', function () {
     actingAs($admin)->get('/batches/'.$batch->id)
         ->assertStatus(200)
         ->assertSee('TEST-BATCH')
-        ->assertSee('Rantai Batch')
+        ->assertSee('Rantai batch')
         ->assertSee(Device::first()->code);
 });
 
@@ -81,4 +81,24 @@ it('operator dan collector ditolak dari batch (403)', function () {
             ->test(\App\Livewire\Pages\BatchIndex::class)
             ->assertForbidden();
     }
+});
+
+it('halaman batch menyebut pengangkutan yang siap dibatch dan ringkasan rantainya', function () {
+    $admin = batchUser('admin@jelantahsync.test');
+    unbatchedPickups();
+    actingAs($admin)->get('/batches')->assertSee(['Siap dibatch', '25 L', '2 pengangkutan (25 L) digabung menjadi satu batch.'])->assertDontSee('disabled="disabled"', false);
+
+    $batch = app(\App\Services\BatchService::class)->createFromUnbatched();
+    actingAs($admin)->get('/batches/'.$batch->id)->assertSeeInOrder(['Rantai batch', 'Pedagang', 'Mesin', 'Pengangkutan', 'Offtaker', 'Belum dijual', '2 pengangkutan tidak punya setoran tercatat']);
+    actingAs($admin)->get('/batches')->assertSee('disabled="disabled"', false); // tidak ada lagi yang bisa dibatch
+});
+
+it('klik kedua pada Buat batch tidak membuat batch kosong', function () {
+    unbatchedPickups();
+    $page = Livewire::actingAs(batchUser('admin@jelantahsync.test'))->test(\App\Livewire\Pages\BatchIndex::class);
+
+    $page->call('create')->assertHasNoErrors();
+    $page->call('create')->assertHasErrors('batch')->assertSee('Semua pengangkutan sudah masuk batch');
+
+    expect(Batch::query()->count())->toBe(1);
 });

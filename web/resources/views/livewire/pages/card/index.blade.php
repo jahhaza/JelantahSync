@@ -1,71 +1,50 @@
+@php($admin = auth()->user()->isAdmin())
 <div>
-<div class="py-6">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Master Data Kartu') }}
-            </h2>
-            @if (auth()->user()->isAdmin())
-                <a href="{{ route('cards.create') }}" class="x-primary-button">
-                    {{ __('Tambah Kartu') }}
-                </a>
+<x-page :title="__('Daftar Kartu')">
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="__('Cari UID, pemegang, atau SWK')" :active="$search !== '' || $holder !== '' || $status !== ''">
+            @if ($admin)
+                <x-slot name="aksi"><x-button :href="route('cards.create')" wire:navigate><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Tambah kartu') }}</span></x-button></x-slot>
             @endif
-        </div>
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Daftar Kartu') }}</h3>
-                <p class="text-sm text-gray-500">
-                    {{ __('Input UID dilakukan manual (baca kartu via reader belum tersedia, lihat HW-05).') }}
-                </p>
-            </div>
-            <div class="px-6 py-4">
-                @if (empty($cards))
-                    <div class="text-center py-8 text-gray-500">
-                        {{ __('Belum ada data kartu.') }}
-                    </div>
-                @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('UID') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Pemegang') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('SWK') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Status') }}</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Aksi') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach ($cards as $c)
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $c['uid'] }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-900">{{ $c['holder'] }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $c['holder_name'] ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm">
-                                            <span class="px-2 inline-flex leading-none rounded-full
-                                                {{ $c['is_active'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ $c['is_active'] ? __('Aktif') : __('Nonaktif') }}
-                                            </span>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            @if (auth()->user()->isAdmin())
-                                                <a href="{{ route('cards.edit', $c['id']) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">{{ __('Ubah') }}</a>
-                                                <form wire:submit.prevent="destroy({{ $c['id'] }})" class="inline ml-3">
-                                                    <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('{{ __('Hapus kartu ini?') }}')">
-                                                        {{ __('Hapus') }}
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            </div>
-        </div>
+            <x-filter model="holder" :label="__('Jenis pemegang')" :options="$filters['holder']" lebar="lg:w-44" />
+            <x-filter model="status" :label="__('Status')" :options="$filters['status']" lebar="lg:w-44" />
+        </x-filters>
     </div>
-</div>
+
+    <div data-masuk class="card">
+        @if ($rows->isEmpty())
+            @if ($total)
+                <x-empty :title="__('Tidak ada kartu yang cocok')">
+                    <p>{{ __('Ubah kata kunci atau hapus filter untuk melihat kartu lain.') }}</p>
+                    <x-button wire:click="resetFilters" class="mt-4">{{ __('Hapus filter') }}</x-button>
+                </x-empty>
+            @else
+                <x-empty icon="card" :title="__('Belum ada data kartu.')">{{ __('Kartu menghubungkan setoran di mesin dengan pedagang.') }}</x-empty>
+            @endif
+        @else
+            <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar Kartu')">
+                @foreach ($rows as $r)
+                    <tr class="baris" wire:key="kartu-{{ $r['id'] }}">
+                        <x-cell-title :title="$r['urut']['pemegang']">
+                            @unless ($r['is_active'])<x-badge>{{ __('Nonaktif') }}</x-badge>@endunless
+                        </x-cell-title>
+                        <td data-label="{{ __('UID kartu') }}">{{ $r['urut']['uid'] }}</td>
+                        <td data-label="{{ __('Jenis pemegang') }}">{{ $r['urut']['jenis'] }}</td>
+                        <td data-label="{{ __('SWK') }}">{{ $r['urut']['swk'] ?? '-' }}</td>
+                        <td data-label="{{ __('Kode SWK') }}">{{ $r['urut']['kode_swk'] ?? '-' }}</td>
+                        @if ($admin)
+                            <td class="cell-menu num">
+                                <x-row-menu id="menu-kartu-{{ $r['id'] }}" :label="__('Aksi untuk').' '.$r['urut']['uid']">
+                                    <a href="{{ route('cards.edit', $r['id']) }}" wire:navigate class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</a>
+                                    <button type="button" wire:click="destroy({{ $r['id'] }})" data-yakin="{{ __('Hapus kartu') }} {{ $r['urut']['uid'] }}?" data-yakin-isi="{{ __('Kartu harus didaftarkan ulang kalau ingin dipakai lagi.') }}" data-yakin-tombol="{{ __('Hapus kartu') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                </x-row-menu>
+                            </td>
+                        @endif
+                    </tr>
+                @endforeach
+            </x-table>
+            <x-pagination :page="$rows" />
+        @endif
+    </div>
+</x-page>
 </div>

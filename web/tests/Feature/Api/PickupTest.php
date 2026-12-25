@@ -85,3 +85,13 @@ it('memakai volume input pada konfirmasi manual', function () {
     expect((float) $pickup->volume_l)->toBe(12.5)
         ->and($pickup->route_stop_id)->toBeNull();
 });
+
+it('konfirmasi manual kedua pada titik yang sama tidak membuat pengangkutan baru', function () {
+    $stop = jsRouteWithStop(Carbon::now('Asia/Jakarta')->toDateString(), jsDevice()->id);
+    $service = app(PickupService::class);
+
+    $first = $service->confirmManual(jsDevice(), 12.5, null, $stop);
+    $second = $service->confirmManual(jsDevice(), 12.5, null, $stop); // $stop masih berstatus planned di memori, seperti tab kedua
+
+    expect($second->id)->toBe($first->id)->and(Pickup::query()->count())->toBe(1);
+});

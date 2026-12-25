@@ -6,7 +6,9 @@ use App\Models\Device;
 use App\Models\DeviceAuthFailure;
 use App\Models\DeviceEvent;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * FR-27: data halaman "Log Sync" per perangkat. Ringkasan memakai kolom
@@ -49,15 +51,8 @@ class SyncLogService
      */
     public function events(array $filters = [], int $perPage = 50): LengthAwarePaginator
     {
-        $tz = config('jelantahsync.timezone.display');
-
-        return DeviceEvent::query()
+        return $this->query($filters)
             ->with(['device:id,code', 'deposit:id,event_id,reject_reason'])
-            ->when(! empty($filters['device_id']), fn ($query) => $query->where('device_id', (int) $filters['device_id']))
-            ->when(! empty($filters['from']), fn ($query) => $query->where('received_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
-            ->when(! empty($filters['to']), fn ($query) => $query->where('received_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()))
-            ->when(in_array($filters['status'] ?? null, ['accepted', 'rejected'], true), fn ($query) => $query->where('ingest_status', $filters['status']))
-            ->when(! empty($filters['type']), fn ($query) => $query->where('type', (string) $filters['type']))
             ->orderByDesc('received_at')
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -79,5 +74,24 @@ class SyncLogService
                     'is_simulated' => (bool) $event->is_simulated,
                 ];
             });
+    }
+
+    /** @return Collection<string, int> jumlah event per nilai $column (type atau ingest_status), untuk dropdown filter */
+    public function counts(array $filters, string $column): Collection
+    {
+        return $this->query($filters)->toBase()->groupBy($column)->selectRaw("$column as nilai, count(*) as jumlah")->pluck('jumlah', 'nilai');
+    }
+
+    /** @return Builder<DeviceEvent> */
+    private function query(array $filters): Builder
+    {
+        $tz = config('jelantahsync.timezone.display');
+
+        return DeviceEvent::query()
+            ->when(! empty($filters['device_id']), fn ($query) => $query->where('device_id', (int) $filters['device_id']))
+            ->when(Carbon::canBeCreatedFromFormat($filters['from'] ?? null, 'Y-m-d'), fn ($query) => $query->where('received_at', '>=', Carbon::parse($filters['from'], $tz)->startOfDay()->utc()))
+            ->when(Carbon::canBeCreatedFromFormat($filters['to'] ?? null, 'Y-m-d'), fn ($query) => $query->where('received_at', '<=', Carbon::parse($filters['to'], $tz)->endOfDay()->utc()))
+            ->when(in_array($filters['status'] ?? null, ['accepted', 'rejected'], true), fn ($query) => $query->where('ingest_status', $filters['status']))
+            ->when(! empty($filters['type']), fn ($query) => $query->where('type', (string) $filters['type']));
     }
 }

@@ -1,3 +1,275 @@
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource/barlow-semi-condensed/latin-700.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    /* Hanya bobot yang berkasnya dimuat di atas; browser tidak boleh menebalkan sendiri. */
+    html { font-synthesis: none; }
+    body { @apply bg-slate-100 font-sans text-base tabular-nums text-slate-900 antialiased; }
+    h1 { @apply font-display text-xl font-bold text-navy-950; }
+    h2 { @apply font-display text-lg font-semibold text-navy-950; }
+    h3 { @apply text-kuat text-navy-950; }
+    a, button, summary, select, [type='checkbox'], label[for] { @apply cursor-pointer; }
+    :disabled { @apply cursor-not-allowed; }
+    :focus-visible { @apply outline outline-2 outline-offset-2 outline-navy-500; }
+}
+
+[x-cloak], [hidden] { display: none !important; }
+/* Edge punya tombol mata sendiri; cukup satu. */
+::-ms-reveal { display: none; }
+
+/* Satu standar gerak, semuanya ease-out: 250 ms, kecuali panel dropdown yang buka 150 ms dan tutup 100 ms, dan menu samping 220 ms (--lipat). Indikator memuat berputar terus, jadi dikecualikan. */
+:root { --aksen: theme('colors.aksen'); --ease: cubic-bezier(0, 0, 0.2, 1); --gerak: 250ms var(--ease); --lipat: 220ms var(--ease); }
+/* Lebar menu samping, satu-satunya sumber untuk menu, isi halaman, dan peta. Tidak diwariskan, supaya melipat menu tidak menghitung ulang gaya seluruh halaman. */
+@property --menu { syntax: '<length>'; inherits: false; initial-value: 260px; }
+[data-lipat] :is(#menu, #konten, #map) { --menu: 72px; }
+@keyframes muncul { from { opacity: 0; } }
+/* Menunggu motion.js. Kalau JS gagal atau lambat, isi tetap tampil setelah 800 ms. */
+@keyframes tampil { to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.siap) [data-masuk] { opacity: 0; animation: tampil 1ms 800ms forwards; }
+}
+
+/* Gelombang logo di menu: geser satu periode, yaitu separuh lebar gambarnya. Dimatikan dengan membuang atribut arus pada <x-application-logo> di navigation.blade.php. */
+@keyframes arus { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+    .logo-arus { animation: arus 4s linear infinite; }
+}
+
+/* Isi tangki naik setelah halamannya tampil. Saat disorot, bidang isi turun setengah tinggi ombak supaya rata-rata permukaannya tetap di persen asli. */
+@keyframes isi-naik { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+    .siap .tangki-isi { animation: isi-naik var(--gerak) 150ms backwards; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :is(tr, a, .tangki):hover .tangki-isi { translate: 0 1.5px; }
+    :is(tr, a, .tangki):hover .tangki-ombak { opacity: 1; animation: arus 1.6s linear infinite; }
+}
+
+/* Pembuka halaman tamu, sekali, selesai dalam 1,2 detik: simbol menyatu, gelombang dan garis jejak tergambar, tulisan, lalu form. Hanya opacity dan transform, jadi form tetap bisa diisi. */
+@keyframes putar-kuning { from { opacity: 0; transform: rotate(-150deg); } }
+@keyframes putar-biru { from { opacity: 0; transform: rotate(150deg); } }
+@keyframes gambar { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes naik { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: no-preference) {
+    [data-buka] :is(.logo-kuning, .logo-biru) { transform-origin: 50px 60px; animation: putar-kuning 700ms var(--ease) backwards; }
+    [data-buka] .logo-biru { animation-name: putar-biru; }
+    [data-buka] .logo-gelombang { animation: gambar 350ms 550ms var(--ease) backwards; }
+    [data-buka] header .logo-tulisan { animation: muncul 350ms 750ms var(--ease) backwards; }
+    [data-buka] .jejak { animation: muncul 400ms 300ms var(--ease) backwards; }
+    [data-buka] .jejak-garis { animation: gambar 650ms 550ms var(--ease) backwards; }
+    [data-buka] .tamu > * { animation: naik 400ms 800ms var(--ease) backwards; }
+}
+
+@layer components {
+    /* Tombol: hanya tiga jenis, dipakai lewat <x-button>. */
+    .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-kuat disabled:opacity-50 lg:min-h-[40px]; }
+    .btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 active:bg-navy-900; }
+    .btn-secondary { @apply btn border border-slate-300 bg-white text-navy-800 hover:border-navy-300 hover:bg-navy-50; }
+    .btn-primary [data-ikon='plus'] { @apply text-aksen; }
+    .btn-danger { @apply btn border border-red-700 bg-white text-red-700 hover:bg-red-50; }
+
+    .btn-ikon { @apply flex items-center justify-center rounded-lg text-slate-600 hover:bg-slate-200 hover:text-slate-900; }
+    /* Efek tekan. Properti scale, bukan transform, supaya tidak berebut dengan GSAP. */
+    .btn, .btn-ikon, .page-btn, .pilih { transition: color var(--gerak), background-color var(--gerak), border-color var(--gerak), scale var(--gerak); }
+    :is(.btn-primary, .btn-secondary, .btn-danger, .btn-ikon, .page-btn, .pilih):active:not(:disabled) { scale: 0.97; transition-duration: 100ms; }
+
+    /* Pil tab aktif digambar ::after di belakang teks supaya bisa bergeser (resources/js/panel.js). */
+    .tabs { @apply isolate flex rounded-full bg-slate-100 p-1; }
+    .tab { @apply relative flex min-h-[44px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-kuat text-slate-700 transition-colors hover:text-navy-950 focus-visible:outline-offset-1 max-sm:gap-1 max-sm:px-3 lg:min-h-[32px]; }
+    .tab::after { content: ''; @apply absolute inset-0 -z-10 rounded-full bg-navy-800 opacity-0; }
+    /* Livewire memberi data-loading pada tombol yang permintaannya sedang berjalan: tab yang ditekan langsung ditandai. */
+    .tab:is([aria-pressed='true'], [data-loading]) { @apply text-white; }
+    .tab:is([aria-pressed='true'], [data-loading])::after { opacity: 1; }
+    :has(> .tab[data-loading]) > .tab:not([data-loading]) { @apply text-slate-700; }
+    :has(> .tab[data-loading]) > .tab:not([data-loading])::after { opacity: 0; }
+    .tab-rata .tab { @apply flex-auto gap-1 px-1; }
+    /* Saklar: <input type="checkbox" role="switch">. Warna menyala diambil dari text-navy-800 (currentColor). */
+    .saklar { @apply h-5 w-9 shrink-0 rounded-full border-0 bg-slate-500 !bg-none p-[2px] text-navy-800 transition focus:ring-0 focus:ring-offset-0; }
+    .saklar::before { content: ''; @apply block h-4 w-4 rounded-full bg-white transition-transform; }
+    .saklar:checked::before { @apply translate-x-4; }
+    .saklar[data-loading] { opacity: 0.6; }
+    .page-btn { @apply inline-flex h-11 min-w-[44px] items-center justify-center rounded-lg px-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40 lg:h-8 lg:min-w-[32px]; }
+    .page-btn[data-loading] { @apply bg-navy-100; }
+    .page-btn[aria-current='page'] { @apply bg-navy-50 font-medium text-navy-800; }
+    /* clip, bukan hidden: sudut tetap membulat dan header tabel tetap bisa menempel. */
+    .card { @apply overflow-clip rounded-xl border border-slate-200 bg-white; }
+    /* Properti translate, bukan transform, supaya tidak berebut dengan GSAP. */
+    .card-angkat { transition: translate var(--gerak), box-shadow var(--gerak); }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .card-angkat:hover { translate: 0 -2px; @apply shadow-panel; }
+    }
+    .card-head { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-200 px-4 py-3; }
+    .panel { @apply rounded-xl border border-slate-200 bg-white shadow-panel; }
+    /* Slogan panel kiri halaman tamu, satu-satunya di luar skala teks. */
+    .judul-besar { @apply font-display text-5xl font-bold; text-wrap: balance; }
+    .link { @apply font-medium text-navy-600 underline-offset-2 hover:underline; }
+    .field { @apply min-h-[44px] rounded-lg border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-500 focus:border-navy-600 focus:ring-navy-600 lg:min-h-[40px] lg:text-sm; }
+    /* Dropdown <x-select> di desktop. */
+    .pilih { @apply flex min-h-[40px] w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 hover:border-navy-300; }
+    [data-galat] :is(.field, .pilih) { @apply border-red-700; }
+    .pilih-panah { transform: rotate(90deg); transition: transform var(--gerak); }
+    .pilih[aria-expanded='true'] { @apply border-navy-600; }
+    .pilih[aria-expanded='true'] .pilih-panah { transform: rotate(-90deg); }
+    .pilih-item { @apply flex min-h-[36px] cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-slate-800; }
+    .pilih-item[data-aktif] { @apply bg-slate-100; }
+    .pilih-item[aria-selected='true'] { @apply font-medium text-navy-800; }
+    .pilih-item:not([aria-selected='true']) .pilih-centang { visibility: hidden; }
+    .menu-item { @apply flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-slate-800 transition-colors hover:bg-slate-100 lg:min-h-[36px]; }
+
+    /* Tabel ikut bergulir bersama halaman, header menempel di tepi atas layar. */
+    .data-table { @apply w-full text-sm transition-opacity; }
+    .data-table th { @apply sticky top-14 z-10 xl:top-0 whitespace-nowrap bg-slate-50 px-3 text-left text-xs text-slate-600 shadow-[inset_0_-1px_0_theme(colors.slate.200)]; }
+    .data-table td { @apply h-12 border-b border-slate-100 px-3 py-1; }
+    .data-table th:first-child, .data-table td:first-child { @apply pl-4; }
+    .data-table th:last-child, .data-table td:last-child { @apply pr-4; }
+    .data-table tbody tr { @apply transition-colors hover:bg-navy-50; }
+    .data-table .cell-menu { @apply lg:w-px; }
+    .data-table .num { @apply whitespace-nowrap text-right; }
+    .th-sort { @apply inline-flex min-h-[40px] items-center gap-1 transition-colors hover:text-navy-800 focus-visible:-outline-offset-2; }
+    .th-sort[data-loading] { @apply text-navy-800; }
+
+    /* Baris yang rinciannya terbuka bila ditekan. */
+    .baris-buka { @apply cursor-pointer; }
+    /* Satu baris teks per data, untuk semua halaman daftar. */
+    .data-table :is(.baris, .baris-buka) td { @apply lg:h-10 lg:whitespace-nowrap lg:py-0.5; }
+    /* Kolom yang mengalah bila tempatnya sempit; isi lengkapnya ada di title dan rincian. */
+    .data-table .cell-susut { @apply text-slate-600 lg:w-1/4 lg:max-w-0 lg:truncate; }
+    .baris-buka .judul-baris { @apply text-left text-kuat text-slate-900 transition-colors; }
+    .baris-buka:hover .judul-baris { @apply text-navy-600; }
+    .baris-buka[data-terbuka], .data-table .baris-rincian { @apply bg-navy-50; }
+    .baris-buka[data-terbuka] td { @apply border-transparent; }
+
+    /* Animasi CSS terulang tiap kali elemen tampil lagi, jadi cukup untuk isi tab dan <details>. */
+    .muncul, details[open] > :not(summary) { animation: muncul var(--gerak); }
+
+    /* Tangki <x-isi-tangki>. Isinya bidang penuh yang diturunkan sebesar bagian kosongnya, jadi hanya transform yang bergerak. */
+    .tangki { @apply relative h-7 w-6 shrink-0 overflow-hidden rounded border border-slate-400 bg-white; }
+    .tangki-isi { @apply absolute inset-0; background: currentColor; transform: translateY(calc(100% - var(--isi))); transition: transform var(--gerak), translate var(--gerak); }
+    .tangki-ombak { position: absolute; bottom: calc(100% - 0.5px); left: 0; height: 3px; width: 200%; max-width: none; opacity: 0; transition: opacity var(--gerak); }
+
+    /* Buka-tutup setinggi isinya. Saat tertutup, isinya juga lepas dari urutan Tab. */
+    .lipat { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--gerak), visibility var(--gerak); }
+    .lipat > * { min-height: 0; overflow: hidden; }
+    .lipat-tutup { grid-template-rows: 0fr; visibility: hidden; }
+
+    /* Halaman tamu (masuk, lupa kata sandi, beranda): isian dan tombol berbentuk pil. */
+    .tamu :is(.field, .btn-primary, .btn-secondary) { @apply min-h-[52px] rounded-full; }
+    .tamu .field { @apply px-6; }
+    .tamu .field + button { @apply right-1 rounded-full; }
+
+    /*
+     * Menu samping. Di bawah 1280 px: laci. Mulai 1280 px: selebar --menu, yaitu 260 px, atau 72 px bila <html data-lipat>.
+     * Lebar menu, jarak isi halaman, dan letak peta ditransisikan dari --menu dengan --lipat, jadi selalu serempak.
+     * Isi menu tetap 260 px dan dipotong bingkainya, jadi tidak disusun ulang tiap frame; hanya latar baris yang ikut menyempit.
+     */
+    #menu { @apply invisible fixed inset-y-0 left-0 z-40 w-[260px] -translate-x-full text-slate-700; transition: transform var(--gerak), visibility var(--gerak); }
+    #menu.menu-buka { @apply visible translate-x-0; }
+    /* clip, bukan hidden: bingkai tidak boleh tergulir saat baris yang lebih lebar difokus. */
+    .menu-bingkai { @apply absolute inset-0 overflow-clip border-r border-slate-200 bg-white; }
+    .menu-bingkai > * { @apply w-[259px]; }
+    .menu-baris { @apply relative flex min-h-[44px] w-full items-center gap-3 whitespace-nowrap rounded-lg px-[14px] text-sm transition-colors hover:text-slate-900 focus-visible:outline-none; isolation: isolate; }
+    .menu-baris::after { content: ''; @apply absolute inset-0 -z-10 rounded-lg border border-transparent transition-colors; background: var(--latar, transparent); }
+    /* Garis fokus mengikuti latar, karena barisnya sendiri terpotong saat menu dilipat. */
+    .menu-baris:focus-visible::after { @apply outline outline-2 -outline-offset-2 outline-navy-500; }
+    .menu-baris:hover { --latar: theme('colors.slate.100'); }
+    .menu-baris[data-grup] { @apply font-medium text-slate-600; --latar: theme('colors.slate.100'); }
+    .menu-baris[data-grup]:hover { --latar: theme('colors.slate.200'); }
+    .menu-anak { @apply ml-5 w-[calc(100%-20px)] xl:min-h-[40px]; }
+    .menu-baris[aria-current], .menu-item[aria-current], .menu-baris.menu-grup-aktif { @apply font-medium text-navy-800; }
+    .menu-item[aria-current] { @apply bg-navy-50; }
+    /* Halaman aktif: kartu putih terangkat. */
+    .menu-baris[aria-current], .menu-baris.menu-grup-aktif[aria-expanded='false'] { --latar: white; }
+    .menu-baris[aria-current]::after, .menu-grup-aktif[aria-expanded='false']::after { @apply border-slate-200 shadow-kartu; }
+    /* Garis aksen di tepi kiri kartu, bagian dari latarnya supaya ikut bergeser. Penanda utamanya tetap kartu, warna, dan bobot teks. */
+    :is(.menu-baris[aria-current], .menu-grup-aktif[aria-expanded='false'], [data-lipat] .menu-grup-aktif)::after { background: linear-gradient(var(--aksen) 0 0) 0 50% / 3px 20px no-repeat, var(--latar); }
+    .menu-label { @apply min-w-0 flex-1 overflow-hidden text-left; }
+    .menu-ujung { @apply shrink-0; pointer-events: none; }
+    /* Saat dibuka muncul setelah tempatnya ada, saat dilipat hilang lebih dulu: teks tidak terlihat terpotong tepi menu. */
+    .menu-label, .menu-ujung, #menu .logo-tulisan { transition: opacity 150ms 70ms var(--ease); }
+    .menu-ujung { transition: opacity 150ms 70ms var(--ease), transform var(--lipat); }
+    [data-grup][aria-expanded='false'] + .menu-isi .menu-label { transition: none; }
+    .menu-panah { transform: rotate(180deg); }
+    .menu-panah, .menu-panah-grup { transition: transform var(--lipat); }
+    [aria-expanded='true'] .menu-panah-grup { transform: rotate(90deg); }
+    .menu-isi { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--lipat), opacity var(--lipat), visibility var(--lipat); }
+    /* Terpotong hanya selama buka-tutup; sesudahnya sorotan boleh bergeser melewati tepinya. Padding samping memberi ruang bayangan. */
+    .menu-isi > ul { @apply -mx-3 px-3; min-height: 0; overflow: hidden; }
+    .menu-isi li:first-child { @apply pt-1; }
+    .menu-isi li:last-child { @apply pb-2; }
+    [aria-expanded='true'] + .menu-isi > ul { overflow: visible; transition: overflow 0s 220ms allow-discrete; }
+    [aria-expanded='true'] + .menu-isi { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+    .menu-titik { @apply absolute left-7 top-2 h-2 w-2 rounded-full bg-status-red opacity-0 ring-2 ring-white; transition: opacity var(--lipat); }
+    .menu-melayang { display: none; }
+    @media (min-width: 1280px) {
+        #menu { @apply visible transform-none; width: var(--menu); transition: width var(--lipat); }
+        /* Satu grup terbuka selalu muat, jadi scrollbar hanya akan menggeser isi. */
+        #menu nav { scrollbar-width: none; }
+        #konten { padding-left: var(--menu); transition: padding-left var(--lipat); }
+        /* Peta selalu mulai dari 72 px, sebagian di bawah menu, jadi ukurannya tidak berubah saat menu dilipat. */
+        #map { width: calc(100% + var(--menu) - 72px); margin-left: calc(72px - var(--menu)); transition: width var(--lipat), margin-left var(--lipat); }
+
+        [data-lipat] .menu-panah { transform: none; }
+        [data-lipat] #menu :is(.menu-label, .menu-ujung, .logo-tulisan) { opacity: 0; transition-delay: 0s; transition-duration: 110ms, 220ms; }
+        [data-lipat] .menu-ujung { transform: translateX(calc(72px - 260px)); }
+        /* Hanya baris yang latarnya terlihat; sisanya langsung menyempit tanpa membebani tiap frame. */
+        .menu-baris:is([data-grup], [aria-current])::after { transition: background-color var(--gerak), border-color var(--gerak), right var(--lipat); }
+        [data-lipat] .menu-baris::after { right: 187px; }
+        [data-lipat] .menu-titik { opacity: 1; }
+        [data-lipat] .menu-baris.menu-grup-aktif { --latar: white; }
+        [data-lipat] .menu-grup-aktif::after { @apply border-slate-200 shadow-kartu; }
+        [data-lipat] [data-grup] + .menu-isi { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+        [data-lipat] .menu-isi > ul { overflow: hidden; transition: none; }
+        /* Diposisikan terhadap layar, jadi tidak terpotong bingkai. Padding kiri menjembatani celah kursor. */
+        [data-lipat] .menu-melayang { display: block; position: fixed; left: 60px; padding-left: 20px; opacity: 0; visibility: hidden; transform: translateX(-8px); transition: opacity var(--gerak), transform var(--gerak), visibility var(--gerak); }
+        [data-lipat] :is(li, .menu-tip):not([data-senyap]):is(:hover, :has(:focus-visible)) > .menu-melayang { opacity: 1; visibility: visible; transform: none; }
+    }
+
+    /* transform-origin diisi letakPanel() sesuai letak tombol. */
+    [popover] { opacity: 0; transform: scale(0.96); transition: opacity 100ms var(--ease), transform 100ms var(--ease), overlay 100ms allow-discrete, display 100ms allow-discrete; }
+    [popover]:popover-open { opacity: 1; transform: none; transition-duration: 150ms; }
+    @starting-style { [popover]:popover-open { opacity: 0; transform: scale(0.96); } }
+}
+
+/* Bilah kemajuan pindah halaman bawaan Livewire. */
+#nprogress .bar { background: theme('colors.navy.600') !important; }
+
+/* Di bawah lg tiap baris menjadi kartu, label diambil dari data-label. */
+@media (max-width: 1023px) {
+    .data-table { display: block; }
+    .data-table tbody { @apply block space-y-3 bg-slate-100 p-3; }
+    .data-table thead { display: none; }
+    .data-table tbody tr { @apply relative grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-white p-4; }
+    .data-table td, .data-table .num, .data-table td:first-child, .data-table td:last-child { @apply block h-auto border-0 p-0 text-left; }
+    .data-table td[data-label]::before { content: attr(data-label); @apply block text-xs text-slate-600; }
+    .data-table .cell-title { @apply col-span-2 pr-12; }
+    .data-table .cell-wide { @apply col-span-2; }
+    .data-table .cell-menu { @apply absolute right-1 top-2; }
+    /* Rincian menyambung ke kartu di atasnya. */
+    .data-table tbody .baris-buka[data-terbuka] { @apply rounded-b-none border-b-0 bg-navy-50; }
+    .data-table tbody .baris-rincian { @apply !mt-0 rounded-t-none border-t-0 bg-navy-50 pt-0; }
+}
+
+/* Leaflet memuat CSS-nya sendiri setelah file ini, jadi dipakai selector id. */
+#map { font: inherit; }
+/* Latar peta diredam supaya hanya marker status yang berwarna kuat. */
+#map .leaflet-tile-pane { filter: saturate(0.08) contrast(0.7) brightness(1.2); }
+#peta-lokasi, #peta-lokasi .leaflet-container { font: inherit; }
+#peta-lokasi .leaflet-bar a { width: 44px; height: 44px; font: 600 20px/44px theme('fontFamily.sans'); }
+#map .leaflet-control-attribution { font-size: 14px; }
+#map .leaflet-popup-content { margin: 14px 16px; font-size: 15px; line-height: 1.45; }
+#map .leaflet-popup-content-wrapper { border-radius: 12px; }
+#map .leaflet-popup-close-button { font-family: inherit; }
+#map .leaflet-bar { border: 1px solid theme('colors.slate.200'); border-radius: 8px; overflow: hidden; }
+#map .leaflet-bar a { width: 44px; height: 44px; font: 600 20px/44px theme('fontFamily.sans'); color: theme('colors.navy.800'); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}

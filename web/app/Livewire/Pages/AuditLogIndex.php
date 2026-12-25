@@ -2,9 +2,11 @@
 
 namespace App\Livewire\Pages;
 
+use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Support\Format;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -12,83 +14,40 @@ use Livewire\Component;
 #[Layout('layouts.app')]
 class AuditLogIndex extends Component
 {
+    use SortsAndPaginates;
+
     public string $userId = '';
     public string $action = '';
-    public string $q = '';
+    public string $search = '';
     public string $from = '';
     public string $to = '';
 
-    public int $page = 1;
-    public array $rows = [];
-    public int $total = 0;
-    public int $lastPage = 1;
-    public array $users = [];
-    public array $actions = [];
-
-    public function mount(AuditLogService $service): void
+    public function mount(): void
     {
         $this->authorize('viewAny', AuditLog::class);
-        $this->users = User::query()->orderBy('name')->get(['id', 'name', 'role'])->toArray();
-        $this->actions = $service->actions()->all();
-        $this->load($service);
-    }
-
-    public function updated(string $name): void
-    {
-        if (in_array($name, ['userId', 'action', 'q', 'from', 'to'], true)) {
-            $this->page = 1;
-            $this->load(app(AuditLogService::class));
-        }
-    }
-
-    public function setPage(int $page): void
-    {
-        $this->page = max(1, $page);
-        $this->load(app(AuditLogService::class));
     }
 
     public function resetFilters(): void
     {
-        $this->reset(['userId', 'action', 'q', 'from', 'to']);
-        $this->page = 1;
-        $this->load(app(AuditLogService::class));
+        $this->reset(['userId', 'action', 'search', 'from', 'to']);
+        $this->resetPage();
     }
 
-    protected function load(AuditLogService $service): void
+    public function render(AuditLogService $service)
     {
-        \Illuminate\Pagination\Paginator::currentPageResolver(fn () => $this->page);
-        $paginator = $service->search([
-            'user_id' => $this->userId,
-            'action' => $this->action,
-            'q' => $this->q,
-            'from' => $this->from,
-            'to' => $this->to,
-        ], 25);
-        \Illuminate\Pagination\Paginator::currentPageResolver(fn () => \Illuminate\Pagination\Paginator::resolveCurrentPage('page'));
+        $filters = ['user_id' => $this->userId, 'action' => $this->action, 'q' => $this->search, 'from' => $this->from, 'to' => $this->to];
+        $aksi = $service->actions()->mapWithKeys(fn (string $a) => [$a => Format::aksi($a)])->sort();
+        $pengguna = User::query()->whereIn('id', AuditLog::query()->select('user_id'))->orderBy('name')->get()
+            ->mapWithKeys(fn (User $u) => [$u->id => $u->name]);
 
-        $this->total = $paginator->total();
-        $this->lastPage = max(1, $paginator->lastPage());
-        $tz = config('jelantahsync.timezone.display');
-        $this->rows = collect($paginator->items())->map(fn (AuditLog $log) => [
-            'id' => $log->id,
-            'created_at' => $log->created_at?->copy()->timezone($tz)->format('d M Y H:i:s'),
-            'user' => $log->user ? ($log->user->name.' ('.$log->user->role.')') : '-',
-            'action' => $log->action,
-            'subject' => $log->subject_type ? class_basename($log->subject_type).'#'.$log->subject_id : '-',
-            'detail' => json_encode($log->detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'ip' => $log->ip,
-        ])->all();
-    }
-
-    public function render()
-    {
         return view('livewire.pages.audit-logs.index', [
-            'rows' => $this->rows,
-            'total' => $this->total,
-            'page' => $this->page,
-            'lastPage' => $this->lastPage,
-            'users' => $this->users,
-            'actions' => $this->actions,
-        ]);
+            'rows' => $service->search($filters, $this->perPage()),
+            'filters' => [
+                'userId' => $this->pilihan('userId', $service->counts(['user_id' => ''] + $filters, 'user_id'), $pengguna),
+                'action' => $this->pilihan('action', $service->counts(['action' => ''] + $filters, 'action'), $aksi),
+            ],
+            'columns' => collect(['kejadian' => __('Kejadian'), 'nomor' => __('Nomor data'), 'detail' => __('Rincian'), 'pengguna' => __('Pengguna'), 'peran' => __('Peran'), 'ip' => __('IP'), 'waktu' => __('Waktu')])
+                ->map(fn ($label, $key) => ['label' => $label, 'sort' => false, 'num' => $key === 'waktu'])->all(),
+        ])->title('Audit Log');
     }
 }

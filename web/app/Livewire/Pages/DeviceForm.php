@@ -77,7 +77,7 @@ class DeviceForm extends Component
     public function rules(): array
     {
         return [
-            'swk_id' => ['required', 'exists:swk,id', function ($attribute, $value, $fail) {
+            'swk_id' => ['bail', 'required', 'integer', 'exists:swk,id', function ($attribute, $value, $fail) {
                 if ($this->accessibleSwkQuery()->find($value) === null) {
                     $fail(__('SWK tidak tersedia untuk peran Anda.'));
                 }
@@ -85,8 +85,8 @@ class DeviceForm extends Component
             'code' => ['required', 'string', 'max:32', Rule::unique('devices', 'code')->ignore($this->device?->id)],
             'source' => ['required', 'in:'.implode(',', array_keys(\App\Models\Device::SOURCES))],
             'protocol' => ['required', 'string', 'max:32'],
-            'tank_capacity_l' => ['required', 'numeric', 'min:0'],
-            'tank_height_cm' => ['required', 'numeric', 'min:0'],
+            'tank_capacity_l' => ['required', 'numeric', 'between:1,9999'],
+            'tank_height_cm' => ['required', 'numeric', 'between:1,9999'],
             'status' => ['required', 'string', 'max:16', 'in:active,inactive,maintenance'],
             'firmware_version' => ['nullable', 'string', 'max:32'],
         ];

@@ -30,9 +30,9 @@ it('admin melihat log sync per mesin dengan ringkasan dan event', function () {
     $response = actingAs($admin)->get('/devices/'.$device->id.'/sync-log')
         ->assertStatus(200)
         ->assertSee('Log Sync')
-        ->assertSee('Sinkron terakhir')
-        ->assertSee('rejected')
-        ->assertSee('Ditolak');
+        ->assertSee('Sync terakhir')
+        ->assertSee(['Ditolak', 'Ditolak (1)', 'Data tidak sah'])
+        ->assertDontSee('INVALID_EVENT');
 });
 
 it('operator hanya bisa lihat log mesin SWK miliknya; collector 403', function () {

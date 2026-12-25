@@ -36,7 +36,7 @@ it('menghitung ringkasan dashboard sama dengan query manual', function () {
         ->orderBy('device_id')->orderByDesc('device_ts')->get();
 
     expect($summary['total_liters_month'])->toBe(round($manualLiters, 2))
-        ->and($summary['red_devices'])->toBe($latest->where('level_pct', '>', 80)->count())
+        ->and($summary['red_devices'])->toBe($latest->where('level_pct', '>=', 80)->count())
         ->and($summary['offline_devices'])->toBe(1)
         ->and($summary['open_anomalies'])->toBe(Anomaly::query()->where('status', 'terbuka')->count())
         ->and($summary['open_anomalies'])->toBe(4);
@@ -144,4 +144,12 @@ it('membatasi SWK dan mesin operator ke penugasan, admin melihat semua', functio
         ->and(Swk::query()->visibleTo($admin)->count())->toBe(48)
         ->and(Device::query()->visibleTo($operator)->count())->toBe(5)
         ->and(Device::query()->visibleTo($admin)->count())->toBe(48);
+});
+
+it('menghitung minggu anomali menurut WIB: Minggu 18.00 UTC sudah Senin di Surabaya', function () {
+    $deviceId = DB::table('devices')->where('code', 'JS-SWK-001')->value('id');
+    DB::table('deposits')->insert(['device_id' => $deviceId, 'device_ts' => '2026-12-22 05:00:00+00', 'weight_g' => 900, 'volume_ml' => 1000, 'accepted' => true]);
+    DB::table('anomalies')->insert(['code' => 'AUTH_FAIL', 'device_id' => $deviceId, 'status' => 'terbuka', 'created_at' => '2026-12-20 18:00:00']);
+
+    expect((int) DB::table('swk_metrics_weekly')->where('week', '2026-12-21')->value('anomaly_count'))->toBe(1);
 });

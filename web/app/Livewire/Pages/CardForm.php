@@ -97,8 +97,8 @@ class CardForm extends Component
                 },
             ],
             'holder_type' => ['required', Rule::in(auth()->user()->isAdmin() ? ['vendor', 'collector'] : ['vendor'])],
-            'collector_id' => ['exclude_unless:holder_type,collector', 'required', Rule::exists('users', 'id')->where('role', 'collector')],
-            'vendor_id' => ['exclude_unless:holder_type,vendor', 'required', 'exists:vendors,id', function ($attribute, $value, $fail) {
+            'collector_id' => ['bail', 'exclude_unless:holder_type,collector', 'required', 'integer', Rule::exists('users', 'id')->where('role', 'collector')],
+            'vendor_id' => ['bail', 'exclude_unless:holder_type,vendor', 'required', 'integer', 'exists:vendors,id', function ($attribute, $value, $fail) {
                 if ($this->accessibleVendorQuery()->find($value) === null) {
                     $fail(__('Pedagang tidak tersedia untuk peran Anda.'));
                 }

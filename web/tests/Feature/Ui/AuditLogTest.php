@@ -23,26 +23,27 @@ function p1User(string $email): User
 
 it('admin melihat audit log dan bisa memfilter pengguna/aksi/teks/tanggal', function () {
     $admin = p1User('admin@jelantahsync.test');
-    app(\App\Services\AuditLogService::class)->record($admin, 'device.rotated', null, ['x' => 'kunci']);
-    app(\App\Services\AuditLogService::class)->record($admin, 'vendor.updated', null, ['x' => 'lapak']);
+    app(\App\Services\AuditLogService::class)->record($admin, 'device.rotated', null, ['device_code' => 'kunci']);
+    app(\App\Services\AuditLogService::class)->record($admin, 'vendor.updated', null, ['changes' => ['stall_no' => ['from' => 'A-01', 'to' => null]]]);
 
     actingAs($admin)->get('/audit-logs')
         ->assertStatus(200)
         ->assertSee('Audit Log')
-        ->assertSee('device.rotated')
-        ->assertSee('vendor.updated');
+        ->assertSee(['device.rotated', 'Kode mesin: kunci']) // tanpa label: kodenya tetap tampil
+        ->assertSee(['Pedagang diubah', 'No. lapak: A-01 menjadi kosong']);
 
     $c = Livewire::actingAs($admin)->test(\App\Livewire\Pages\AuditLogIndex::class);
-    expect(array_column($c->get('rows'), 'action'))->toBe(['vendor.updated', 'device.rotated']);
+    expect($c->viewData('rows')->pluck('action')->all())->toBe(['vendor.updated', 'device.rotated']);
 
     $c->set('action', 'device.rotated');
-    expect(array_column($c->get('rows'), 'action'))->toBe(['device.rotated']);
+    expect($c->viewData('filters')['action'])->toBe(['' => 'Semua (2)', 'vendor.updated' => 'Pedagang diubah (1)', 'device.rotated' => 'device.rotated (1)']);
+    expect($c->viewData('rows')->pluck('action')->all())->toBe(['device.rotated']);
 
-    $c->set('q', 'kunci');
-    expect(array_column($c->get('rows'), 'action'))->toBe(['device.rotated']);
+    $c->set('search', 'kunci');
+    expect($c->viewData('rows')->pluck('action')->all())->toBe(['device.rotated']);
 
     $c->set('to', now()->subDays(10)->toDateString());
-    expect($c->get('rows'))->toBe([]);
+    expect($c->viewData('rows')->total())->toBe(0);
 });
 
 it('operator dan collector ditolak 403 dari audit log dan tercatat', function () {

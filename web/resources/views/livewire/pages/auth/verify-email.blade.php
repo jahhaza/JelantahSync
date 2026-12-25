@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest')] class extends Component
+new #[Layout('layouts.guest', ['title' => 'Verifikasi email'])] class extends Component
 {
     /**
      * Send an email verification notification to the user.
@@ -35,24 +35,14 @@ new #[Layout('layouts.guest')] class extends Component
     }
 }; ?>
 
-<div>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+<div class="w-full max-w-sm">
+    <h1>{{ __('Periksa email Anda') }}</h1>
+    <p class="mt-4 text-base text-slate-600">{{ __('Klik tautan yang kami kirim untuk mengaktifkan akun. Belum menerimanya? Kirim ulang dari sini.') }}</p>
 
-    @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
-    @endif
+    @if (session('status') === 'verification-link-sent')<x-notice role="status" class="mt-6">{{ __('Tautan verifikasi baru sudah dikirim.') }}</x-notice>@endif
 
-    <div class="mt-4 flex items-center justify-between">
-        <x-primary-button wire:click="sendVerification">
-            {{ __('Resend Verification Email') }}
-        </x-primary-button>
-
-        <button wire:click="logout" type="submit" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-            {{ __('Log Out') }}
-        </button>
+    <div class="mt-8 space-y-4">
+        <x-button wire:click="sendVerification" wire:loading.attr="disabled" class="min-h-[52px] w-full">{{ __('Kirim ulang email') }}</x-button>
+        <x-button variant="secondary" wire:click="logout" class="w-full">{{ __('Keluar') }}</x-button>
     </div>
 </div>

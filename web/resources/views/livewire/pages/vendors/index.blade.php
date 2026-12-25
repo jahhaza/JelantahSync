@@ -1,70 +1,53 @@
+@php($admin = auth()->user()->isAdmin())
 <div>
-<div class="py-6">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-
-        <div class="flex items-center justify-between gap-4 mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Master Data Pedagang') }}
-            </h2>
-            @if (auth()->user()->isAdmin())
-                <a href="{{ route('vendors.create') }}" class="x-primary-button">
-                    {{ __('Tambah Pedagang') }}
-                </a>
+<x-page :title="__('Daftar Pedagang')">
+    <div data-masuk class="mb-4">
+        <x-filters :placeholder="__('Cari kode, lapak, jenis makanan')" :active="$search !== '' || $swk !== '' || $food !== '' || $status !== ''">
+            @if ($admin)
+                <x-slot name="aksi"><x-button :href="route('vendors.create')" wire:navigate><x-icon name="plus" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Tambah pedagang') }}</span></x-button></x-slot>
             @endif
-        </div>
-        <div class="bg-white shadow sm:rounded-lg overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-medium text-gray-900">{{ __('Daftar Pedagang') }}</h3>
-            </div>
-            <div class="px-6 py-4">
-                @if (empty($vendors))
-                    <div class="text-center py-8 text-gray-500">
-                        {{ __('Belum ada data pedagang.') }}
-                    </div>
-                @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Kode') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('SWK') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('No. Tandai') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Jenis Makanan') }}</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Status') }}</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Aksi') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach ($vendors as $v)
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><a href="{{ route('vendors.show', $v['id']) }}" wire:navigate class="text-indigo-600 hover:underline">{{ $v['code'] }}</a></td>
-                                        <td class="px-6 py-4 text-sm text-gray-900">{{ $v['swk_code'] }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $v['stall_no'] ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $v['food_type'] ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm">
-                                            <span class="px-2 inline-flex leading-none rounded-full
-                                                {{ $v['is_active'] ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">
-                                                {{ $v['is_active'] ? __('Aktif') : __('Nonaktif') }}
-                                            </span>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            @if (auth()->user()->isAdmin())
-                                                <a href="{{ route('vendors.edit', $v['id']) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">{{ __('Ubah') }}</a>
-                                                <form wire:submit.prevent="destroy({{ $v['id'] }})" class="inline ml-3">
-                                                    <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('{{ __('Hapus pedagang ini?') }}')">
-                                                        {{ __('Hapus') }}
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            </div>
-        </div>
+            <x-filter model="swk" :label="__('SWK')" :options="$filters['swk']" lebar="lg:w-80" />
+            <x-filter model="food" :label="__('Jenis makanan')" :options="$filters['food']" lebar="lg:w-44" />
+            <x-filter model="status" :label="__('Status')" :options="$filters['status']" lebar="lg:w-44" />
+        </x-filters>
     </div>
-</div>
+
+    <div data-masuk class="card">
+        @if ($rows->isEmpty())
+            @if ($total)
+                <x-empty :title="__('Tidak ada pedagang yang cocok')">
+                    <p>{{ __('Ubah kata kunci atau hapus filter untuk melihat pedagang lain.') }}</p>
+                    <x-button wire:click="resetFilters" class="mt-4">{{ __('Hapus filter') }}</x-button>
+                </x-empty>
+            @else
+                <x-empty icon="users" :title="__('Belum ada data pedagang.')">{{ __('Pedagang perlu didaftarkan sebelum bisa menyetor.') }}</x-empty>
+            @endif
+        @else
+            <x-table :columns="$columns" :sort="$sort" :dir="$dir" :label="__('Daftar Pedagang')">
+                @foreach ($rows as $r)
+                    @php($v = $r['vendor'])
+                    <tr class="baris" wire:key="pedagang-{{ $v->id }}">
+                        <x-cell-title :title="$v->code" :href="route('vendors.show', $v->id)">
+                            @unless ($v->is_active)<x-badge>{{ __('Nonaktif') }}</x-badge>@endunless
+                        </x-cell-title>
+                        <td data-label="{{ __('Jenis makanan') }}">{{ $v->food_type ?? '-' }}</td>
+                        <td data-label="{{ __('SWK') }}">{{ $v->swk?->name ?? '-' }}</td>
+                        <td data-label="{{ __('Kode SWK') }}">{{ $v->swk?->code ?? '-' }}</td>
+                        <td data-label="{{ __('No. lapak') }}">{{ $v->stall_no ?? '-' }}</td>
+                        <td class="cell-menu num">
+                            <x-row-menu id="menu-pedagang-{{ $v->id }}" :label="__('Aksi untuk').' '.$v->code">
+                                <a href="{{ route('vendors.show', $v->id) }}" wire:navigate class="menu-item"><x-icon name="user" class="h-4 w-4" />{{ __('Lihat detail') }}</a>
+                                @if ($admin)
+                                    <a href="{{ route('vendors.edit', $v->id) }}" wire:navigate class="menu-item"><x-icon name="edit" class="h-4 w-4" />{{ __('Ubah') }}</a>
+                                    <button type="button" wire:click="destroy({{ $v->id }})" data-yakin="{{ __('Hapus pedagang') }} {{ $v->code }}?" data-yakin-isi="{{ __('Riwayat dan saldo poinnya ikut terhapus dan tidak bisa dikembalikan. Setoran yang sudah tercatat tetap ada, tanpa nama pedagang.') }}" data-yakin-tombol="{{ __('Hapus pedagang') }}" data-yakin-bahaya class="menu-item !text-red-700"><x-icon name="trash" class="h-4 w-4" />{{ __('Hapus') }}</button>
+                                @endif
+                            </x-row-menu>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+            <x-pagination :page="$rows" />
+        @endif
+    </div>
+</x-page>
 </div>
