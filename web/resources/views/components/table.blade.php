@@ -3,10 +3,7 @@
 @php($sortable = array_filter($columns, fn ($c) => $c['sort'] ?? true))
 @if ($sortable)
 <div class="flex gap-2 border-b border-slate-200 p-3 lg:hidden">
-    <select wire:model.live="sort" aria-label="{{ __('Urutkan menurut') }}" class="min-w-0 field flex-1">
-        <option value="">{{ __('Urutan bawaan') }}</option>
-        @foreach ($sortable as $key => $c)<option value="{{ $key }}">{{ __('Urut') }}: {{ $c['label'] }}</option>@endforeach
-    </select>
+    <x-select wire:model.live="sort" :label="__('Urutkan menurut')" :all="__('Urutan bawaan')" :options="array_map(fn ($c) => __('Urut').': '.$c['label'], $sortable)" class="min-w-0 flex-1" />
     <x-button variant="secondary" wire:click="$set('dir', '{{ $dir === 'asc' ? 'desc' : 'asc' }}')" :disabled="$sort === ''"><x-icon :name="$dir === 'asc' ? 'up' : 'down'" class="h-4 w-4" />{{ $dir === 'asc' ? __('Naik') : __('Turun') }}</x-button>
 </div>
 @endif

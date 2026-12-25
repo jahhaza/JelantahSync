@@ -15,9 +15,10 @@ window.letakPanel = (panel, tombol, { tinggi, sisi = 'left' }) => {
 };
 
 /**
- * Isi <x-select> di desktop. <select> asli tetap pemegang nilai: pilihan dibaca darinya dan perubahan dikirim lewat
- * event change, jadi wire:model bekerja sama seperti di HP.
+ * Isi <x-select>. <select> asli tersembunyi dan tetap pemegang nilai: pilihan dibaca darinya dan perubahan dikirim lewat
+ * event change, jadi wire:model bekerja seperti biasa.
  */
+const sentuh = matchMedia('(pointer: coarse)');
 document.addEventListener('alpine:init', () => window.Alpine.data('pilihan', (model, awal) => ({
     buka: false, cari: '', aktif: 0, semua: [],
 
@@ -41,10 +42,21 @@ document.addEventListener('alpine:init', () => window.Alpine.data('pilihan', (mo
         this.cari = '';
         this.aktif = Math.max(0, this.semua.findIndex((o) => o.nilai === this.nilai));
         this.$refs.panel.style.minWidth = this.$refs.tombol.offsetWidth + 'px';
-        window.letakPanel(this.$refs.panel, this.$refs.tombol, { tinggi: 330 });
+        this.letak();
+    },
+    letak() {
+        const { panel, tombol } = this.$refs;
+        panel.style.width = innerWidth < 1024 ? Math.max(tombol.offsetWidth, 96) + 'px' : '';
+        window.letakPanel(panel, tombol, { tinggi: 360 });
+    },
+    // Papan ketik HP menggulir halaman saat kotak cari ditekan: panel mengikuti tombolnya, tidak tertutup.
+    tergulir() {
+        if (sentuh.matches && document.activeElement === this.$refs.cari) this.letak();
+        else this.$refs.panel.hidePopover();
     },
     terbuka() {
-        (this.$refs.cari ?? this.$refs.daftar).focus({ preventScroll: true });
+        // Di layar sentuh kotak cari tidak langsung difokus, supaya papan ketik tidak menutupi pilihannya.
+        ((! sentuh.matches && this.$refs.cari) || this.$refs.daftar).focus({ preventScroll: true });
         this.gulir();
     },
     gulir() { this.$nextTick(() => this.$refs.daftar.querySelector('[data-aktif]')?.scrollIntoView({ block: 'nearest' })); },

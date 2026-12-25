@@ -59,7 +59,7 @@ it('semua gerak memakai satu durasi: bawaan 250 ms', function () {
     }
 });
 
-it('dropdown: select asli tetap terhubung ke Livewire, panel desktop memakai nilai yang sama', function () {
+it('dropdown: select asli tetap terhubung ke Livewire, panelnya memakai nilai yang sama', function () {
     $this->seed(\Database\Seeders\DatabaseSeeder::class);
     $this->seed(\Database\Seeders\DemoSeeder::class);
     $swk = \App\Models\Swk::orderBy('code')->firstOrFail();
