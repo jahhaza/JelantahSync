@@ -47,7 +47,7 @@
                     @foreach ($rows as $r)
                         <tr class="baris" wire:key="angkut-{{ $r['pickup_id'] }}">
                             <x-cell-title :title="$r['device_code']" />
-                            <td data-label="{{ __('Kode SWK') }}">{{ $r['swk_code'] }}</td>
+                            <td class="cell-kode" data-label="{{ __('Kode SWK') }}">{{ $r['swk_code'] }}</td>
                             <td class="num" data-label="{{ __('Diangkut') }}">{{ Format::waktu(\Illuminate\Support\Carbon::parse($r['drained_at'])) }}</td>
                             <td class="num" data-label="{{ __('Volume') }}">{{ Format::liter($r['volume_l']) }}</td>
                             <td class="num" data-label="{{ __('Setoran') }}">{{ $r['deposits_count'] }}</td>

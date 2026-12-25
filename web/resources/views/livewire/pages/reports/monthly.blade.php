@@ -13,7 +13,7 @@
     <x-ringkasan-laporan class="mb-4" :totals="$t" :summary="$summary" :harga="$report['price_per_l']" :bulan="$months[$month]" />
 
     <div data-masuk class="mb-4">
-        <x-filters :placeholder="$perSwk ? __('Cari kode atau nama SWK') : __('Cari kode pedagang atau SWK')" :active="$search !== ''">
+        <x-filters :placeholder="$perSwk ? __('Cari kode atau nama SWK') : __('Cari kode pedagang atau SWK')" :active="$search !== ''" terbuka>
             <x-filter model="month" :label="__('Bulan')" :options="$months" />
             <x-filter model="tab" :label="__('Rincian')" :options="$rincian" />
             @error('month')<p role="alert" class="text-sm text-red-700">{{ $message }}</p>@enderror
@@ -30,7 +30,7 @@
                     @php($u = $r['urut'])
                     <tr data-muncul class="baris" wire:key="laporan-{{ $tab }}-{{ $r['kode'] }}">
                         <x-cell-title :title="$perSwk ? $r['nama'] : $r['kode']" />
-                        <td data-label="{{ __('Kode SWK') }}">{{ $r['swk'] }}</td>
+                        <td class="cell-kode" data-label="{{ __('Kode SWK') }}">{{ $r['swk'] }}</td>
                         <td class="num text-kuat" data-label="{{ __('Terkumpul') }}">{{ Format::liter($u['liter']) }}</td>
                         @if ($perSwk)
                             <td class="num" data-label="{{ __('Pedagang aktif') }}">{{ $u['pedagang'] }}</td>

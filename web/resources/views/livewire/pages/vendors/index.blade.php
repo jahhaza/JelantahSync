@@ -31,8 +31,8 @@
                             @unless ($v->is_active)<x-badge>{{ __('Nonaktif') }}</x-badge>@endunless
                         </x-cell-title>
                         <td data-label="{{ __('Jenis makanan') }}">{{ $v->food_type ?? '-' }}</td>
-                        <td data-label="{{ __('SWK') }}">{{ $v->swk?->name ?? '-' }}</td>
-                        <td data-label="{{ __('Kode SWK') }}">{{ $v->swk?->code ?? '-' }}</td>
+                        <td class="cell-kode" data-label="{{ __('SWK') }}">{{ $v->swk?->name ?? '-' }}</td>
+                        <td class="cell-sembunyi" data-label="{{ __('Kode SWK') }}">{{ $v->swk?->code ?? '-' }}</td>
                         <td data-label="{{ __('No. lapak') }}">{{ $v->stall_no ?? '-' }}</td>
                         <td class="cell-menu num">
                             <x-row-menu id="menu-pedagang-{{ $v->id }}" :label="__('Aksi untuk').' '.$v->code">

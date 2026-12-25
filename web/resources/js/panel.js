@@ -96,7 +96,7 @@ document.addEventListener('livewire:navigated', () => {
 });
 
 // Menu digambar ulang tiap pindah halaman; gelombang logo melanjutkan posisinya, tidak mulai dari awal.
-const arus = () => document.querySelector('.logo-arus')?.getAnimations()[0];
+const arus = () => [...document.querySelectorAll('.logo-arus')].flatMap((el) => el.getAnimations());
 let mulaiArus = null;
-document.addEventListener('livewire:navigating', () => { mulaiArus = arus()?.startTime ?? null; });
-document.addEventListener('livewire:navigated', () => { if (mulaiArus !== null && arus()) arus().startTime = mulaiArus; });
+document.addEventListener('livewire:navigating', () => { mulaiArus = arus()[0]?.startTime ?? null; });
+document.addEventListener('livewire:navigated', () => { if (mulaiArus !== null) arus().forEach((a) => { a.startTime = mulaiArus; }); });

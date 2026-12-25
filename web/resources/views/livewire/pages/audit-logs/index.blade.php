@@ -30,8 +30,8 @@
                     @php($ringkas = collect($rincian)->map(fn ($v, $k) => $k.': '.$v)->implode(', ') ?: '-')
                     <tr wire:key="log-{{ $log->id }}" class="baris-buka" x-bind:data-terbuka="buka === {{ $log->id }}" x-on:click="klik($event, {{ $log->id }})">
                         <td class="cell-title"><button type="button" aria-expanded="false" x-bind:aria-expanded="buka === {{ $log->id }}" aria-controls="rincian-{{ $log->id }}" class="judul-baris max-lg:-my-3 max-lg:py-3">{{ Format::aksi($log->action) }}</button></td>
-                        <td data-label="{{ __('Nomor data') }}">{{ $log->subject_type ? '#'.$log->subject_id : '-' }}</td>
-                        <td class="cell-wide cell-susut" data-label="{{ __('Rincian') }}">{{ \Illuminate\Support\Str::limit($ringkas, 160) }}</td>
+                        <td class="cell-kode" data-label="{{ __('Nomor data') }}">{{ $log->subject_type ? '#'.$log->subject_id : '-' }}</td>
+                        <td class="cell-wide cell-susut cell-sembunyi" data-label="{{ __('Rincian') }}">{{ \Illuminate\Support\Str::limit($ringkas, 160) }}</td>
                         <td data-label="{{ __('Pengguna') }}">{{ $log->user?->name ?? '-' }}</td>
                         <td data-label="{{ __('Peran') }}">{{ $log->user ? __('label.role')[$log->user->role] ?? $log->user->role : '-' }}</td>
                         <td data-label="{{ __('IP') }}">{{ $log->ip ?? '-' }}</td>

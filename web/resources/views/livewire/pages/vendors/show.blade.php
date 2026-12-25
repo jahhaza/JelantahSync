@@ -25,7 +25,7 @@
                             <x-cell-title :title="$r['urut']['alasan']" />
                             <td data-label="{{ __('Ref') }}">{{ $r['ref'] ?? '-' }}</td>
                             <td class="num text-kuat" data-label="{{ __('Poin') }}">{{ $r['urut']['poin'] > 0 ? '+' : '' }}{{ Format::angka($r['urut']['poin']) }}</td>
-                            <td class="num" data-label="{{ __('Waktu') }}">{{ $r['waktu'] }}</td>
+                            <td class="num cell-kode" data-label="{{ __('Waktu') }}">{{ $r['waktu'] }}</td>
                         </tr>
                     @endforeach
                 </x-table>
