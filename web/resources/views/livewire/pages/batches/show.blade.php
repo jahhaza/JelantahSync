@@ -4,7 +4,7 @@
     $chain = collect($chain);
 @endphp
 <div>
-<x-page :title="$batch->code" :subtitle="__('Batch pengangkutan')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+<x-page :title="$batch->code" :subtitle="__('Batch pengangkutan')">
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan batch')" :items="[
             [__('Volume'), Format::liter($batch->volume_l), true],

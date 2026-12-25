@@ -101,7 +101,6 @@ class BatchShow extends Component
         return view('livewire.pages.batches.show', [
             'columns' => $columns,
             'rows' => $this->table($rows, $columns),
-            'simulasi' => $this->batch->pickups()->whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(),
             'canSell' => auth()->user()->can('sell', $this->batch),
         ])->title($this->batch->code);
     }

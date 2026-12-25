@@ -4,7 +4,6 @@ namespace App\Livewire\Pages;
 
 use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\Anomaly;
-use App\Models\Device;
 use App\Support\Format;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
@@ -184,7 +183,6 @@ class AnomalyIndex extends Component
             'rows' => $this->table($tanpa(''), $columns, in_array($this->tampil, ['25', '50'], true) ? (int) $this->tampil : 10),
             'statuses' => self::STATUSES,
             'editing' => $this->editingId ? $this->scopedQuery()->find($this->editingId) : null,
-            'simulasi' => Device::query()->visibleTo(auth()->user())->whereIn('source', ['simulator', 'wokwi'])->exists(),
         ])->title('Anomali');
     }
 }

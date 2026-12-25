@@ -82,7 +82,6 @@ class BatchIndex extends Component
             'filters' => ['status' => $this->pilihanDari($rows, 'status', array_intersect_key(__('label.batch'), $all->countBy('status')->all()))],
             'columns' => $columns,
             'siap' => $siap,
-            'simulasi' => Pickup::whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(),
             'rows' => $this->table($this->saring($rows), $columns),
         ])->title('Batch');
     }

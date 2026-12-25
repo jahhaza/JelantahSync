@@ -65,7 +65,6 @@ class DeviceIndex extends Component
                 'device' => $d,
                 'condition' => $condition,
                 'level_pct' => $t?->level_pct,
-                'simulasi' => $t?->is_simulated ?? in_array($d->source, ['simulator', 'wokwi'], true),
                 'saring' => ['kondisi' => $condition, 'swk' => $d->swk_id, 'source' => $d->source, 'lifecycle' => $d->status],
                 'urut' => [
                     'swk' => $d->swk?->name,
@@ -94,7 +93,6 @@ class DeviceIndex extends Component
 
         return view('livewire.pages.device.index', [
             'total' => $all->count(),
-            'simulated' => $machines->where('simulasi', true)->count(),
             'filters' => [
                 'kondisi' => $this->pilihanDari($cari, 'kondisi', array_reverse(array_slice(__('label.device'), 0, 3)) + __('label.device')),
                 'swk' => $this->pilihanDari($cari, 'swk', $all->pluck('swk')->filter()->sortBy('code')->mapWithKeys(fn (Swk $s) => [$s->id => $s->code.' '.$s->name])),

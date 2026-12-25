@@ -3,7 +3,6 @@
 namespace App\Livewire\Pages;
 
 use App\Livewire\Concerns\SortsAndPaginates;
-use App\Models\Device;
 use App\Services\DashboardSummaryService;
 use App\Support\Format;
 use Illuminate\Support\Carbon;
@@ -77,7 +76,6 @@ class SwkMetrics extends Component
             'rows' => $this->table($this->saring($filtered), $columns),
             'weeks' => $weeks,
             'filters' => ['week' => $this->pilihanDari($filtered, 'week', $weeks)],
-            'simulasi' => Device::query()->visibleTo(auth()->user())->whereIn('source', ['simulator', 'wokwi'])->exists(),
         ])->title('Metrik SWK');
     }
 }

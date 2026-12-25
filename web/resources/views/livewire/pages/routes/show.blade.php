@@ -5,11 +5,10 @@
     $done = $all->where('status', 'picked_up')->count();
     $nextId = $all->firstWhere('status', 'planned')['id'] ?? null;
     $canConfirm = in_array(auth()->user()->role, ['admin', 'collector'], true);
-    $simulasi = $all->where('simulasi', true)->count();
     $km = fn ($m) => $m ? Format::angka($m / 1000, 1).' km' : '-';
 @endphp
 <div>
-<x-page :title="__('Rencana Angkut')" :subtitle="$route->date?->translatedFormat('l, j F Y')" :simulasi="$simulasi ? $simulasi.' '.__('dari').' '.$all->count().' '.__('titik') : null">
+<x-page :title="__('Rencana Angkut')" :subtitle="$route->date?->translatedFormat('l, j F Y')">
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan rute')" :items="[
             [__('Diangkut'), $done.'/'.$all->count(), true],

@@ -4,7 +4,6 @@ namespace App\Livewire\Pages;
 
 use App\Livewire\Concerns\SortsAndPaginates;
 use App\Support\Format;
-use App\Models\Deposit;
 use App\Models\Vendor;
 use App\Services\PointRedemptionService;
 use Livewire\Attributes\Layout;
@@ -76,7 +75,6 @@ class VendorShow extends Component
         return view('livewire.pages.vendors.show', [
             'columns' => $columns,
             'rows' => $this->table($rows, $columns),
-            'simulasi' => Deposit::where('vendor_id', $this->vendor->id)->whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(),
             'canRedeem' => auth()->user()->can('redeem', $this->vendor),
         ])->title($this->vendor->code);
     }

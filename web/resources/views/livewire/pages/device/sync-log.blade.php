@@ -5,7 +5,7 @@
     $waktu = fn (?string $iso) => $iso ? Format::waktu(Carbon::parse($iso)) : '-';
 @endphp
 <div>
-<x-page :title="__('Log Sync')" :subtitle="$device->code.', '.$device->swk?->name" :simulasi="in_array($device->source, ['simulator', 'wokwi'], true) ? __('data mesin ini') : null">
+<x-page :title="__('Log Sync')" :subtitle="$device->code.', '.$device->swk?->name">
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan sync')" :items="[
             [__('Sync terakhir'), $waktu($summary['last_sync_at']), true],
