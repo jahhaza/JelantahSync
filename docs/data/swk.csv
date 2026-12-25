@@ -1,49 +1,49 @@
 code,name,address,district,lat,lng,active_stalls,open_hours,signal_quality,data_source
-SWK-001,SWK Placeholder 01,ASUMSI,Benowo,-7.317754,112.763817,17,16:00-23:00,good,ASUMSI
-SWK-002,SWK Placeholder 02,ASUMSI,Gubeng,-7.248988,112.754738,38,16:00-23:00,poor,ASUMSI
-SWK-003,SWK Placeholder 03,ASUMSI,Tegalsari,-7.265046,112.66445,12,16:00-23:00,good,ASUMSI
-SWK-004,SWK Placeholder 04,ASUMSI,Wonokromo,-7.274411,112.663715,16,16:00-23:00,poor,ASUMSI
-SWK-005,SWK Placeholder 05,ASUMSI,Benowo,-7.252854,112.718733,24,16:00-23:00,poor,ASUMSI
-SWK-006,SWK Placeholder 06,ASUMSI,Sukolilo,-7.240963,112.66091,35,16:00-23:00,good,ASUMSI
-SWK-007,SWK Placeholder 07,ASUMSI,Mulyorejo,-7.283512,112.698902,16,16:00-23:00,fair,ASUMSI
-SWK-008,SWK Placeholder 08,ASUMSI,Tegalsari,-7.319798,112.67354,37,16:00-23:00,fair,ASUMSI
-SWK-009,SWK Placeholder 09,ASUMSI,Kenjeran,-7.300903,112.666083,24,16:00-23:00,poor,ASUMSI
-SWK-010,SWK Placeholder 10,ASUMSI,Tegalsari,-7.222957,112.712995,27,16:00-23:00,fair,ASUMSI
-SWK-011,SWK Placeholder 11,ASUMSI,Benowo,-7.261963,112.780639,28,16:00-23:00,good,ASUMSI
-SWK-012,SWK Placeholder 12,ASUMSI,Mulyorejo,-7.322349,112.752577,34,16:00-23:00,fair,ASUMSI
-SWK-013,SWK Placeholder 13,ASUMSI,Tegalsari,-7.235915,112.781308,22,16:00-23:00,fair,ASUMSI
-SWK-014,SWK Placeholder 14,ASUMSI,Sawahan,-7.260075,112.711077,21,16:00-23:00,fair,ASUMSI
-SWK-015,SWK Placeholder 15,ASUMSI,Wonokromo,-7.256281,112.758255,31,16:00-23:00,poor,ASUMSI
-SWK-016,SWK Placeholder 16,ASUMSI,Tegalsari,-7.262996,112.683959,33,16:00-23:00,good,ASUMSI
-SWK-017,SWK Placeholder 17,ASUMSI,Gubeng,-7.279151,112.697793,39,16:00-23:00,poor,ASUMSI
-SWK-018,SWK Placeholder 18,ASUMSI,Mulyorejo,-7.268736,112.755846,36,16:00-23:00,good,ASUMSI
-SWK-019,SWK Placeholder 19,ASUMSI,Wonokromo,-7.239602,112.772706,22,16:00-23:00,fair,ASUMSI
-SWK-020,SWK Placeholder 20,ASUMSI,Tegalsari,-7.306792,112.792007,38,16:00-23:00,poor,ASUMSI
-SWK-021,SWK Placeholder 21,ASUMSI,Rungkut,-7.306611,112.729892,38,16:00-23:00,poor,ASUMSI
-SWK-022,SWK Placeholder 22,ASUMSI,Sawahan,-7.314284,112.679548,33,16:00-23:00,poor,ASUMSI
-SWK-023,SWK Placeholder 23,ASUMSI,Wiyung,-7.301098,112.741842,38,16:00-23:00,poor,ASUMSI
-SWK-024,SWK Placeholder 24,ASUMSI,Tambaksari,-7.29018,112.799626,14,16:00-23:00,poor,ASUMSI
-SWK-025,SWK Placeholder 25,ASUMSI,Sawahan,-7.32,112.666596,13,16:00-23:00,good,ASUMSI
-SWK-026,SWK Placeholder 26,ASUMSI,Benowo,-7.312402,112.755267,29,16:00-23:00,good,ASUMSI
-SWK-027,SWK Placeholder 27,ASUMSI,Tambaksari,-7.288022,112.799457,26,16:00-23:00,fair,ASUMSI
-SWK-028,SWK Placeholder 28,ASUMSI,Wiyung,-7.235314,112.661607,33,16:00-23:00,good,ASUMSI
-SWK-029,SWK Placeholder 29,ASUMSI,Benowo,-7.232673,112.765123,34,16:00-23:00,poor,ASUMSI
-SWK-030,SWK Placeholder 30,ASUMSI,Rungkut,-7.317729,112.720867,24,16:00-23:00,good,ASUMSI
-SWK-031,SWK Placeholder 31,ASUMSI,Mulyorejo,-7.233656,112.696874,26,16:00-23:00,good,ASUMSI
-SWK-032,SWK Placeholder 32,ASUMSI,Wiyung,-7.229611,112.781873,19,16:00-23:00,poor,ASUMSI
-SWK-033,SWK Placeholder 33,ASUMSI,Wiyung,-7.263013,112.681397,34,16:00-23:00,good,ASUMSI
-SWK-034,SWK Placeholder 34,ASUMSI,Wiyung,-7.225115,112.789141,39,16:00-23:00,good,ASUMSI
-SWK-035,SWK Placeholder 35,ASUMSI,Kenjeran,-7.294343,112.662727,39,16:00-23:00,fair,ASUMSI
-SWK-036,SWK Placeholder 36,ASUMSI,Sukolilo,-7.30366,112.693722,28,16:00-23:00,good,ASUMSI
-SWK-037,SWK Placeholder 37,ASUMSI,Tegalsari,-7.24949,112.774243,34,16:00-23:00,poor,ASUMSI
-SWK-038,SWK Placeholder 38,ASUMSI,Gubeng,-7.315877,112.72654,27,16:00-23:00,good,ASUMSI
-SWK-039,SWK Placeholder 39,ASUMSI,Sukolilo,-7.271956,112.744923,40,16:00-23:00,good,ASUMSI
-SWK-040,SWK Placeholder 40,ASUMSI,Wiyung,-7.246921,112.756581,32,16:00-23:00,fair,ASUMSI
-SWK-041,SWK Placeholder 41,ASUMSI,Tambaksari,-7.220534,112.750983,24,16:00-23:00,poor,ASUMSI
-SWK-042,SWK Placeholder 42,ASUMSI,Sawahan,-7.31669,112.691458,20,16:00-23:00,good,ASUMSI
-SWK-043,SWK Placeholder 43,ASUMSI,Kenjeran,-7.269069,112.742382,10,16:00-23:00,good,ASUMSI
-SWK-044,SWK Placeholder 44,ASUMSI,Mulyorejo,-7.260579,112.692052,38,16:00-23:00,good,ASUMSI
-SWK-045,SWK Placeholder 45,ASUMSI,Rungkut,-7.322206,112.693321,31,16:00-23:00,fair,ASUMSI
-SWK-046,SWK Placeholder 46,ASUMSI,Wonokromo,-7.270684,112.761269,38,16:00-23:00,poor,ASUMSI
-SWK-047,SWK Placeholder 47,ASUMSI,Kenjeran,-7.278006,112.769847,35,16:00-23:00,fair,ASUMSI
-SWK-048,SWK Placeholder 48,ASUMSI,Wonokromo,-7.319624,112.752258,21,16:00-23:00,fair,ASUMSI
+SWK-001,SWK Dukuh Menanggal,"Jl. Dukuh Menanggal No. 1A, Dukuh Menanggal",Gayungan,-7.3439183,112.7276166,17,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-002,SWK Deles,"Jl. Arief Rahman Hakim No. 14, Keputih",Sukolilo,-7.28975,112.783958,38,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-003,SWK Manukan Lor,"Jl. Manukan Lor II, Manukan Kulon",Tandes,-7.2594155,112.6633096,12,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-004,SWK Jambangan,"Jl. Jambangan Kebon Agung No. 71A, Jambangan",Jambangan,-7.3229987,112.7138274,16,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-005,SWK RMI,"Jl. Ngagel Jaya Selatan, Baratajaya",Gubeng,-7.295064,112.7612661,24,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-006,SWK Convention Hall,"Jl. Arief Rahman Hakim No. 131, Keputih",Sukolilo,-7.2893635,112.7834711,35,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-007,SWK Ketabang Kali,"Jl. Ketabang Kali, Ketabang",Genteng,-7.2624706,112.7447097,16,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-008,SWK Mulyorejo,"Jl. Mulyorejo No. 184, Mulyorejo",Mulyorejo,-7.2627234,112.7854336,37,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-009,SWK Gunung Anyar,"Jl. Gunung Anyar, Gunung Anyar",Gunung Anyar,-7.3336368,112.7944034,24,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-010,SWK Karah,"Jl. Karah Agung, Karah",Jambangan,-7.3094548,112.7196133,27,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-011,SWK KITA Karang Menjangan,"Jl. Karang Menjangan, Mojo",Gubeng,-7.2671415,112.7609139,28,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-012,SWK Wiyung,"Jl. Raya Menganti Wiyung No. 1, Wiyung",Wiyung,-7.314035,112.6974162,34,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-013,SWK Semolowaru,"Jl. Semolowaru, Semolowaru",Sukolilo,-7.3007976,112.7799566,22,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-014,SWK Kapas Krampung,"Jl. Raya Karang Asem No. 58-60, Ploso",Tambaksari,-7.2527584,112.7670218,21,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-015,SWK Urip Sumoharjo,"Jl. Urip Sumoharjo No. 46-48, Embong Kaliasin",Genteng,-7.2747433,112.7415447,31,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-016,SWK Bentul,"Jl. Bentul I, Jagir",Wonokromo,-7.3056356,112.7419023,33,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-017,SWK Dharmahusada,"Jl. Dharmahusada, Mojo",Gubeng,-7.2683301,112.7741892,39,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-018,SWK Gayungan,"Jl. Masjid Agung Timur No. 6, Gayungan",Gayungan,-7.3377386,112.7166822,36,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-019,SWK Klampis Ngasem,"Jl. Dr. Ir. H. Soekarno, Klampis Ngasem",Sukolilo,-7.2870201,112.7805159,22,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-020,SWK Siola,"Jl. Tunjungan, Genteng",Genteng,-7.2567686,112.7376015,38,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-021,SWK Kandangan,"Jl. Tengger Raya, Kandangan",Benowo,-7.2575469,112.6560385,38,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-022,SWK Babat Jerawat,"Jl. Raya Babat Jerawat No. 1, Babat Jerawat",Pakal,-7.2402142,112.6249049,33,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-023,SWK Lidah Wetan,"Jl. Raya Lidah Wetan, Lidah Wetan",Lakarsantri,-7.3073849,112.6656085,38,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-024,SWK Jajar Tunggal,"Jl. Raya Menganti No. 7, Jajar Tunggal",Wiyung,-7.3104552,112.7047843,14,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-025,SWK Sememi,"Jl. Sememi Kidul, Sememi",Benowo,-7.2403987,112.6364891,13,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-026,SWK Terminal Manukan,"Terminal Manukan, Lontar",Sambikerep,-7.268225,112.6662802,29,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-027,SWK Terminal Kasuari,"Jl. Kasuari No. 1, Krembangan Selatan",Krembangan,-7.2355364,112.7362948,26,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-028,SWK Embong Sawo,"Jl. Embong Sawo No. 18, Embong Kaliasin",Genteng,-7.2667434,112.7423959,33,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-029,SWK Indrapura,"Jl. Indrapura No. 1, Krembangan Selatan",Krembangan,-7.2438092,112.7364089,34,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-030,SWK Bratang Binangun,"Jl. Raya Manyar No. 80A, Baratajaya",Gubeng,-7.297318,112.760383,24,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-031,SWK Wonorejo,"Jl. Raya Kendalsari No. 70, Wonorejo",Rungkut,-7.312417,112.7887406,26,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-032,SWK Kendung,"Jl. Kendung, Sememi",Benowo,-7.2557171,112.634542,19,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-033,SWK Krembangan,"Jl. Gresik, Perak Barat",Krembangan,-7.2328369,112.7241319,34,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-034,SWK Penjaringan Sari,"Jl. Raya Pandugo, Penjaringan Sari",Rungkut,-7.3221139,112.7839191,39,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-035,SWK Dharmawangsa,"Jl. Dharmawangsa, Airlangga",Gubeng,-7.2673172,112.7561795,39,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-036,SWK Kuliner Malam Manukan Tama,"Jl. Manukan Tama, Manukan Kulon",Tandes,-7.268225,112.6652151,28,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-037,SWK Tanah Merah,"Jl. Tanah Merah Utara No. 71, Tanah Kali Kedinding",Kenjeran,-7.2266081,112.7684107,34,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-038,SWK Ketintang,"Jl. Ketintang Baru I No. 7, Ketintang",Gayungan,-7.310521,112.7294541,27,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-039,SWK Taman Bungkul,"Jl. Serayu, Darmo",Wonokromo,-7.29151,112.7405589,40,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-040,SWK Kalijudan,"Jl. Kalijudan, Kalijudan",Mulyorejo,-7.2577146,112.7767056,32,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-041,SWK Rungkut Kidul,"Jl. Rungkut Asri No. 3, Rungkut Kidul",Rungkut,-7.3272907,112.7766601,24,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-042,SWK Lidah Kulon,"Jl. Lidah Kulon, Lidah Kulon",Lakarsantri,-7.3067388,112.6617364,20,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-043,SWK Sukomanunggal,"Jl. Sukomanunggal, Sukomanunggal",Sukomanunggal,-7.2643434,112.6970826,10,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-044,SWK Kembang Kuning,"Jl. Kembang Kuning Makam, Pakis",Sawahan,-7.2820928,112.7289804,38,16:00-23:00,good,"Lokasi peta, lapak ASUMSI"
+SWK-045,SWK Pegirian,"Jl. Nyamplungan, Ampel",Semampir,-7.2287568,112.7456364,31,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-046,SWK Ikan Duyung,"Jl. Ikan Duyung No. 18B, Perak Barat",Krembangan,-7.2245559,112.730743,38,16:00-23:00,poor,"Lokasi peta, lapak ASUMSI"
+SWK-047,SWK Tandes,Balongsari,Tandes,-7.2587101,112.6781676,35,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"
+SWK-048,SWK Genteng,"Jl. Genteng Besar, Genteng",Genteng,-7.2587407,112.7407007,21,16:00-23:00,fair,"Lokasi peta, lapak ASUMSI"

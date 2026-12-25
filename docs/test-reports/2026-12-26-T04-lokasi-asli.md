@@ -21,15 +21,15 @@ Baris pertama mengulang angka laporan 25 Desember persis sama (48.570 kejadian, 
 - Di proposal, tulis kedua angka bersama: 43% dan 19%.
 
 ## Asal lokasi
-48 titik dari Google Maps: 37 cocok dengan daftar 49 SWK di Ermawati (2022), 10 SWK yang tidak ada di daftar itu, dan SWK Mulyorejo yang alamatnya sedikit berbeda. Sembilan dari 10 titik yang bisa dibandingkan dengan OpenStreetMap berselisih di bawah 50 m, satu titik 123 m. Koordinatnya tidak disimpan di repo karena ketentuan Google Maps.
+48 titik dari Google Maps: 37 cocok dengan daftar 49 SWK di Ermawati (2022), 10 SWK yang tidak ada di daftar itu, dan SWK Mulyorejo yang alamatnya sedikit berbeda. Sembilan dari 10 titik yang bisa dibandingkan dengan OpenStreetMap berselisih di bawah 50 m, satu titik 123 m. Titiknya ada di `docs/data/swk.csv`.
 
 ## Batasan
 - Volume setoran sama rata di semua SWK (asumsi simulator). Kalau hasil survei menunjukkan volume yang berbeda antar-SWK, angkanya berubah.
 - Daftar SWK belum dikonfirmasi Dinkopumdag. Letak depot juga masih asumsi, tetapi memindahkannya ke Siola hampir tidak mengubah hasil.
-- `docs/data/swk.csv` dan server demo belum diubah, jadi peta demo masih memakai lokasi placeholder.
+- Server demo masih memakai lokasi placeholder sampai kodenya ditarik dan datanya diisi ulang.
 
 ## Mengulang
 ```
 python simulator/run.py --nodes 48 --days 14 --seed 42 --offline-rate 0.2 --fraud-rate 0.05 --keys <keys.csv> --report-dir <folder> --dry-run
-python tools/acceptance/t04_lokasi.py <folder>/events.jsonl <lokasi.csv>
+python tools/acceptance/t04_lokasi.py <folder>/events.jsonl docs/data/swk.csv
 ```

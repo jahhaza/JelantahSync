@@ -566,6 +566,6 @@ tail -50 /home/jelantah/jaga_online.log
 | Peta tanpa gambar latar | OpenStreetMap tidak terjangkau dari browser | Titik mesin tetap tampil; coba jaringan lain |
 
 ## Batasan yang perlu diketahui
-- **Semua data masih SIMULASI,** dan 48 lokasi SWK masih contoh. Jangan menyebutnya data nyata.
+- **Semua data masih SIMULASI,** kecuali nama dan titik 48 SWK (dari peta). Mesin belum terpasang di SWK mana pun. Jangan menyebutnya data nyata.
 - **Rute memakai server publik OSRM** (`router.project-osrm.org`). Kalau tidak terjangkau, jarak dihitung garis lurus.
 - **Paket Python tidak dikunci versinya.** Kalau analitik bermasalah setelah update, itu yang pertama dicurigai.
