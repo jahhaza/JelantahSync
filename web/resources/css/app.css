@@ -112,13 +112,13 @@
     .judul-besar { @apply font-display text-5xl font-bold; text-wrap: balance; }
     .link { @apply font-medium text-navy-600 underline-offset-2 hover:underline; }
     .field { @apply min-h-[44px] rounded-lg border-slate-300 bg-white text-base text-slate-900 placeholder:text-slate-500 focus:border-navy-600 focus:ring-navy-600 lg:min-h-[40px] lg:text-sm; }
-    /* Dropdown <x-select> di desktop. */
-    .pilih { @apply flex min-h-[40px] w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 hover:border-navy-300; }
+    /* Dropdown <x-select>. */
+    .pilih { @apply flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-base lg:min-h-[40px] lg:text-sm text-slate-900 hover:border-navy-300; }
     [data-galat] :is(.field, .pilih) { @apply border-red-700; }
     .pilih-panah { transform: rotate(90deg); transition: transform var(--gerak); }
     .pilih[aria-expanded='true'] { @apply border-navy-600; }
     .pilih[aria-expanded='true'] .pilih-panah { transform: rotate(-90deg); }
-    .pilih-item { @apply flex min-h-[36px] cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-slate-800; }
+    .pilih-item { @apply flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg px-3 text-base lg:min-h-[36px] lg:text-sm text-slate-800; }
     .pilih-item[data-aktif] { @apply bg-slate-100; }
     .pilih-item[aria-selected='true'] { @apply font-medium text-navy-800; }
     .pilih-item:not([aria-selected='true']) .pilih-centang { visibility: hidden; }

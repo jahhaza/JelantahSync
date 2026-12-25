@@ -25,7 +25,7 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 | Tab berjumlah | `<x-tabs items model active>`, `client` untuk tab tanpa permintaan ke server, `rata` untuk panel sempit (berbagi lebar penuh, tanpa scroll). Pilihan aktif berupa pil biru tua |
 | Tangki kecil di baris | `<x-tangki pct status>`, persennya tetap ditulis |
 | Filter | `<x-filters placeholder active>` berisi `<x-select>`. Di bawah 1024px dropdown-nya terlipat di balik tombol saring, kecuali sedang dipakai atau diberi `terbuka` |
-| Dropdown | `<x-select wire:model label all options>`: select bawaan di bawah 1024px, panel sendiri di atasnya, kotak cari bila pilihan lebih dari 8. Jangan menulis `<select>` di halaman |
+| Dropdown | `<x-select wire:model label all options>`: tombol dan panel yang sama di semua ukuran layar, di HP selebar tombolnya; kotak cari bila pilihan lebih dari 8. Jangan menulis `<select>` di halaman |
 | Tabel | `<x-table columns sort dir>`, `<x-cell-title>`, `<x-level>`, `<x-row-menu>`, trait `SortsAndPaginates` |
 | Pagination | `<x-pagination page>` |
 | Badge | `<x-status>` untuk kondisi mesin, `<x-badge tone>` untuk yang lain |
