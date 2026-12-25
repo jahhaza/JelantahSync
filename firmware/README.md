@@ -1,6 +1,6 @@
 # Firmware mesin (ESP32)
 
-Alur: tap kartu, cek tangki, tuang, timbang, cek mutu, atur talang, buka katup, simpan ke flash, kirim ke server.
+Alur: tap kartu, cek tangki, tuang, timbang dan ukur volume, cek air, densitas, dan mutu, atur talang, buka katup, simpan ke flash, kirim ke server.
 
 | Berkas | Isi |
 |---|---|
@@ -26,14 +26,26 @@ Alur: tap kartu, cek tangki, tuang, timbang, cek mutu, atur talang, buka katup, 
 | Langkah | Yang harus terlihat |
 |---|---|
 | Klik pembaca kartu, `Blue Card`, `Tap` | `VENDOR VERIFIED` |
-| Klik load cell, geser ke 1,8 kg. Putar potensiometer ke sekitar 86% | |
-| Tahan tombol hijau 1 detik | `DEPOSIT SUCCESS`, `Points: 18` |
+| Klik load cell, geser ke 2,3 kg. Klik sensor `Isi tabung timbang`, geser ke 25 cm | |
+| Tahan tombol hijau 1 detik | `DEPOSIT SUCCESS`, `Points: 23` |
 | Lihat Serial Monitor | `[SYNC] 200 ... ack=2 ... sisa=0` |
-| Buka peta, Log Sync, dan halaman pedagang | Mesin online, setoran 1,8 kg, 18 poin |
+| Buka peta, Log Sync, dan halaman pedagang | Mesin online, setoran 2,3 kg, 23 poin |
 
 Simpan hasilnya di `docs/test-reports/`, lalu ganti kunci mesin itu dari dashboard.
 
-Uji internet mati: isi `SERVER_URL` dengan alamat yang salah, setor dua kali, dan lihat `antrean ... tetap disimpan`. Wokwi mengosongkan flash setiap simulasi dimulai ulang, jadi antrean lama tidak terbawa ke simulasi berikutnya.
+### Uji internet mati dan campuran air
+
+Isi tabung timbang diatur lewat dua komponen: berat di load cell, dan jarak di sensor `Isi tabung timbang` (kosong 50 cm, tiap 1 cm lebih dekat = 100 ml).
+
+| Setoran | Load cell | Jarak tabung | Sensor air | Hasil |
+|---|---|---|---|---|
+| Minyak murni | 2,3 kg | 25 cm | 0 | Diterima, 23 poin |
+| Campur air, terdeteksi sensor air | 2,4 kg | 25 cm | diputar penuh | `WATER` |
+| Campur air, sensor air tidak terpicu | 2,4 kg | 25 cm | 0 | `DENSITY` |
+
+Geser saklar `Internet` ke kiri untuk memutus WiFi. Setoran masuk antrean, lalu terkirim semua begitu saklar dikembalikan. Kembalikan load cell ke 0 dan jarak ke 50 cm sebelum tap kartu berikutnya, karena keduanya dinolkan saat tap.
+
+Wokwi mengosongkan flash setiap simulasi dimulai ulang, jadi antrean lama tidak terbawa ke simulasi berikutnya.
 
 ## Uji di laptop
 
@@ -50,5 +62,8 @@ g++ -std=c++17 -I .pio/libdeps/esp32/ArduinoJson/src test_logic.cpp -o .pio/uji
 - `SERVER_URL` wajib `https://`. Wokwi memakai `http://` hanya karena terlalu lambat untuk TLS.
 - `TANK_HEIGHT_CM` harus sama dengan tinggi tangki mesin itu di server. Render CAD menunjukkan sekitar 25 cm, bukan 60.
 - `VALVE_OPEN_MS` masih waktu tetap. Ganti dengan "berat kembali nol".
-- Volume dihitung dari berat dibagi 0,91, jadi `density` tidak dikirim. Skor mutu masih potensiometer.
+- `CHAMBER_AREA_CM2` dan `WATER_RAW_MIN` masih asumsi. Ukur tabungnya dan kalibrasi sensor air. Skor mutu masih potensiometer.
+- Densitas sangat peka terhadap volume: pada isi 2 liter, salah baca 1 cm (100 ml) menggeser densitas sekitar 5%, lebih lebar dari jarak 0,91 ke ambang 0,94. HC-SR04 mungkin tidak cukup teliti untuk ini.
+- Densitas sendirian baru menolak campuran dengan air sekitar sepertiga bagian. Sensor air tetap wajib.
+- Hapus `OFFLINE_SWITCH_PIN` dari `rahasia.h`. Saklar itu hanya untuk uji.
 - Jam diambil dari internet. Kalau listrik mati saat internet mati, mesin menolak kartu sampai jam terisi, kecuali ditambah RTC.

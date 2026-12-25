@@ -2,14 +2,14 @@
 // Bentuk data mengikuti docs/device-api-v1.yaml.
 #pragma once
 #include <ArduinoJson.h>
-#include <math.h>
+#include <cmath>
 #include <time.h>
 
 #include <algorithm>
 #include <string>
 #include <vector>
 
-const double OIL_DENSITY = 0.91;  // g/ml, asumsi. Volume dihitung dari berat, bukan diukur.
+const int WATER_RAW_MIN = 1000;  // ADC 0-4095, asumsi. Kalibrasi dengan sensor air asli.
 const int QUALITY_MIN = 71;
 const double TANK_FULL_PCT = 90;
 const double TANK_EMPTY_PCT = 10;
@@ -24,6 +24,8 @@ struct Config {
   std::vector<CardEntry> cards;
   double pointsPerKg = 10;
   double maxDepositMl = 5000;
+  double densityMin = 0.89;
+  double densityMax = 0.94;
 };
 
 struct Decision {
@@ -32,6 +34,7 @@ struct Decision {
 };
 
 inline double oneDecimal(double v) { return round(v * 10) / 10; }
+inline double threeDecimals(double v) { return round(v * 1000) / 1000; }
 
 // Rumus yang sama dengan EventRecorder::levelPct di server.
 inline double fillPct(double distanceCm, double tankHeightCm) {
@@ -41,8 +44,17 @@ inline double fillPct(double distanceCm, double tankHeightCm) {
 // Rumus yang sama dengan server. Kalau berbeda, setiap setoran memicu POINT_MISMATCH.
 inline int pointsFor(double weightG, double pointsPerKg) { return (int)lround(pointsPerKg * weightG / 1000); }
 
-inline Decision decide(double volumeMl, int quality, double maxMl) {
-  if (volumeMl > maxMl) return {false, "OVERSIZE"};
+// Volume tabung timbang dari selisih jarak sensor sebelum dan sesudah dituang.
+inline double chamberMl(double emptyCm, double filledCm, double areaCm2) { return oneDecimal((emptyCm - filledCm) * areaCm2); }
+
+// Dibatasi 99 sesuai kontrak, supaya sensor yang salah baca tetap tercatat sebagai penolakan di server.
+inline double densityOf(double weightG, double volumeMl) { return std::min(99.0, threeDecimals(weightG / volumeMl)); }
+
+// Air dicek lebih dulu: densitas sendirian baru melewati 0,94 kalau airnya sekitar sepertiga bagian.
+inline Decision decide(double volumeMl, double density, bool water, int quality, const Config& c) {
+  if (water) return {false, "WATER"};
+  if (volumeMl > c.maxDepositMl) return {false, "OVERSIZE"};
+  if (density < c.densityMin || density > c.densityMax) return {false, "DENSITY"};
   return {quality >= QUALITY_MIN, nullptr};
 }
 
@@ -60,7 +72,8 @@ inline std::string isoTime(time_t utc) {
 }
 
 inline std::string depositEvent(uint32_t seq, const std::string& ts, const std::string& uid, double weightG,
-                                double volumeMl, Decision d, double beforeCm, double afterCm, int points) {
+                                double volumeMl, double density, bool water, Decision d, double beforeCm,
+                                double afterCm, int points) {
   JsonDocument e;
   e["seq"] = seq;
   e["type"] = "deposit";
@@ -68,10 +81,12 @@ inline std::string depositEvent(uint32_t seq, const std::string& ts, const std::
   e["card_uid"] = uid;
   e["weight_g"] = weightG;
   e["volume_ml"] = volumeMl;
+  e["density"] = density;
+  e["water_detected"] = water;
   e["accepted"] = d.accepted;
   e["reject_reason"] = d.reason;
-  if (!isnan(beforeCm)) e["level_before_cm"] = beforeCm;
-  if (!isnan(afterCm)) e["level_after_cm"] = afterCm;
+  if (!std::isnan(beforeCm)) e["level_before_cm"] = beforeCm;
+  if (!std::isnan(afterCm)) e["level_after_cm"] = afterCm;
   e["device_points"] = points;
   std::string s;
   serializeJson(e, s);
@@ -144,6 +159,9 @@ inline bool parseConfig(const std::string& json, Config& out) {
   c.version = d["config_version"] | 0;
   c.pointsPerKg = d["points_per_kg"] | c.pointsPerKg;
   c.maxDepositMl = d["thresholds"]["max_deposit_ml"] | c.maxDepositMl;
+  // ArduinoJson membaca 0.94 sebagai float 0.93999..., jadi dibulatkan agar densitas tepat di ambang tidak ditolak.
+  c.densityMin = threeDecimals(d["thresholds"]["density_min"] | c.densityMin);
+  c.densityMax = threeDecimals(d["thresholds"]["density_max"] | c.densityMax);
   for (JsonObject k : d["cards"].as<JsonArray>())
     c.cards.push_back({k["uid_hash"] | "", k["role"] == "collector"});
   out = c;

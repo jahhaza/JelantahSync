@@ -98,7 +98,7 @@ Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-repo
 | T-05 Prediksi | Waktu mencapai 70%: MAE 17,66 jam, median 4,58 jam (171 pasangan). Waktu penuh: MAE 24,50 jam, median 15,34 jam |
 | T-06 Hak akses | 45 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
 | T-07 Performa | Peta 48 marker 0,58–1,02 s (target ≤2 s); ingest 50 event median 332 ms, maks 432 ms (target ≤500 ms) |
-| T-08 Wokwi | Lulus 26 Desember: setoran 1,8 kg dari Wokwi masuk ke server demo, +18 poin, mesin muncul di peta (`2026-12-26-T08.md`) |
+| T-08 Wokwi | Lulus 26 Desember: setoran 1,8 kg dari Wokwi masuk ke server demo, +18 poin, mesin muncul di peta (`2026-12-26-T08.md`). Lanjutan: antrean offline dan penolakan campuran air (`2026-12-26-T08-offline-air.md`) |
 | T-09 DSS operasional | 100% cocok dengan query manual (4 keluaran) |
 
 ## Catatan data & kejujuran uji

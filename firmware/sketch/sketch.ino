@@ -34,6 +34,9 @@
 #define QUALITY_PIN 34
 #define TANK_TRIG 26
 #define TANK_ECHO 27
+#define CHAMBER_TRIG 15
+#define CHAMBER_ECHO 36
+#define WATER_PIN 39
 #define SERVO_DIVERTER 25
 #define SERVO_DOOR 14
 #define VALVE_RELAY 2  // LOW saat boot, jadi katup tertutup ketika listrik mati atau mesin menyala ulang
@@ -41,9 +44,10 @@
 #define LED_RED 33
 #define BUTTON_PIN 35  // tidak punya pulldown dalam, pakai resistor 10K ke GND
 
-const char* FIRMWARE = "1.0.0";
+const char* FIRMWARE = "1.1.0";
 const float COUNTS_PER_GRAM = 0.42;  // HX711 Wokwi: 21000 hitungan = 50 kg. Alat fisik WAJIB dikalibrasi ulang.
 const double TANK_HEIGHT_CM = 60;    // harus sama dengan "tinggi tangki" mesin ini di server
+const double CHAMBER_AREA_CM2 = 100;  // luas alas tabung timbang, asumsi. Ukur di alat fisik.
 const double MIN_WEIGHT_G = 50;
 
 const int ACCEPT_POSITION = 30;
@@ -97,9 +101,11 @@ size_t queueLen = 0;
 uint8_t syncFailures = 0;
 uint32_t nextSyncAt = 0;
 uint32_t lastTelemetryAt = 0;
+bool online = false;
 
 std::string currentUid;
 double levelBefore = NAN;
+double chamberEmpty = NAN;
 uint32_t depositStartedAt = 0;
 
 // ==========================================
@@ -128,7 +134,8 @@ void showReady() {
   displayLCD("JELANTAHSYNC", !storageOk             ? "STORAGE ERROR"
                              : !clockValid()        ? "Waiting clock"
                              : config.cards.empty() ? "Waiting server"
-                                                    : "Ready for RFID");
+                             : online               ? "Ready for RFID"
+                                                    : "Ready (offline)");
 }
 
 void showError(String line1, String line2) {
@@ -171,15 +178,18 @@ std::string readRFID() {
 int readQuality() { return constrain(map(analogRead(QUALITY_PIN), 0, 4095, 0, 100), 0, 100); }
 
 // Jarak sensor ke permukaan minyak, NAN bila sensor tidak menjawab.
-double readTankDistance() {
-  digitalWrite(TANK_TRIG, LOW);
+double readDistance(int trig, int echo) {
+  digitalWrite(trig, LOW);
   delayMicroseconds(2);
-  digitalWrite(TANK_TRIG, HIGH);
+  digitalWrite(trig, HIGH);
   delayMicroseconds(10);
-  digitalWrite(TANK_TRIG, LOW);
-  long duration = pulseIn(TANK_ECHO, HIGH, 30000);
+  digitalWrite(trig, LOW);
+  long duration = pulseIn(echo, HIGH, 30000);
   return duration == 0 ? NAN : oneDecimal(duration * 0.0343 / 2);
 }
+
+double readTankDistance() { return readDistance(TANK_TRIG, TANK_ECHO); }
+double readChamberDistance() { return readDistance(CHAMBER_TRIG, CHAMBER_ECHO); }
 
 // ==========================================
 // 4. ANTREAN DI FLASH
@@ -335,8 +345,23 @@ bool sendQueue() {
   return !r.done.empty();
 }
 
+void watchConnection() {
+#ifdef OFFLINE_SWITCH_PIN  // hanya di rahasia.h untuk uji Wokwi: saklar yang memutus WiFi
+  static bool cut = false;
+  if (cut != (digitalRead(OFFLINE_SWITCH_PIN) == LOW)) {
+    cut = !cut;
+    if (cut) WiFi.disconnect();
+    else WiFi.begin(WIFI_SSID, WIFI_PASS);
+  }
+#endif
+  if (online == (WiFi.status() == WL_CONNECTED)) return;
+  online = !online;
+  Serial.printf("[WIFI] %s, antrean %u\n", online ? "tersambung" : "terputus", queueLen);
+  showReady();
+}
+
 void syncIfDue() {
-  if (!clockValid() || WiFi.status() != WL_CONNECTED) return;
+  if (!clockValid() || !online) return;
   if ((!configStale && !queueLen) || (int32_t)(millis() - nextSyncAt) < 0) return;
   bool wasWaiting = config.cards.empty();
   bool ok = (!configStale || fetchConfig()) && (!queueLen || sendQueue());
@@ -360,10 +385,18 @@ void startDeposit() {
   // Dicek sebelum dituang: sesudahnya minyak sudah di tabung dan tidak punya tempat.
   if (fillPct(levelBefore, TANK_HEIGHT_CM) >= TANK_FULL_PCT) return showError("TANK NEAR FULL", "Deposit blocked");
   if (!scale.wait_ready_timeout(1000)) return showError("HX711 ERROR", "Deposit stopped");
+  chamberEmpty = readChamberDistance();
+  if (isnan(chamberEmpty)) return showError("CHAMBER SENSOR", "READ ERROR");
   scale.tare();
   currentMode = DEPOSIT_MODE;
   depositStartedAt = millis();
   displayLCD("VENDOR VERIFIED", "Pour used oil");
+}
+
+const char* rejectText(const Decision& d) {
+  if (!d.reason) return "Quality < 71";
+  if (!strcmp(d.reason, "WATER")) return "Water detected";
+  return strcmp(d.reason, "DENSITY") ? "Volume too large" : "Wrong density";
 }
 
 void finishDeposit() {
@@ -371,15 +404,23 @@ void finishDeposit() {
   double weight = oneDecimal(scale.get_units(10));
   if (weight < MIN_WEIGHT_G) return showError("NO OIL", "Deposit ended");
 
-  double volume = oneDecimal(weight / OIL_DENSITY);
+  double filled = readChamberDistance();
+  double volume = chamberMl(chamberEmpty, filled, CHAMBER_AREA_CM2);
+  // NAN ikut tertangkap. Tanpa volume, densitas tidak bisa dihitung dan setoran tidak boleh dinilai.
+  if (!(volume > 0)) return showError("CHAMBER SENSOR", "READ ERROR");
+  double density = densityOf(weight, volume);
+  int waterRaw = analogRead(WATER_PIN);
+  bool water = waterRaw >= WATER_RAW_MIN;
   int quality = readQuality();
-  Decision d = decide(volume, quality, config.maxDepositMl);
+  Decision d = decide(volume, density, water, quality, config);
   int points = d.accepted ? pointsFor(weight, config.pointsPerKg) : 0;
-  Serial.printf("[SETORAN] %.1f g, %.1f ml, mutu %d (%s), poin %d\n", weight, volume, quality, qualityGrade(quality), points);
+  Serial.printf("[SETORAN] %.1f g, %.1f ml, densitas %.3f, air %s (%d), mutu %d (%s) -> %s, poin %d\n", weight, volume,
+                density, water ? "ADA" : "tidak", waterRaw, quality, qualityGrade(quality),
+                d.accepted ? "DITERIMA" : d.reason ? d.reason : "MUTU", points);
 
   setLED(d.accepted, !d.accepted);
   displayLCD(d.accepted ? "OIL ACCEPTED" : "OIL REJECTED",
-             d.accepted ? "Draining..." : d.reason ? "Volume too large" : "Quality < 71");
+             d.accepted ? "Draining..." : rejectText(d));
   diverterServo.write(d.accepted ? ACCEPT_POSITION : REJECT_POSITION);
   delay(600);
   digitalWrite(VALVE_RELAY, HIGH);
@@ -389,8 +430,8 @@ void finishDeposit() {
   diverterServo.write(NEUTRAL_POSITION);
 
   uint32_t seq = nextSeq();
-  if (!seq || !enqueue(depositEvent(seq, isoTime(time(nullptr)), currentUid, weight, volume, d, levelBefore,
-                                    readTankDistance(), points)))
+  if (!seq || !enqueue(depositEvent(seq, isoTime(time(nullptr)), currentUid, weight, volume, density, water, d,
+                                    levelBefore, readTankDistance(), points)))
     return showError("SAVE ERROR", "Call officer");
   recordTelemetry();
 
@@ -456,6 +497,12 @@ void setup() {
   pinMode(QUALITY_PIN, INPUT);
   pinMode(TANK_TRIG, OUTPUT);
   pinMode(TANK_ECHO, INPUT);
+  pinMode(CHAMBER_TRIG, OUTPUT);
+  pinMode(CHAMBER_ECHO, INPUT);
+  pinMode(WATER_PIN, INPUT);
+#ifdef OFFLINE_SWITCH_PIN
+  pinMode(OFFLINE_SWITCH_PIN, INPUT_PULLUP);
+#endif
   pinMode(LED_GREEN, OUTPUT);
   pinMode(LED_RED, OUTPUT);
   pinMode(BUTTON_PIN, INPUT);
@@ -504,6 +551,7 @@ void loop() {
 
   bool pressed = readButton();
   if (currentMode == IDLE) {
+    watchConnection();
     std::string uid = readRFID();
     if (!uid.empty()) processRFID(uid);
     else if (hadClock && millis() - lastTelemetryAt >= TELEMETRY_MS) recordTelemetry();

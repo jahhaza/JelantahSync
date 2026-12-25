@@ -3,6 +3,26 @@
   "author": "Ferizal Wildan",
   "editor": "wokwi",
   "parts": [
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "ultrasonic2",
+      "top": 78.3,
+      "left": -30.5,
+      "attrs": { "distance": "50" }
+    },
+    { "type": "wokwi-potentiometer", "id": "air1", "top": 85.1, "left": 499, "attrs": { "value": "0" } },
+    { "type": "wokwi-slide-switch", "id": "sw1", "top": -190, "left": 560, "attrs": { "value": "1" } },
+    {
+      "type": "wokwi-text",
+      "id": "teks1",
+      "top": 48,
+      "left": -30,
+      "attrs": { "text": "Isi tabung timbang" }
+    },
+    { "type": "wokwi-text", "id": "teks2", "top": 48, "left": 165, "attrs": { "text": "Isi tangki" } },
+    { "type": "wokwi-text", "id": "teks3", "top": 170, "left": 395, "attrs": { "text": "Mutu" } },
+    { "type": "wokwi-text", "id": "teks4", "top": 170, "left": 495, "attrs": { "text": "Sensor air" } },
+    { "type": "wokwi-text", "id": "teks5", "top": -220, "left": 540, "attrs": { "text": "Internet: kiri putus" } },
     { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -288, "left": 148.84, "attrs": {} },
     {
       "type": "board-mfrc522",
@@ -12,7 +32,7 @@
       "rotate": 90,
       "attrs": {}
     },
-    { "type": "wokwi-potentiometer", "id": "pot1", "top": 85.1, "left": 383.8, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": 85.1, "left": 383.8, "attrs": { "value": "880" } },
     {
       "type": "wokwi-hc-sr04",
       "id": "ultrasonic1",
@@ -70,6 +90,15 @@
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "ultrasonic2:TRIG", "esp:15", "green", [ "v28.8", "h340", "v-300" ] ],
+    [ "ultrasonic2:ECHO", "esp:VP", "green", [ "v38.4", "h60", "v-380" ] ],
+    [ "ultrasonic2:VCC", "esp:3V3", "red", [ "v19.2", "h-40", "v-480" ] ],
+    [ "ultrasonic2:GND", "esp:GND.1", "black", [ "v48", "h40", "v-300" ] ],
+    [ "air1:SIG", "esp:VN", "green", [ "v57.6", "h-420", "v-440" ] ],
+    [ "air1:VCC", "esp:3V3", "red", [ "v28.8", "h-440", "v-480" ] ],
+    [ "air1:GND", "esp:GND.1", "black", [ "v48", "h-430", "v-336" ] ],
+    [ "sw1:2", "esp:5", "blue", [ "v40", "h-280" ] ],
+    [ "sw1:1", "esp:GND.3", "black", [ "v50", "h-290" ] ],
     [ "esp:32", "rfid1:SDA", "green", [ "h-19.05", "v-76.8", "h316.8" ] ],
     [ "rfid1:SCK", "esp:18", "green", [ "v-19.2", "h-134.4", "v48" ] ],
     [ "rfid1:MOSI", "esp:23", "green", [ "v-76.8", "h-115.2", "v38.4" ] ],

@@ -11,9 +11,20 @@ int main() {
   assert(pointsFor(1450, 10) == 15);  // tepat setengah dibulatkan ke atas, sama dengan PHP
   assert(fillPct(60, 60) == 0 && fillPct(6, 60) == 90 && fillPct(172, 60) == 0 && fillPct(-3, 60) == 100);
 
-  assert(decide(2000, 71, 5000).accepted);
-  assert(!decide(2000, 70, 5000).accepted && decide(2000, 70, 5000).reason == nullptr);
-  assert(!decide(5001, 95, 5000).accepted && std::string(decide(5001, 95, 5000).reason) == "OVERSIZE");
+  Config k;  // ambang bawaan 0,89-0,94 dan 5000 ml
+  auto reason = [&](double ml, double g, bool water, int quality) {
+    Decision d = decide(ml, densityOf(g, ml), water, quality, k);
+    return std::string(d.accepted ? "OK" : d.reason ? d.reason : "MUTU");
+  };
+  assert(chamberMl(50, 30, 100) == 2000 && std::isnan(chamberMl(50, NAN, 100)));
+  assert(reason(2000, 1820, false, 71) == "OK" && reason(2000, 1820, false, 70) == "MUTU");
+  assert(reason(2000, 1780, false, 95) == "OK" && reason(2000, 1880, false, 95) == "OK");  // tepat di kedua ambang
+  assert(reason(2000, 1778, false, 95) == "DENSITY" && reason(2000, 1882, false, 95) == "DENSITY");
+  assert(densityOf(1800, 10) == 99 && reason(10, 1800, false, 95) == "DENSITY");
+  assert(reason(5001, 4551, false, 95) == "OVERSIZE");
+  // Campuran minyak 0,91 dan air 1,00. Air 20% lolos dari densitas, jadi sensor air tetap wajib.
+  assert(reason(2000, 1856, false, 95) == "OK" && reason(2000, 1856, true, 95) == "WATER");
+  assert(reason(2000, 1910, false, 95) == "DENSITY" && reason(2000, 1910, true, 95) == "WATER");  // air 50%
 
   assert(isoTime(1798217065) == "2026-12-25T23:44:25+07:00");
 
@@ -28,18 +39,23 @@ int main() {
   assert(!parseSyncReply("<html>502</html>", bad) && !parseSyncReply(R"({"code":"RATE_LIMITED"})", bad) && bad.done.empty());
 
   Config c;
-  assert(parseConfig(R"({"config_version":3,"cards":[{"uid_hash":"sha256:aa","role":"vendor"},{"uid_hash":"sha256:bb","role":"collector"}],"thresholds":{"max_deposit_ml":4000},"points_per_kg":12})", c));
-  assert(c.version == 3 && c.cards.size() == 2 && !c.cards[0].collector && c.cards[1].collector && c.pointsPerKg == 12 && c.maxDepositMl == 4000);
+  assert(parseConfig(R"({"config_version":3,"cards":[{"uid_hash":"sha256:aa","role":"vendor"},{"uid_hash":"sha256:bb","role":"collector"}],"thresholds":{"density_min":0.9,"density_max":0.93,"max_deposit_ml":4000},"points_per_kg":12})", c));
+  assert(c.version == 3 && c.cards.size() == 2 && !c.cards[0].collector && c.cards[1].collector && c.pointsPerKg == 12 && c.maxDepositMl == 4000 && c.densityMin == 0.9 && c.densityMax == 0.93);
   assert(!parseConfig("rusak", c) && c.cards.size() == 2);
 
-  // Alur lengkap: setoran diterima, ditolak karena mutu, lalu pengangkutan.
+  // Alur lengkap: setoran diterima, ditolak karena mutu, ditolak karena air, lalu pengangkutan.
   const time_t t0 = 1797765665;
   std::vector<std::string> q;
-  double w = 1820.4, v = oneDecimal(w / OIL_DENSITY);
-  q.push_back(depositEvent(101, isoTime(t0), "04A10001", w, v, decide(v, 86, 5000), 42, 39, pointsFor(w, 10)));
+  auto deposit = [&](uint32_t seq, time_t at, double g, double ml, bool water, int quality, double before, double after) {
+    double rho = densityOf(g, ml);
+    Decision d = decide(ml, rho, water, quality, k);
+    q.push_back(depositEvent(seq, isoTime(at), "04A10001", g, ml, rho, water, d, before, after, d.accepted ? pointsFor(g, 10) : 0));
+  };
+  deposit(101, t0, 1820.4, 2000, false, 86, 42, 39);
   q.push_back(telemetryEvent(102, isoTime(t0 + 1), 39, -60, 90));
-  q.push_back(depositEvent(103, isoTime(t0 + 60), "04A10001", 900, oneDecimal(900 / OIL_DENSITY), decide(989, 55, 5000), 39, NAN, 0));
+  deposit(103, t0 + 60, 900, 990, false, 55, 39, NAN);
   q.push_back(drainEvent(104, isoTime(t0 + 120), "04FF0011", 39, 58));
   q.push_back(telemetryEvent(105, isoTime(t0 + 121), 58, -60, 210));
-  puts(syncBody("1.0.0", q.size(), q).c_str());
+  deposit(106, t0 + 180, 1910, 2000, true, 86, 58, 58);
+  puts(syncBody("1.1.0", q.size(), q).c_str());
 }

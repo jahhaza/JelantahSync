@@ -30,3 +30,7 @@
 - **HTTPS dari Wokwi gagal** (`-1`, TLS `0x0050`): Cloudflare memutus handshake setelah 15 detik, sedangkan simulasi berjalan 25-60% kecepatan asli. Wokwi memakai `http://`, alat fisik tetap `https://`.
 - **PlatformIO di Windows:** `CreateProcess: No such file or directory` berarti path folder intinya terlalu panjang. Setel `PLATFORMIO_CORE_DIR` ke path pendek.
 - **Pencegahan:** setelah mengubah sketch, jalankan di wokwi.com, jangan hanya `pio run`.
+
+## 2026-12-26: Densitas tepat di ambang ditolak alat
+- **Akar masalah:** ArduinoJson membaca `0.94` sebagai float 0,93999, sehingga minyak dengan densitas 0,940 dianggap di atas ambang.
+- **Pencegahan:** bulatkan ambang dan hasil ukur ke 3 desimal sebelum dibandingkan (`threeDecimals()` di `logic.h`), dan selalu uji nilai tepat di ambang.
