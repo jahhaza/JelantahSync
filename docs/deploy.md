@@ -386,7 +386,7 @@ certbot renew --dry-run
 
 **Hasil:** `Successfully deployed certificate`, lalu `all simulated renewals succeeded`. Sertifikat diperpanjang otomatis.
 
-Buka `https://jelantah.contoh.id` di browser dan masuk sebagai admin. Dashboard harus menampilkan 48 titik di peta dan penanda **SIMULASI**.
+Buka `https://jelantah.contoh.id` di browser dan masuk sebagai admin. Dashboard harus menampilkan 48 titik di peta.
 
 ## 15. Jadwal otomatis
 Ada dua tugas: jadwal aplikasi (deteksi mesin offline dan prediksi tiap jam), dan pengirim data simulasi supaya mesin tetap online. **[jelantah]**
@@ -411,7 +411,7 @@ cd /srv/jelantahsync && simulator/.venv/bin/python tools/demo/jaga_online.py
 Yang perlu diketahui tentang `jaga_online.py`:
 - **Tidak menghapus apa pun.** Rencana, tinjauan, dan kata sandi tetap.
 - **Meneruskan dari data terakhir.** Kalau server mati, data yang hilang disusul paling banyak 7 hari.
-- **Label SIMULASI tetap ada,** karena datanya masuk lewat mesin bersumber `simulator`. Jangan mengubah sumber mesin itu.
+- **Di ekspor CSV mesin ini tertulis VIRTUAL,** karena datanya masuk lewat mesin bersumber `simulator`. Jangan mengubah sumber mesin itu.
 - **Mesin sungguhan tidak tersentuh.** Skrip hanya mengirim untuk mesin aktif bersumber `simulator`.
 - **Untuk berhenti,** hapus baris itu lewat `crontab -e`. Enam jam kemudian mesin terbaca offline.
 
@@ -528,7 +528,7 @@ Untuk kembali ke versi terbaru: `git switch main`, lalu ulangi langkah 17.
 ## Pemeriksaan akhir
 - [ ] `https://jelantah.contoh.id` terbuka dengan gembok, dan alamat `http://` pindah ke `https://`.
 - [ ] Kata sandi `password` **ditolak** untuk ketiga akun, dan kata sandi baru diterima.
-- [ ] Dashboard menampilkan 48 titik, 0 mesin offline, dan penanda SIMULASI.
+- [ ] Dashboard menampilkan 48 titik dan 0 mesin offline.
 - [ ] Tombol **Buat Rencana** menghasilkan rencana tanpa peringatan urutan cadangan.
 - [ ] `https://jelantah.contoh.id/.env` menjawab 403 atau 404.
 - [ ] Port 8100 dan 5432 tidak bisa dibuka dari laptop.

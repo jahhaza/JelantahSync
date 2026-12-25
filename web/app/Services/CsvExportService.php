@@ -25,7 +25,7 @@ class CsvExportService
     /** dataset => awal nama file */
     private const DATASETS = ['deposits' => 'setoran', 'anomalies' => 'anomali', 'monthly-report' => 'laporan-bulanan', 'swk-metrics' => 'metrik-swk'];
 
-    private const SIMULASI = 'SIMULASI';
+    private const VIRTUAL = 'VIRTUAL';
 
     private const NYATA = 'NYATA';
 
@@ -50,7 +50,7 @@ class CsvExportService
         }
 
         $waktu = $dataset === 'monthly-report' ? $this->month($filters)->format('Y-m') : Carbon::now(config('jelantahsync.timezone.display'))->format('Y-m-d-His');
-        $filename = self::DATASETS[$dataset].'-'.$waktu.($this->memuatSimulasi($dataset, $filters, $swkIds) ? '-'.self::SIMULASI : '').'.csv';
+        $filename = self::DATASETS[$dataset].'-'.$waktu.'.csv';
 
         return response()->streamDownload(
             function () use ($dataset, $filters, $swkIds): void {
@@ -130,22 +130,7 @@ class CsvExportService
 
     private function jenis(bool $simulasi): string
     {
-        return $simulasi ? self::SIMULASI : self::NYATA;
-    }
-
-    /** @param array<string, mixed> $filters */
-    private function memuatSimulasi(string $dataset, array $filters, ?array $swkIds): bool
-    {
-        $tz = config('jelantahsync.timezone.display');
-        $mesin = fn ($q) => $q->whereIn('source', Device::SIMULATED);
-
-        return match ($dataset) {
-            'deposits' => $this->depositQuery($filters, $tz, $swkIds)->where(fn ($q) => $q
-                ->whereHas('event', fn ($e) => $e->where('is_simulated', true))
-                ->orWhere(fn ($w) => $w->whereNull('event_id')->whereHas('device', $mesin)))->exists(),
-            'anomalies' => $this->anomalyQuery($filters, $tz, $swkIds)->whereHas('device', $mesin)->exists(),
-            default => collect($this->rows($dataset, $filters, $swkIds))->contains(fn ($row) => end($row) === self::SIMULASI),
-        };
+        return $simulasi ? self::VIRTUAL : self::NYATA;
     }
 
     /** @param array<string, mixed> $filters */

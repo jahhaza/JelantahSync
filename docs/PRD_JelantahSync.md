@@ -164,7 +164,7 @@ Format: **ID, prioritas, deskripsi**, lalu kriteria penerimaan (KP).
 - **FR-23 (P0)** Deteksi lompatan nomor urut (`seq` gap) per perangkat, dicatat sebagai anomali.
 - **FR-24 (P0)** Pipeline: autentikasi → adapter normalisasi → simpan event mentah (`device_events`) → handler domain (deposit, drain, telemetry) → cek anomali → ack.
 - **FR-25 (P0)** Endpoint konfigurasi: perangkat mengambil whitelist kartu, ambang batas, dan perintah tertunda.
-- **FR-26 (P0)** Setiap event menyimpan `source` dan `is_simulated`. Ekspor CSV mencantumkan jenis datanya. Filter "sertakan data simulasi" muncul di dashboard saat mesin nyata dan simulasi tercampur.
+- **FR-26 (P0)** Setiap event menyimpan `source` dan `is_simulated`. Ekspor CSV mencantumkan jenis datanya. Mesin simulator ditulis `VIRTUAL` di formulir, ekspor, dan filter. Filter itu muncul di dashboard saat mesin nyata dan simulasi tercampur.
 - **FR-27 (P1)** Halaman "Log Sync" per perangkat: waktu terakhir sync, jumlah event diterima/duplikat/ditolak, panjang antrean yang dilaporkan.
 - KP: uji dengan [N] event dan koneksi diputus acak menghasilkan 0 hilang dan 0 duplikat; payload yang diubah satu byte ditolak.
 

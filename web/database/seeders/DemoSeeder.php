@@ -13,6 +13,7 @@ use App\Models\Swk;
 use App\Models\Telemetry;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\RoutePlanService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -129,15 +130,26 @@ class DemoSeeder extends Seeder
             }
         }
 
-        $pickupDevices = $devices->take(3)->values();
+        // Jarak garis lurus sungguhan: keliling dari depot ke tiga titik hanya punya tiga bentuk, dipilih yang terpendek.
+        $titik = DB::table('swk')->selectRaw('id, ST_Y(location::geometry) as lat, ST_X(location::geometry) as lng')->get()->keyBy('id');
+        $depot = (object) config('jelantahsync.routes.depot');
+        $jarak = function (array $urutan) use ($devices, $titik, $depot): float {
+            $jalur = [$depot, ...array_map(fn ($i) => $titik[$devices[$i]->swk_id], $urutan), $depot];
+
+            return array_sum(array_map(fn ($a, $b) => RoutePlanService::haversine($a->lat, $a->lng, $b->lat, $b->lng), array_slice($jalur, 0, -1), array_slice($jalur, 1)));
+        };
+        $urutan = collect([[0, 1, 2], [1, 0, 2], [0, 2, 1]])->sortBy($jarak)->first();
+        [$total, $awal] = [$jarak($urutan), $jarak([0, 1, 2])];
+
+        $pickupDevices = collect($urutan)->map(fn ($i) => $devices[$i]);
         $route = Route::create([
             'date' => $now->copy()->addDay()->toDateString(),
             'status' => 'planned',
-            'total_distance_m' => 18250,
-            'baseline_distance_m' => 26400,
-            'saving_pct' => 30.9,
+            'total_distance_m' => (int) round($total),
+            'baseline_distance_m' => (int) round($awal),
+            'saving_pct' => round(($awal - $total) / $awal * 100, 2),
             'matrix_source' => 'haversine',
-            'warnings' => ['contoh data demo, bukan hasil OSRM'],
+            'warnings' => [],
             'created_by' => $admin->id,
         ]);
 
