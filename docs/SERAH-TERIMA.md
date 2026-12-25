@@ -24,7 +24,7 @@ T-01 sampai T-05 terakhir diuji 23 Desember (`docs/test-reports/2026-12-23-uji-u
 
 ## Masih terbuka
 **Perlu keputusan atau data dari tim**
-- 48 lokasi SWK masih data ASUMSI bernama "Placeholder". Setelah koordinat asli diisi, T-04 harus diulang sebelum angkanya dipakai di proposal.
+- 48 lokasi SWK di aplikasi masih data ASUMSI bernama "Placeholder". T-04 sudah diulang dengan lokasi dari peta (43,16%, `docs/test-reports/2026-12-26-T04-lokasi-asli.md`). Daftar SWK perlu dikonfirmasi Dinkopumdag sebelum `docs/data/swk.csv` diganti.
 - T-08 (Wokwi) lulus pada 26 Desember, dengan video (`docs/test-reports/2026-12-26-T08.md`). Alat fisik belum ada, dan kunci `JS-WOKWI-01` perlu dirotasi setelah uji.
 - Semua mesin demo punya anomali tinggi, jadi prioritas belum membedakan mana yang dicek dulu. Perlu perubahan aturan di backend.
 - Pembagian titik per perjalanan tidak tersimpan di database; layar hanya menyebut jumlah minimal perjalanan.

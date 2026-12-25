@@ -94,7 +94,7 @@ Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-repo
 | T-01 Keandalan sync | 48.570 event/ack, 0 hilang, 0 duplikat, 0 ditolak, 267 respons 401 (disengaja), durasi 559 s |
 | T-02 Integritas | 100/100 payload diubah → 401, 100/100 kunci salah → 401, 0 baris baru |
 | T-03 Anti-fraud | Pengambilan liar di atas ambang 15%: 64 dari 68 tertangkap (94,1%), 0 salah deteksi. Dari seluruh sisipan 64 dari 84 (76,2%). Aturan lain: lihat laporan |
-| T-04 Optimasi rute | 10 rencana, rata-rata `saving_pct` 41,07% (OSRM). Lokasi SWK masih ASUMSI |
+| T-04 Optimasi rute | 10 rencana dengan 48 lokasi SWK dari peta: hemat 43,16% dibanding urutan daftar, 19,23% dibanding selalu ke titik terdekat (OSRM, volume simulasi). Lihat `2026-12-26-T04-lokasi-asli.md` |
 | T-05 Prediksi | Waktu mencapai 70%: MAE 17,66 jam, median 4,58 jam (171 pasangan). Waktu penuh: MAE 24,50 jam, median 15,34 jam |
 | T-06 Hak akses | 45 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
 | T-07 Performa | Peta 48 marker 0,58–1,02 s (target ≤2 s); ingest 50 event median 332 ms, maks 432 ms (target ≤500 ms) |

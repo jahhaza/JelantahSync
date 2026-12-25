@@ -34,7 +34,7 @@ Hasil terakhir: `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`.
 | T-03 (awal) | `python t03_fraud.py --pasang` **sebelum T-01**, hanya di database uji. Untuk uji tanpa kecurangan, ulangi T-01 dan T-03 di database uji lain dengan `--fraud-rate 0`. |
 | T-03 | `python t03_fraud.py <folder>/manifest.json` |
 | T-02 | `python t02_integrity.py <keys.csv>` |
-| T-04 | `python t04_routes.py` |
+| T-04 | `python t04_routes.py`, atau tanpa server dengan lokasi lain: `python t04_lokasi.py <events.jsonl> <lokasi.csv>` (venv analytics) |
 | T-05 | `python t05_prediction.py` |
 | T-06 | MCP Playwright: `browser_run_code_unsafe` dengan `filename=tools/acceptance/t06_access.js` |
 | T-07 | `python t07_ingest.py <keys.csv>` dan MCP Playwright dengan `filename=tools/acceptance/t07_map.js` |
