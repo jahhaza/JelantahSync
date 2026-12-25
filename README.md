@@ -22,12 +22,14 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 ## Prasyarat
 
-- PHP ≥ 8.4 dengan ekstensi `pdo_pgsql`, `pgsql`, `intl`, `gd`, `zip`, `bcmath`, `curl`, `mbstring`, `xml` (opcache disarankan), Composer 2.
-- PostgreSQL 17 + PostGIS (`spatial_ref_sys` dikecualikan dari drop saat `migrate:fresh`).
-- Node.js 20+ (build Vite/Tailwind).
+- PHP ≥ 8.3 dengan ekstensi `pdo_pgsql`, `pgsql`, `intl`, `gd`, `zip`, `bcmath`, `curl`, `mbstring`, `xml` (opcache disarankan), Composer 2.
+- PostgreSQL 16 atau 17 + PostGIS (`spatial_ref_sys` dikecualikan dari drop saat `migrate:fresh`).
+- Node.js 22.12+ (build Vite/Tailwind).
 - Python 3.11+ untuk `analytics/` dan `simulator/` (venv terpisah).
 
 ## Menjalankan
+
+Untuk server, ikuti `docs/deploy.md`. Langkah di bawah ini untuk laptop pengembang.
 
 ```bash
 # 1. Database
