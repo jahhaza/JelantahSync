@@ -6,10 +6,10 @@ import * as L from './logika.js';
 const setor = (m, liter, mutu) => { L.tapKartu(m, 'pedagang'); L.tuang(m, liter); return L.selesai(m, mutu); };
 const total = (m) => +(m.tangki + m.tolak + m.tabung).toFixed(2);
 
-test('ambang mutu dan poin sama dengan sketch.ino', () => {
-  assert.deepEqual([70, 71, 80, 81, 90, 91].map((q) => L.kelas(q).faktor), [0, 0.8, 0.8, 1, 1, 1.2]);
-  assert.equal(L.poinAlat(2000, 85), 20);
-  assert.equal(L.poinAlat(2300, 100), 27);
+test('ambang mutu dan poin sama dengan firmware dan server', () => {
+  assert.deepEqual([70, 71, 80, 81, 90, 91].map(L.kelas), ['ditolak', 'sedang', 'sedang', 'baik', 'baik', 'sangat baik']);
+  assert.equal(L.poinAlat(1820), 18); // sama dengan firmware/test_logic.cpp
+  assert.equal(L.poinAlat(1450), 15);
 });
 
 test('setoran diterima masuk tangki, ditolak masuk wadah tolak', () => {
@@ -18,7 +18,7 @@ test('setoran diterima masuk tangki, ditolak masuk wadah tolak', () => {
   assert.deepEqual([m.tangki, m.tolak, m.tabung, m.mode], [14, 2, 0, 'SIAP']);
   setor(m, 1, 70);
   assert.deepEqual([m.tangki, m.tolak], [14, 3]);
-  assert.deepEqual(m.acara.map((e) => [e.seq, e.accepted, e.device_points]), [[1025, false, 0], [1024, true, 20]]);
+  assert.deepEqual(m.acara.map((e) => [e.seq, e.accepted, e.device_points]), [[1025, false, 0], [1024, true, 18]]);
   assert.ok(m.acara[1].level_after_cm < m.acara[1].level_before_cm);
 });
 

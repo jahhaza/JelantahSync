@@ -1,6 +1,5 @@
-// Logika alat RVM: urutan, ambang, dan teks LCD mengikuti sketch.ino (Wokwi).
-// Tiga tambahan yang belum ada di sketch: katup penahan (ada di CAD), cek tangki penuh
-// SEBELUM minyak dituang, dan cek wadah tolak penuh.
+// Logika alat RVM: urutan, ambang, dan rumus poin mengikuti firmware/sketch.
+// Tambahan yang belum ada di firmware: cek wadah tolak penuh.
 
 export const UKURAN = {            // cm; semua ASUMSI dari proporsi render CAD dengan lebar alat 60 cm
   lebar: 60, dalam: 60, tinggi: 130, meja: 85,
@@ -9,6 +8,7 @@ export const UKURAN = {            // cm; semua ASUMSI dari proporsi render CAD 
 export const KAP = { tangki: 40, tolak: 14, tabung: 2.7 }; // liter; tabung = sampai lubang luapan
 export const TUANG_MAKS = 3.5;     // liter per setoran di simulasi
 export const DENSITAS = 0.91;      // g/ml, sketch.ino
+export const POIN_PER_KG = 10;     // aturan poin awal di server
 export const MUTU_MIN = 71;        // sketch.ino
 export const BATAS_PENUH = 90;     // % tangki, sketch.ino
 export const BATAS_KOSONG = 10;    // % tangki setelah dikosongkan, sketch.ino
@@ -22,13 +22,12 @@ export const persen = (m) => (m.tangki / KAP.tangki) * 100;
 export const jarak = (m) => bulat(UKURAN.tangki.t * (1 - m.tangki / KAP.tangki), 1);
 
 export function kelas(mutu) {
-  if (mutu < MUTU_MIN) return { nama: 'Ditolak', faktor: 0 };
-  if (mutu <= 80) return { nama: 'Sedang', faktor: 0.8 };
-  if (mutu <= 90) return { nama: 'Baik', faktor: 1.0 };
-  return { nama: 'Sangat baik', faktor: 1.2 };
+  if (mutu < MUTU_MIN) return 'ditolak';
+  if (mutu <= 80) return 'sedang';
+  return mutu <= 90 ? 'baik' : 'sangat baik';
 }
-// Pembulatan sampah biner dibuang dulu supaya 2 L mutu baik = 20, bukan 19.
-export const poinAlat = (ml, mutu) => Math.floor(bulat((ml / 100) * kelas(mutu).faktor, 6));
+// Sama dengan firmware dan server: poin dari berat, mutu hanya menentukan diterima atau ditolak.
+export const poinAlat = (gram) => Math.round((POIN_PER_KG * gram) / 1000);
 
 export const mesinBaru = (tangki = 12, tolak = 2) =>
   ({ mode: 'SIAP', tangki, tolak, tabung: 0, seq: 1024, acara: [] });
@@ -85,7 +84,7 @@ export function selesai(m, mutu) {
   if (m.mode === 'PETUGAS') return selesaiAngkut(m);
   if (m.mode !== 'SETOR' || m.tabung <= 0) return [];
   const ml = Math.round(m.tabung * 1000), gram = Math.round(ml * DENSITAS);
-  const terima = mutu >= MUTU_MIN, sebelum = jarak(m), poin = terima ? poinAlat(ml, mutu) : 0;
+  const terima = mutu >= MUTU_MIN, sebelum = jarak(m), poin = terima ? poinAlat(gram) : 0;
   const lama = 900 + 1000 * m.tabung;
 
   if (terima) m.tangki = bulat(m.tangki + m.tabung);
@@ -98,7 +97,7 @@ export function selesai(m, mutu) {
   });
   return [
     { ms: 1300, ket: `Load cell membaca ${koma(gram / 1000)} kg, setara ${koma(ml / 1000)} L.`, fokus: 'tabung' },
-    { ms: 1100, ket: `Skor mutu ${mutu}: ${kelas(mutu).nama.toLowerCase()}. Batas terima ${MUTU_MIN}.` },
+    { ms: 1100, ket: `Skor mutu ${mutu}: ${kelas(mutu)}. Batas terima ${MUTU_MIN}.` },
     { ms: 800, ket: terima ? 'Talang berputar ke tangki utama.' : 'Talang berputar ke wadah tolak.',
       set: { talang: terima ? 1 : -1 }, fokus: 'talang' },
     { ms: lama, ket: terima ? 'Katup terbuka, minyak turun ke tangki utama.' : 'Katup terbuka, minyak turun ke wadah tolak.',

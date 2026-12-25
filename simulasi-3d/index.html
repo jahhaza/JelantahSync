@@ -110,13 +110,13 @@ ul{margin:0;padding-left:20px;display:grid;gap:6px}
       <tr><td>Tabung ukur dan wadah tolak</td><td>Asumsi: 2,7 L sampai lubang luapan, dan 14 L</td></tr>
       <tr><td>Densitas minyak</td><td>0,91 g/ml</td></tr>
       <tr><td>Batas mutu</td><td>Diterima mulai skor 71</td></tr>
+      <tr><td>Poin</td><td>10 poin per kg, dibulatkan, sama dengan server</td></tr>
       <tr><td>Batas tangki</td><td>Setoran ditahan mulai 90%, pengangkutan sah di bawah atau sama dengan 10%</td></tr>
     </tbody></table>
     <h2>Yang masih harus dibuktikan di alat fisik</h2>
     <ul>
       <li>Ketelitian load cell dan sensor mutu. Di sini skor mutu diatur dengan tangan.</li>
       <li>Kecepatan aliran. Lama tiap langkah di sini dibuat supaya mudah diikuti.</li>
-      <li>Katup listrik di bawah tabung ada di CAD, tetapi belum ada di program Wokwi.</li>
     </ul>
   </section>
 </div>
@@ -285,7 +285,7 @@ function tulisAcara() {
   if (e) e.ts ??= new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 19) + '+07:00';
   $('json').textContent = e ? JSON.stringify(e, null, 2) : 'Belum ada kejadian.';
 }
-function angka() { $('nLiter').textContent = L.koma(+$('liter').value, 1) + ' L'; $('nMutu').textContent = `${$('mutu').value}, ${L.kelas(+$('mutu').value).nama.toLowerCase()}`; $('nAwal').textContent = $('awal').value + ' L'; }
+function angka() { $('nLiter').textContent = L.koma(+$('liter').value, 1) + ' L'; $('nMutu').textContent = `${$('mutu').value}, ${L.kelas(+$('mutu').value)}`; $('nAwal').textContent = $('awal').value + ' L'; }
 for (const id of ['liter', 'mutu', 'awal']) $(id).addEventListener('input', angka);
 $('awal').addEventListener('input', () => { m.tangki = tampil.tangki = +$('awal').value; tulisIsi(); kotor = true; });
 
