@@ -487,7 +487,7 @@ Tidak perlu me-restart layanan setelah update kode; PHP-FPM membaca kode baru pa
 
 ## 15. Batasan
 
-- Semua data **SIMULASI**; 48 lokasi SWK contoh.
+- Semua data **SIMULASI**, kecuali nama dan titik 48 SWK (dari peta). Mesin belum terpasang di SWK mana pun.
 - Reset harian menghapus semua perubahan pengunjung dan semua sesi login.
 - Sandi demo publik; siapa pun bisa menjadi admin demo. Jangan pakai data nyata.
 - VM 2 GB: cukup untuk demo; build awal dan reset tetap lambat di 1 vCPU. Kalau trafik ramai atau analytics ikut berat, naikkan ke 4 GB.
