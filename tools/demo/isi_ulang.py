@@ -6,10 +6,10 @@ MENGHAPUS seluruh isi database demo, termasuk rencana angkut dan hasil tinjauan 
 
 Nama database harus sama dengan DB_DATABASE di web/.env. PostgreSQL, server web, dan analitik dinyalakan sendiri bila perlu;
 server web dan analitik yang dinyalakan skrip ini dimatikan lagi di akhir. Lama: sekitar 8 menit.
+PHP diambil dari PATH; pakai JS_PHP untuk PHP lain. Kata sandi akun demo kembali ke bawaan.
 """
 
 import argparse
-import glob
 import json
 import os
 import re
@@ -29,7 +29,7 @@ import model  # noqa: E402
 import run  # noqa: E402
 
 PORT_WEB = 8013
-PHP = os.environ.get("JS_PHP") or shutil.which("php") or next(iter(sorted(glob.glob("C:/laragon/bin/php/php-8.3*/php.exe"))), "php")
+PHP = os.environ.get("JS_PHP") or shutil.which("php") or "php"
 PG_CTL = Path(os.environ.get("JS_PG_DIR", Path.home() / "pgsql")) / "bin" / "pg_ctl.exe"
 DIAM = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL}
 
@@ -87,7 +87,7 @@ def main() -> None:
 
         print(f"Mengosongkan database {db}...", flush=True)
         artisan("migrate:fresh", "--seed", "--force")
-        artisan("devices:export-keys", f"--output={tmp / 'keys.csv'}")
+        artisan("devices:export-keys", f"--output={tmp / 'keys.csv'}", "--force")  # --force: di production ekspor ditolak tanpanya
 
         print("Mengirim data simulasi, sekitar 7 menit...", flush=True)
         kini = datetime.now(timezone(timedelta(hours=7)))
