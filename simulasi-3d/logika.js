@@ -96,15 +96,15 @@ export function selesai(m, mutu) {
     accepted: terima, reject_reason: null, level_before_cm: sebelum, level_after_cm: jarak(m), device_points: poin,
   });
   return [
-    { ms: 1300, ket: `Load cell membaca ${koma(gram / 1000)} kg, setara ${koma(ml / 1000)} L.`, fokus: 'tabung' },
-    { ms: 1100, ket: `Skor mutu ${mutu}: ${kelas(mutu)}. Batas terima ${MUTU_MIN}.` },
-    { ms: 800, ket: terima ? 'Talang berputar ke tangki utama.' : 'Talang berputar ke wadah tolak.',
+    { nama: 'Timbang', ms: 1300, ket: `Load cell membaca ${koma(gram / 1000)} kg, setara ${koma(ml / 1000)} L.`, fokus: 'tabung' },
+    { nama: 'Cek mutu', ms: 1100, ket: `Skor mutu ${mutu}: ${kelas(mutu)}. Batas terima ${MUTU_MIN}.` },
+    { nama: 'Putar talang', ms: 800, ket: terima ? 'Talang berputar ke tangki utama.' : 'Talang berputar ke wadah tolak.',
       set: { talang: terima ? 1 : -1 }, fokus: 'talang' },
-    { ms: lama, ket: terima ? 'Katup terbuka, minyak turun ke tangki utama.' : 'Katup terbuka, minyak turun ke wadah tolak.',
+    { nama: 'Buka katup', ms: lama, ket: terima ? 'Katup terbuka, minyak turun ke tangki utama.' : 'Katup terbuka, minyak turun ke wadah tolak.',
       lcd: terima ? ['DEPOSIT SUCCESS', `Points: ${poin}`] : ['OIL REJECTED', 'Quality < 71'],
       led: { hijau: terima, merah: !terima }, set: { katup: 1, tabung: 0, tangki: m.tangki, tolak: m.tolak },
       alir: terima ? 'terima' : 'tolak' },
-    { ms: 900, ket: 'Setoran tercatat. Katup tertutup, alat siap dipakai lagi.', lcd: SIAP, led: MATI,
+    { nama: 'Catat setoran', ms: 900, ket: 'Setoran tercatat. Katup tertutup, alat siap dipakai lagi.', lcd: SIAP, led: MATI,
       set: { katup: 0, talang: 0 }, acara },
   ];
 }
@@ -130,9 +130,9 @@ function selesaiAngkut(m) {
   m.mode = 'SIAP';
   const acara = catat(m, { type: 'drain', card_uid: '11223344', level_before_cm: m.awalAngkut, level_after_cm: jarak(m), button_pressed: true });
   return [
-    { ms: 1800, ket: 'Sensor memastikan tangki kosong. Pengangkutan tercatat.', lcd: ['PICKUP SUCCESS', 'Tank reset OK'],
+    { nama: 'Pastikan tangki kosong', ms: 1800, ket: 'Sensor memastikan tangki kosong. Pengangkutan tercatat.', lcd: ['PICKUP SUCCESS', 'Tank reset OK'],
       led: { hijau: true, merah: false }, acara },
-    { ms: 1400, ket: 'Pintu servis tertutup.', lcd: ['SERVICE CLOSED', 'System ready'], led: MATI, set: { pintu: 0 } },
+    { nama: 'Tutup pintu servis', ms: 1400, ket: 'Pintu servis tertutup.', lcd: ['SERVICE CLOSED', 'System ready'], led: MATI, set: { pintu: 0 } },
     { ms: 300, ket: 'Alat siap dipakai.', lcd: SIAP }];
 }
 

@@ -3,56 +3,104 @@
 <head>
 <meta charset="utf-8">
 <title>Simulasi alat RVM</title>
-<meta name="claude:search" content="Simulasi 3D interaktif mesin pengumpul minyak jelantah (reverse vending machine) JelantahSync. Pengguna menempelkan kartu, menuang minyak, mengatur skor mutu, lalu melihat minyak ditimbang, dipilah ke tangki utama atau wadah tolak, dan diangkut petugas. Tampilan terang dengan model 3D besar yang bisa diputar, mode potongan, label komponen, dan garis ukuran.">
+<meta name="claude:search" content="Simulasi 3D interaktif mesin pengumpul minyak jelantah (reverse vending machine) JelantahSync. Pengguna menempelkan kartu, menuang minyak, mengatur skor mutu, lalu melihat minyak ditimbang, dipilah ke tangki utama atau wadah tolak, dan diangkut petugas. Tampilan terang: model 3D besar yang bisa diputar di kiri, panel langkah demi langkah dengan layar LCD alat di kanan, serta label komponen dan garis ukuran.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&family=VT323&display=swap">
 <style>
-:root{color-scheme:light;--ink:#12264B;--redup:#475569;--garis:#cbd5e1;--navy:#183262;--latar:#f1f5f9;--hijau:#15803D;--kuning:#B45309;--merah:#B91C1C}
+:root{color-scheme:light;--ink:#12264B;--redup:#4a566b;--garis:#d3d8df;--navy:#183262;--latar:#f4f5f6;--emas:#E9B44C;--minyak:#d9930f;--hijau:#15803D;--kuning:#B45309;--merah:#B91C1C}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+::selection{background:var(--emas);color:var(--ink)}
 body{margin:0;background:var(--latar);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.15;margin:0}
-h1{font-size:28px}h2{font-size:20px}p{margin:0}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--garis)}
-header svg{width:36px;height:36px;flex:none}
-header p{color:var(--redup);font-size:15px}
-.tanda{padding:3px 10px;border-radius:6px;background:var(--navy);color:#fff;font-size:14px;font-weight:500}
-main{display:grid;grid-template-columns:minmax(0,1fr) 372px}
-#panggung{position:relative;height:calc(100vh - 66px);min-height:620px;background:linear-gradient(#dfe7f0,#f7f9fb 62%,#d9e0e8);overflow:hidden}
-#panggung canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-3px}
-#muat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--redup)}
-.bilah{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
-.bilah>*{pointer-events:auto}
-#ket{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:10px;background:var(--navy);color:#fff;font-weight:500;text-align:center}
-#label{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#label svg{position:absolute;inset:0;width:100%;height:100%}
-#label span{position:absolute;padding:2px 8px;border-radius:6px;background:#fff;border:1px solid var(--garis);font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap}
-#label span.ukur{background:var(--ink);color:#fff;border-color:var(--ink);transform:translate(-50%,-50%)}
-aside{padding:16px;background:#fff;border-left:1px solid var(--garis);display:grid;gap:18px;align-content:start}
-button{font:500 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--garis);background:#fff;color:var(--ink);cursor:pointer}
-button:hover:not(:disabled,.utama,[aria-pressed=true]){background:#EFF4FB}
-button:disabled{color:#64748b;background:#f1f5f9;cursor:not-allowed}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:26px}h2{font-size:22px}p{margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;padding:8px 20px;background:#fff;border-bottom:1px solid var(--garis)}
+header svg{width:38px;height:38px;flex:none}
+.tanda{padding:3px 9px;border-radius:6px;background:var(--emas);font-size:13px;font-weight:600;line-height:1.3}
+header p{color:var(--redup);font-size:15px;line-height:1.3}
+.putar{display:flex;gap:8px;margin-left:auto}
+button{font:500 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--garis);background:#fff;color:var(--ink);cursor:pointer}
+button:hover:not(:disabled,.utama,[aria-pressed=true]){background:#eef1f5}
+button:disabled{color:#667085;background:#eef0f3;cursor:default}
 button.utama:not(:disabled),button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 button.utama:hover:not(:disabled),button[aria-pressed=true]:hover{background:#274E93}
 :focus-visible{outline:3px solid #3863AB;outline-offset:2px}
-.baris{display:flex;flex-wrap:wrap;gap:8px}.baris>button{flex:1 1 auto}
-section{display:grid;gap:10px;align-content:start}
-.lcd{padding:14px 16px;border-radius:10px;background:#1f4fd1;border:6px solid #1c2126;color:#fff;font:600 20px/1.45 "Courier New",monospace;white-space:pre;overflow:hidden}
-.led{display:flex;gap:18px;font-size:15px;color:var(--redup)}
-.led i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#cbd5e1;border:1px solid #64748b}
-.led .nyala i{background:var(--w);border-color:var(--w);box-shadow:0 0 0 4px color-mix(in srgb,var(--w) 25%,transparent)}.led .nyala{color:var(--ink);font-weight:500}
-label.geser{display:grid;grid-template-columns:1fr auto;gap:0 8px}label.geser b{font-weight:600;font-variant-numeric:tabular-nums}
-input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--navy);cursor:pointer}
-.isi{display:grid;gap:10px}
-.isi div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:15px}.isi b{font-weight:600;font-variant-numeric:tabular-nums}
-.isi i{grid-column:1/-1;height:12px;border-radius:6px;background:#e2e8f0;overflow:hidden}.isi u{display:block;height:100%;background:#d18a0d}
-.bawah{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding:32px max(16px,calc((100vw - 1240px)/2));border-top:1px solid var(--garis);align-items:start}
-.bawah p,.bawah li{color:#334155;max-width:68ch}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}th{font-weight:500;color:var(--redup)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100svh - 64px);min-height:640px}
+#panggung{position:relative;background:radial-gradient(75% 65% at 50% 45%,#fff,#eceef0 65%,#dfe2e6);overflow:hidden}
+#panggung canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-3px;cursor:grab}#panggung canvas:active{cursor:grabbing}
+#muat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--redup)}
+.bilah{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px;pointer-events:none}
+.bilah>*,.saklar{display:flex;pointer-events:auto;background:#fff;border:1px solid var(--garis);border-radius:10px}
+#pandang{padding:3px}#pandang button{border:0;border-radius:7px;min-height:44px}
+.saklar{padding:0 6px}.saklar label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--navy);cursor:pointer}
+#ket{position:absolute;inset:auto 0 0;display:grid;place-content:center;min-height:56px;padding:8px 20px;background:var(--navy);color:#fff;font-size:18px;font-weight:500;line-height:1.3;text-align:center;text-wrap:balance}
+#maju{position:absolute;left:0;bottom:56px;width:100%;height:4px;background:var(--emas);transform:scaleX(0);transform-origin:left}
+#petunjuk{position:absolute;left:16px;bottom:70px;color:var(--redup);font-size:14px;pointer-events:none}
+#label{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#label svg{position:absolute;inset:0;width:100%;height:100%}
+#label span{position:absolute;padding:3px 9px;border-radius:6px;background:#fff;font-size:15px;font-weight:500;line-height:1.3;white-space:nowrap;box-shadow:0 1px 3px rgb(18 38 75/.22)}
+#label span.ukur{background:var(--emas);transform:translate(-50%,-50%)}
+
+aside{display:flex;flex-direction:column;gap:18px;padding:20px;background:#fff;border-left:1px solid var(--garis);overflow-y:auto}
+.layar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:10px;background:#23282e}
+.lcd{padding:8px 12px;border-radius:4px;background:#1f4fd1;color:#f4f8ff;font:28px/1 VT323,"Courier New",monospace;white-space:pre;overflow:hidden;box-shadow:inset 0 2px 6px rgb(0 0 40/.45)}
+.led{display:grid;gap:10px}.led span{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1;color:#c3cad3}
+.led i{width:14px;height:14px;border-radius:50%;background:#59626d}
+.led .nyala{color:#fff;font-weight:500}.led .nyala i{background:var(--w)}
+#tahap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--redup)}
+#tahap li{padding-top:7px;border-top:4px solid #dfe3e8}
+#tahap .lewat{border-color:var(--navy)}#tahap .kini{border-color:var(--emas);color:var(--ink);font-weight:600}
+#aksi{display:grid;gap:12px;align-content:start;min-height:238px}
+#aksi>div{display:grid;gap:12px}#aksi p{color:var(--redup);font-size:15px}
+#kartu{display:grid;gap:8px}
+#kartu button{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 14px;align-items:center;min-height:56px;padding:6px 14px;text-align:left}
+#kartu i{grid-row:1/3;height:25px;border-radius:4px;background:linear-gradient(90deg,transparent 5px,var(--c) 5px 12px,transparent 12px) 0 7px/100% 6px no-repeat,var(--k)}
+#kartu button:disabled i{opacity:.45}
+#kartu small{font-size:14px;font-weight:400;color:var(--redup)}
+label.geser{display:grid;grid-template-columns:1fr auto;gap:0 8px}b{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{--isi:var(--navy);--sisa:#dfe3e8;appearance:none;grid-column:1/-1;width:100%;height:36px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--rel,linear-gradient(90deg,var(--isi) var(--v,50%),var(--sisa) var(--v,50%)))}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--rel,linear-gradient(90deg,var(--isi) var(--v,50%),var(--sisa) var(--v,50%)))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-6px;border-radius:50%;border:3px solid #fff;background:var(--navy);box-shadow:0 1px 4px rgb(18 38 75/.5)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:var(--navy);box-shadow:0 1px 4px rgb(18 38 75/.5)}
+input[type=range]:disabled{cursor:default}input[type=range]:disabled::-webkit-slider-thumb{visibility:hidden}input[type=range]:disabled::-moz-range-thumb{visibility:hidden}
+#mutu{--rel:linear-gradient(90deg,#d98880 71%,#fff 71% 71.8%,#6fae84 71.8%)}
+#proses{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#proses li{display:flex;align-items:center;gap:12px;min-height:30px;color:var(--redup)}
+#proses li::before{content:"";width:14px;height:14px;flex:none;border-radius:50%;border:2px solid #b6bec9}
+#proses .lewat{color:var(--ink)}#proses .lewat::before{background:var(--navy);border-color:var(--navy)}
+#proses .kini{color:var(--ink);font-weight:600}#proses .kini::before{background:var(--emas);border-color:var(--emas)}
+.isi{display:grid;gap:10px;margin-top:auto;padding-top:18px;border-top:1px solid var(--garis)}
+.isi>div{display:grid;grid-template-columns:1fr auto;gap:5px 8px;font-size:15px;line-height:1.3}
+.isi i{grid-column:1/-1;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--minyak) var(--v,0%),#dfe3e8 var(--v,0%))}
+#awal{--isi:var(--minyak);height:24px;margin-block:-6px}
+.isi p{color:var(--redup);font-size:14px;line-height:1.3}
+
+.bawah>section{padding:36px max(20px,calc((100vw - 1240px)/2));border-top:1px solid var(--garis)}
+.bawah h2{margin-bottom:12px}.bawah p{color:var(--redup);max-width:68ch}
+.catatan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+.dasar{background:#fff}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px 10px 0;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}th{font-weight:500;color:var(--redup)}
 .angka{text-align:right;font-variant-numeric:tabular-nums}
-pre{margin:0;padding:14px;border-radius:10px;background:var(--ink);color:#e8eefb;font-size:14px;line-height:1.5;overflow-x:auto}
-ul{margin:0;padding-left:20px;display:grid;gap:6px}
-@media(max-width:960px){.bilah{left:0;right:0;padding:0 12px 6px;flex-wrap:nowrap;overflow-x:auto;pointer-events:auto}.bilah button{flex:none}main{grid-template-columns:minmax(0,1fr)}#panggung{height:64vh;min-height:440px}aside{border-left:0;border-top:1px solid var(--garis);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.bawah{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){h1{font-size:24px}.bilah button{padding:8px 10px;font-size:15px}#label span{font-size:13px;padding:1px 5px}#ket{font-size:15px}}
+pre{margin:12px 0 0;padding:16px;border-radius:10px;background:var(--ink);color:#e8eefb;font-size:14px;line-height:1.5;overflow-x:auto}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:0 0 36px}dt{color:var(--redup);font-size:15px}dd{margin:2px 0 0;font-weight:500;line-height:1.4}
+ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:75ch}
+@media(max-width:1180px){header p,#petunjuk{display:none}}
+@media(max-width:960px){
+main{display:block;height:auto;min-height:0}
+#panggung{position:sticky;top:0;z-index:1;height:60svh;min-height:420px}
+#petunjuk{display:none}
+aside{border-left:0;overflow:visible}#aksi{min-height:0}
+dl{grid-template-columns:repeat(2,minmax(0,1fr))}.catatan{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+h1{font-size:23px}header{padding-inline:16px}.putar{width:100%;margin:0}#demo{flex:1}
+.bilah{padding:8px;gap:6px}.bilah>*{width:100%}#pandang button{flex:1;padding:8px 4px;font-size:15px}#panggung{height:48svh;min-height:380px}.saklar{justify-content:space-between}
+#label span{font-size:13px;padding:1px 6px}#ket{font-size:16px;padding-inline:14px}
+aside{padding:16px}.bawah>section{padding:28px 16px}dl{gap:18px 20px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 </head>
@@ -61,58 +109,85 @@ ul{margin:0;padding-left:20px;display:grid;gap:6px}
   <svg viewBox="4 4 92 92" role="img" aria-label="Logo JelantahSync"><mask id="gelombang" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path fill="#fff" d="M-20-20h140v140H-20Z"/><path fill="#000" d="M8.525,60.525 L11.525,57.525 Q25.458,43.592 36.053,44.513 Q45.659,45.348 53.039,58.264 Q58.6,67.995 64.553,68.513 Q71.898,69.152 83.525,57.525 L86.525,54.525 L91.475,59.475 L88.475,62.475 Q74.542,76.408 63.947,75.487 Q54.341,74.652 46.961,61.736 Q41.4,52.005 35.447,51.487 Q28.102,50.848 16.475,62.475 L13.475,65.475 Z"/></mask><g mask="url(#gelombang)"><path fill="#E9B44C" d="M14,60 A36 36 0 0 1 22.4,36.9 L50,4 L77.6,36.9 A36 36 0 0 1 86,60 C68,78 58,74 50,60 C42,46 32,42 14,60 Z"/><path fill="#1B2F5E" d="M14,60 C32,42 42,46 50,60 C58,74 68,78 86,60 A36 36 0 0 1 14,60 Z"/></g></svg>
   <h1>Simulasi alat RVM</h1><span class="tanda">SIMULASI</span>
   <p>Mesin pengumpul minyak jelantah JelantahSync</p>
+  <div class="putar"><button id="cepat" aria-pressed="false">Kecepatan 2x</button><button id="demo" class="utama">Putar demo lengkap</button></div>
 </header>
 <main>
   <div id="panggung">
     <p id="muat">Memuat model 3D. Perlu koneksi internet saat pertama dibuka.</p>
     <div id="label" aria-hidden="true"><svg></svg></div>
-    <div class="bilah" id="pandang" role="group" aria-label="Sudut pandang"></div>
-    <p id="ket" role="status">Tempelkan kartu untuk mulai.</p>
+    <p id="petunjuk">Geser untuk memutar. Ctrl + gulir untuk memperbesar.</p>
+    <div class="bilah">
+      <div id="pandang" role="group" aria-label="Sudut pandang"></div>
+      <div class="saklar" role="group" aria-label="Tampilan"><label><input type="checkbox" id="label1" checked>Label</label><label><input type="checkbox" id="ukuran1">Ukuran</label><label><input type="checkbox" id="ikut1" checked>Ikuti alur</label></div>
+    </div>
+    <p id="ket" role="status">Tempelkan kartu untuk mulai.</p><div id="maju"></div>
   </div>
   <aside>
-    <section aria-label="Layar alat">
+    <section class="layar" aria-label="Layar alat">
       <div class="lcd" id="lcd"></div>
-      <div class="led"><span id="ledH" style="--w:#16a34a"><i></i>Lampu hijau</span><span id="ledM" style="--w:#dc2626"><i></i>Lampu merah</span></div>
-      <div class="baris"><button id="demo" class="utama">Putar demo lengkap</button><button id="cepat" aria-pressed="false">Kecepatan 2x</button></div>
+      <div class="led"><span id="ledH" style="--w:#2fd565"><i></i>Hijau</span><span id="ledM" style="--w:#ff4b3e"><i></i>Merah</span></div>
     </section>
-    <section>
-      <h2>Tempelkan kartu</h2>
-      <div class="baris" id="kartu"><button data-k="pedagang">Pedagang</button><button data-k="petugas">Petugas angkut</button><button data-k="asing">Kartu asing</button></div>
+    <ol id="tahap" aria-label="Tahap"></ol>
+    <section id="aksi">
+      <div data-p="kartu">
+        <h2>Tempelkan kartu</h2>
+        <div id="kartu">
+          <button data-k="pedagang"><i style="--k:#1E3F7A;--c:#E9B44C"></i>Pedagang<small>Menyetor minyak</small></button>
+          <button data-k="petugas"><i style="--k:#15803D;--c:#fff"></i>Petugas angkut<small>Mengosongkan tangki</small></button>
+          <button data-k="asing"><i style="--k:#8b94a1;--c:#dfe3e8"></i>Kartu asing<small>Tidak terdaftar, harus ditolak</small></button>
+        </div>
+      </div>
+      <div data-p="tuang" hidden>
+        <h2>Tuang minyak</h2>
+        <label class="geser">Volume <b id="nLiter"></b><input id="liter" type="range" min="0.5" max="3.5" step="0.1" value="2"></label>
+        <p id="catatLiter"></p>
+        <button id="tuang" class="utama"></button>
+      </div>
+      <div data-p="mutu" hidden>
+        <h2>Atur mutu, lalu selesai</h2>
+        <label class="geser">Skor mutu <b id="nMutu"></b><input id="mutu" type="range" min="0" max="100" value="86"></label>
+        <p id="catatMutu"></p>
+      </div>
+      <div data-p="proses" hidden><h2>Alat sedang bekerja</h2><ol id="proses"></ol></div>
+      <div data-p="angkut" hidden>
+        <h2>Angkut minyak</h2>
+        <p>Pindahkan isi tangki ke drum, lalu konfirmasi dengan tombol di alat.</p>
+        <button id="kosong">Kosongkan tangki</button>
+      </div>
+      <button id="selesai" hidden>Tekan tombol selesai</button>
     </section>
-    <section>
-      <h2>Setoran</h2>
-      <label class="geser">Minyak dituang <b id="nLiter"></b><input id="liter" type="range" min="0.5" max="3.5" step="0.1" value="2"></label>
-      <label class="geser">Skor mutu <b id="nMutu"></b><input id="mutu" type="range" min="0" max="100" value="86"></label>
-      <div class="baris"><button id="tuang">Tuang minyak</button><button id="kosong">Kosongkan tangki</button></div>
-      <button id="selesai">Tekan tombol selesai</button>
-    </section>
-    <section>
-      <h2>Isi alat</h2>
-      <div class="isi" id="isi"></div>
-      <label class="geser">Atur isi tangki awal <b id="nAwal"></b><input id="awal" type="range" min="0" max="38" step="1" value="12"></label>
+    <section class="isi" aria-label="Isi alat">
+      <div><span>Tabung ukur</span><b id="tTabung"></b><i id="bTabung"></i></div>
+      <div><label for="awal">Tangki utama, <span id="sTangki"></span></label><b id="tTangki"></b><input id="awal" type="range" min="0" max="40" step="0.1" value="12"></div>
+      <div><span>Wadah tolak</span><b id="tTolak"></b><i id="bTolak"></i></div>
+      <p id="catatIsi">Geser tangki utama untuk mencoba saat hampir penuh.</p>
     </section>
   </aside>
 </main>
 <div class="bawah">
-  <section>
-    <h2>Catatan alat</h2>
-    <table><thead><tr><th>Nomor</th><th>Kejadian</th><th class="angka">Volume</th><th class="angka">Poin</th></tr></thead><tbody id="acara"></tbody></table>
-    <h2>Data kejadian terakhir</h2>
-    <p>Bentuknya mengikuti Device API v1. Halaman ini hanya menampilkannya, tidak mengirim apa pun ke server.</p>
-    <pre id="json" tabindex="0"></pre>
+  <section class="catatan">
+    <div>
+      <h2>Catatan alat</h2>
+      <table><thead><tr><th>Nomor</th><th>Kejadian</th><th class="angka">Volume</th><th class="angka">Poin</th></tr></thead><tbody id="acara"></tbody></table>
+    </div>
+    <div>
+      <h2>Data kejadian terakhir</h2>
+      <p>Bentuknya mengikuti Device API v1. Halaman ini hanya menampilkannya, tidak mengirim apa pun ke server.</p>
+      <pre id="json" tabindex="0" hidden></pre>
+    </div>
   </section>
-  <section>
+  <section class="dasar">
     <h2>Yang dipakai simulasi ini</h2>
-    <table><tbody>
-      <tr><td>Bentuk alat</td><td>Disusun ulang dari 9 render CAD tim</td></tr>
-      <tr><td>Ukuran</td><td>Asumsi: lebar 60 cm, sisanya dari perbandingan di render</td></tr>
-      <tr><td>Tangki utama</td><td>Asumsi: 40 L, tinggi isi 25 cm</td></tr>
-      <tr><td>Tabung ukur dan wadah tolak</td><td>Asumsi: 2,7 L sampai lubang luapan, dan 14 L</td></tr>
-      <tr><td>Densitas minyak</td><td>0,91 g/ml</td></tr>
-      <tr><td>Batas mutu</td><td>Diterima mulai skor 71</td></tr>
-      <tr><td>Poin</td><td>10 poin per kg, dibulatkan, sama dengan server</td></tr>
-      <tr><td>Batas tangki</td><td>Setoran ditahan mulai 90%, pengangkutan sah di bawah atau sama dengan 10%</td></tr>
-    </tbody></table>
+    <dl>
+      <div><dt>Bentuk alat</dt><dd>Disusun ulang dari 9 render CAD tim</dd></div>
+      <div><dt>Ukuran</dt><dd>Asumsi: lebar 60 cm, sisanya dari perbandingan di render</dd></div>
+      <div><dt>Tangki utama</dt><dd>Asumsi: 40 L, tinggi isi 25 cm</dd></div>
+      <div><dt>Tabung ukur dan wadah tolak</dt><dd>Asumsi: 2,7 L sampai lubang luapan, dan 14 L</dd></div>
+      <div><dt>Densitas minyak</dt><dd>0,91 g/ml</dd></div>
+      <div><dt>Batas mutu</dt><dd>Diterima mulai skor 71</dd></div>
+      <div><dt>Poin</dt><dd>10 poin per kg, dibulatkan, sama dengan server</dd></div>
+      <div><dt>Batas tangki</dt><dd>Setoran ditahan mulai 90%, pengangkutan sah di bawah atau sama dengan 10%</dd></div>
+    </dl>
     <h2>Yang masih harus dibuktikan di alat fisik</h2>
     <ul>
       <li>Ketelitian load cell dan sensor mutu. Di sini skor mutu diatur dengan tangan.</li>
@@ -135,18 +210,18 @@ let render;
 try { render = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
 catch (e) { $('muat').textContent = 'Browser ini tidak bisa menampilkan 3D. Coba Chrome, Edge, atau Firefox terbaru.'; throw e; }
 render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
-render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = 1.05;
+render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = 0.95;
 render.domElement.tabIndex = 0; render.domElement.setAttribute('role', 'img');
 render.domElement.setAttribute('aria-label', 'Model 3D alat. Geser untuk memutar, cubit atau gulir sambil menekan Ctrl untuk memperbesar.');
 $('muat').replaceWith(render.domElement);
 
 const adegan = new THREE.Scene();
-const pm = new THREE.PMREMGenerator(render); adegan.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; adegan.add(new THREE.HemisphereLight('#ffffff', '#c9d2dc', 0.9));
-const surya = new THREE.DirectionalLight('#fff6e8', 2.2); surya.position.set(-90, 210, 140); surya.target.position.set(0, 50, 0);
+const pm = new THREE.PMREMGenerator(render); adegan.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; adegan.add(new THREE.HemisphereLight('#ffffff', '#c4c9ce', 1.05));
+const surya = new THREE.DirectionalLight('#fff8ee', 2.3); surya.position.set(-90, 210, 140); surya.target.position.set(0, 50, 0);
 surya.castShadow = true; surya.shadow.mapSize.set(2048, 2048); surya.shadow.bias = -0.0006; surya.shadow.normalBias = 0.3; surya.shadow.radius = 5;
 Object.assign(surya.shadow.camera, { left: -110, right: 110, top: 110, bottom: -90, near: 40, far: 460 });
 adegan.add(surya, surya.target);
-const lantai = new THREE.Mesh(new THREE.CircleGeometry(400, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.2 })); lantai.receiveShadow = true; adegan.add(lantai);
+const lantai = new THREE.Mesh(new THREE.CircleGeometry(400, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.24 })); lantai.receiveShadow = true; adegan.add(lantai);
 const A = bangunAlat(); adegan.add(A.alat);
 
 const kamera = new THREE.PerspectiveCamera(30, 1, 5, 1500);
@@ -164,73 +239,83 @@ render.domElement.addEventListener('keydown', (e) => {
 });
 
 const SUDUT = {
-  dalam: { nama: 'Bagian dalam', p: [-160, 122, 282], t: [0, 61, 0], potongan: true, label: ['kartu', 'lcd', 'corong', 'tabung', 'luapan', 'katup', 'talang', 'tangki', 'tolak'] },
-  luar: { nama: 'Tampak luar', p: [-170, 140, 278], t: [0, 61, 0], label: ['kartu', 'lcd', 'tombol', 'corong'] },
-  ukur: { nama: 'Tabung dan talang', p: [-62, 72, 118], t: [-3, 53, 8], potongan: true, label: ['tabung', 'luapan', 'beban', 'katup', 'talang', 'sensor', 'tangki', 'tolak'] },
-  listrik: { nama: 'Panel listrik', p: [-34, 120, 92], t: [0, 106, -24], potongan: true, listrik: true, label: ['psu', 'mcb', 'relai', 'otak', 'aki'] },
+  dalam: { nama: 'Dalam', p: [-160, 122, 282], t: [0, 64, 0], potongan: true, label: ['kartu', 'lcd', 'corong', 'tabung', 'luapan', 'katup', 'talang', 'tangki', 'tolak'] },
+  luar: { nama: 'Luar', p: [-170, 140, 278], t: [0, 64, 0], label: ['kartu', 'lcd', 'tombol', 'corong'] },
+  ukur: { nama: 'Tabung', p: [-66, 74, 140], t: [-3, 55, 8], potongan: true, label: ['tabung', 'luapan', 'beban', 'katup', 'talang', 'tangki', 'tolak'] },
+  listrik: { nama: 'Listrik', p: [-30, 116, 98], t: [0, 108, -24], potongan: true, listrik: true, label: ['psu', 'mcb', 'relai', 'otak', 'aki'] },
 };
+// Saat alur berjalan, hanya bagian yang sedang bekerja yang diberi label.
 const FOKUS = {
-  layar: { p: [-22, 134, 82], t: [0, 113, -8] }, corong: { p: [-70, 142, 120], t: [2, 90, 8] },
-  tabung: { p: [-58, 78, 112], t: [-3, 66, 8] }, talang: { p: [-46, 62, 104], t: [-4, 40, 10] }, tangki: { p: [-130, 84, 205], t: [2, 34, 20] },
+  layar: { p: [-22, 134, 82], t: [0, 113, -8], label: ['kartu', 'lcd'] }, corong: { p: [-70, 142, 130], t: [2, 92, 8], label: ['corong'] },
+  tabung: { p: [-58, 80, 124], t: [-3, 67, 8], label: ['tabung', 'beban', 'luapan'] }, talang: { p: [-50, 66, 124], t: [-4, 40, 10], label: ['katup', 'talang'] },
+  tangki: { p: [-160, 116, 300], t: [17, 56, 30], label: ['tangki', 'tolak'] },
 };
-let sudut = 'dalam', ikut = true, label = true, ukuran = false, gerakKamera = null, kotor = true;
-const jauh = () => Math.max(1, 0.95 / kamera.aspect);
+let sudut = 'dalam', fokus = null, ikut = true, label = true, ukuran = false, gerakKamera = null, kotor = true;
+// Ruang bebas di antara bilah atas dan keterangan bawah; model dipusatkan di sana.
+const atas = () => $('pandang').parentNode.offsetHeight, bawah = () => $('ket').offsetHeight + 4;
+const jauh = () => { const W = panggung.clientWidth, H = panggung.clientHeight; return Math.max(0.87 * H / (H - atas() - bawah()), 0.94 * H / W); };
 function arahkan({ p, t }, langsung) {
+  siapkanLabel();
   const tuju = V(t), pos = V(p).sub(tuju).multiplyScalar(jauh()).add(tuju);
   if (langsung || tenang) { kamera.position.copy(pos); kendali.target.copy(tuju); kendali.update(); gerakKamera = null; }
   else gerakKamera = { a: kamera.position.clone(), b: pos, c: kendali.target.clone(), d: tuju, t: 0 };
   kotor = true;
 }
-kendali.addEventListener('start', () => { gerakKamera = null; });
+kendali.addEventListener('start', () => { gerakKamera = null; $('petunjuk').hidden = true; });
 kendali.addEventListener('change', () => { kotor = true; });
 
-$('pandang').innerHTML = Object.entries(SUDUT).map(([k, v]) => `<button data-s="${k}">${v.nama}</button>`).join('')
-  + '<button data-t="label">Label</button><button data-t="ukuran">Ukuran</button><button data-t="ikut">Kamera ikut alur</button>';
-function pilihSudut(k, langsung) { sudut = k; A.lihat(SUDUT[k]); arahkan(SUDUT[k], langsung); gambarBilah(); }
-function gambarBilah() {
-  for (const b of $('pandang').children) b.setAttribute('aria-pressed', b.dataset.s ? b.dataset.s === sudut : { label, ukuran, ikut }[b.dataset.t]);
-  A.ukur.visible = ukuran; siapkanLabel(); kotor = true;
+$('pandang').innerHTML = Object.entries(SUDUT).map(([k, v]) => `<button data-s="${k}">${v.nama}</button>`).join('');
+function pilihSudut(k, langsung) {
+  sudut = k; fokus = null; A.lihat(SUDUT[k]); arahkan(SUDUT[k], langsung);
+  if (!langsung) $('petunjuk').hidden = true;
+  for (const b of $('pandang').children) b.setAttribute('aria-pressed', b.dataset.s === k);
 }
-$('pandang').onclick = (e) => {
-  const { s, t } = e.target.dataset;
-  if (s) pilihSudut(s);
-  if (t === 'label') label = !label;
-  if (t === 'ukuran') ukuran = !ukuran;
-  if (t === 'ikut') ikut = !ikut;
-  if (t) gambarBilah();
-};
+$('pandang').onclick = (e) => { if (e.target.dataset.s) pilihSudut(e.target.dataset.s); };
+$('label1').onchange = (e) => { label = e.target.checked; siapkanLabel(); };
+$('ukuran1').onchange = (e) => { ukuran = A.ukur.visible = e.target.checked; siapkanLabel(); };
+$('ikut1').onchange = (e) => { ikut = e.target.checked; };
+// Di HP, sakelar pindah ke bawah panel supaya model tidak tertutup.
+const sempit = matchMedia('(max-width:560px)'), saklar = document.querySelector('.saklar');
+const pindahSaklar = () => (sempit.matches ? document.querySelector('aside') : $('pandang').parentNode).append(saklar);
+sempit.onchange = pindahSaklar; pindahSaklar();
 
-// Label disusun di tepi kiri dan kanan dengan garis penunjuk, jadi tidak saling menutupi.
+// Label disusun di kiri dan kanan alat dengan garis penunjuk, jadi tidak saling menutupi.
 let daftar = [];
 function siapkanLabel() {
   $('label').querySelectorAll('span').forEach((n) => n.remove());
   const buat = (teks, kelas) => { const n = document.createElement('span'); n.textContent = teks; n.className = kelas; $('label').append(n); return n; };
   daftar = [
-    ...(label ? SUDUT[sudut].label.map((k) => ({ v: A.titik[k][0], n: buat(A.titik[k][1], '') })) : []),
+    ...(label ? (fokus ? FOKUS[fokus] : SUDUT[sudut]).label.map((k) => ({ v: A.titik[k][0], n: buat(A.titik[k][1], ''), sisi: fokus === 'tangki' ? 0 : A.titik[k][2] })) : []),
     ...(ukuran ? A.garis.map((g) => ({ v: g.p, n: buat(g.teks, 'ukur'), bebas: true })) : []),
   ];
   for (const d of daftar) { d.w = d.n.offsetWidth; d.h = d.n.offsetHeight; }
+  kotor = true;
 }
+const sudutAlat = [-31, 38].flatMap((x) => [0, 131].flatMap((y) => [-31, 32].map((z) => new THREE.Vector3(x, y, z))));
 function gambarLabel() {
-  const W = panggung.clientWidth, H = panggung.clientHeight, atas = $('pandang').offsetHeight + 24, bawah = H - $('ket').offsetHeight - 28;
-  const kolom = [[], []]; let svg = '';
+  const W = panggung.clientWidth, H = panggung.clientHeight, a = atas() + 8, z = H - bawah() - 10;
+  const xs = sudutAlat.map((v) => ((v.clone().project(kamera).x + 1) / 2) * W), kiriAlat = Math.min(...xs), kananAlat = Math.max(...xs);
+  const kolom = [[], []], jajar = []; let svg = '';
   for (const d of daftar) {
     const q = d.v.clone().project(kamera); d.x = ((q.x + 1) / 2) * W; d.y = ((1 - q.y) / 2) * H;
-    const luar = q.z > 1 || d.x < 0 || d.x > W || d.y < atas - 20 || d.y > bawah + 20;
+    const luar = q.z > 1 || d.x < 0 || d.x > W || d.y < a - 8 || d.y > z + 8;
     d.n.style.visibility = luar ? 'hidden' : 'visible';
     if (luar) continue;
-    if (d.bebas) { d.n.style.left = d.x + 'px'; d.n.style.top = d.y + 'px'; } else kolom[+(d.x > W / 2)].push(d);
+    if (d.bebas) { d.n.style.left = d.x + 'px'; d.n.style.top = d.y + 'px'; } else jajar.push(d);
   }
+  const px = jajar.map((d) => d.x), tengah = jajar.length > 1 ? (Math.min(...px) + Math.max(...px)) / 2 : (kiriAlat + kananAlat) / 2;
+  for (const d of jajar) kolom[d.sisi ?? +(d.x > tengah)].push(d);
   kolom.forEach((k, i) => {
-    k.sort((a, b) => a.y - b.y);
-    let y = atas;
+    k.sort((p, q) => p.y - q.y);
+    let y = a;
     for (const d of k) { d.ty = Math.max(y, d.y - d.h / 2); y = d.ty + d.h + 6; }
-    let maks = bawah;
+    let maks = z;
     for (const d of k.slice().reverse()) { d.ty = Math.min(d.ty, maks - d.h); maks = d.ty - 6; }
     for (const d of k) {
-      const kiri = i ? W - d.w - 12 : 12, ujung = i ? kiri : kiri + d.w;
+      const kiri = i ? Math.min(W - d.w - 10, kananAlat + 28) : Math.max(10, kiriAlat - 28 - d.w), ujung = i ? kiri : kiri + d.w;
       d.n.style.left = kiri + 'px'; d.n.style.top = d.ty + 'px';
-      svg += `<path d="M${ujung} ${d.ty + d.h / 2}L${d.x} ${d.y}" stroke="#12264B" stroke-width="1.2" fill="none"/><circle cx="${d.x}" cy="${d.y}" r="3.5" fill="#12264B" stroke="#fff" stroke-width="1.5"/>`;
+      const garis = `M${ujung} ${d.ty + d.h / 2}L${d.x} ${d.y}`;
+      svg += `<path d="${garis}" stroke="#fff" stroke-width="3.5" opacity=".7"/><path d="${garis}" stroke="#12264B" stroke-width="1.3"/><circle cx="${d.x}" cy="${d.y}" r="4" fill="#E9B44C" stroke="#12264B" stroke-width="1.5"/>`;
     }
   });
   $('label').firstElementChild.innerHTML = svg;
@@ -243,10 +328,10 @@ let langkah = null;
 const lembut = (x) => x * x * (3 - 2 * x);
 function jalankanLangkah(l) {
   return new Promise((beres) => {
-    $('ket').textContent = l.ket;
+    $('ket').textContent = l.ket; if (l.nama) tandaiProses(l.nama);
     if (l.lcd) lcd(l.lcd);
     if (l.led) { tampil.led = l.led; $('ledH').className = l.led.hijau ? 'nyala' : ''; $('ledM').className = l.led.merah ? 'nyala' : ''; }
-    if (l.fokus && ikut) { if (sudut !== 'dalam') pilihSudut('dalam'); arahkan(FOKUS[l.fokus]); }
+    if (l.fokus && ikut) { if (sudut !== 'dalam') pilihSudut('dalam'); fokus = l.fokus; arahkan(FOKUS[fokus]); }
     tampil.alir = l.alir ?? null;
     const dari = {}; for (const k in l.set) dari[k] = tampil[k];
     langkah = { l, dari, t: 0, beres };
@@ -254,27 +339,44 @@ function jalankanLangkah(l) {
 }
 async function jalankan(daftarLangkah) {
   if (!daftarLangkah.length) return;
-  sibuk = true; kontrol();
-  for (const l of daftarLangkah) { await jalankanLangkah(l); if (l.acara) { tulisAcara(); } }
-  sibuk = false; $('awal').value = Math.round(m.tangki); angka(); kontrol();
+  const dariPanel = $('aksi').contains(document.activeElement);
+  const nama = daftarLangkah.filter((l) => l.nama).map((l) => l.nama);
+  $('proses').innerHTML = nama.map((n) => `<li>${n}</li>`).join('');
+  sibuk = true; $('petunjuk').hidden = true; kontrol();
+  for (const l of daftarLangkah) { await jalankanLangkah(l); if (l.acara) tulisAcara(); }
+  sibuk = false; $('maju').style.transform = ''; kontrol();
+  if (m.mode === 'SIAP' && ikut && !demo && fokus) pilihSudut(sudut);
+  // Tombol yang tadi ditekan sudah berganti; fokus keyboard dipindah ke langkah berikutnya.
+  if (dariPanel && !demo) [...$('aksi').querySelectorAll('button:enabled')].find((b) => b.offsetParent)?.focus({ preventScroll: true });
+}
+function tandaiProses(nama) {
+  let lewat = true;
+  for (const li of $('proses').children) { const kini = li.textContent === nama; if (kini) lewat = false; li.className = kini ? 'kini' : lewat ? 'lewat' : ''; }
 }
 function lcd([a, b]) { $('lcd').textContent = a.slice(0, 16).padEnd(16) + '\n' + b.slice(0, 16); A.tulisLcd(a, b); kotor = true; }
 
 function kontrol() {
-  const bebas = !sibuk && !demo;
-  for (const b of $('kartu').children) b.disabled = !bebas || m.mode !== 'SIAP';
-  const b = { tuang: m.mode === 'SETOR' && m.tabung === 0, kosong: m.mode === 'PETUGAS' && m.tangki + m.tolak > 0, selesai: m.tabung > 0 || m.mode === 'PETUGAS' };
-  for (const k in b) { $(k).disabled = !bebas || !b[k]; $(k).className = b[k] && !(k === 'selesai' && b.kosong) ? 'utama' : ''; }
-  $('awal').disabled = !bebas || m.mode !== 'SIAP';
-  $('liter').disabled = !bebas || m.tabung > 0; $('mutu').disabled = !bebas;
+  const bebas = !sibuk && !demo, angkut = m.mode === 'PETUGAS', adaIsi = tampil.tangki + tampil.tolak > 0; // dari tampilan, supaya panel tidak mendahului animasi
+  const p = angkut ? 'angkut' : m.mode === 'SETOR' ? (tampil.tabung > 0 ? 'mutu' : 'tuang') : sibuk && $('proses').children.length ? 'proses' : 'kartu';
+  for (const d of $('aksi').querySelectorAll('[data-p]')) d.hidden = d.dataset.p !== p;
+  for (const b of $('kartu').children) b.disabled = !bebas;
+  $('tuang').disabled = $('liter').disabled = $('mutu').disabled = !bebas;
+  $('kosong').disabled = !bebas || !adaIsi; $('kosong').className = adaIsi ? 'utama' : '';
+  $('selesai').hidden = p !== 'mutu' && !angkut; $('selesai').disabled = !bebas; $('selesai').className = angkut && adaIsi ? '' : 'utama';
+  $('awal').disabled = !bebas || m.mode !== 'SIAP'; $('awal').value = m.tangki; $('catatIsi').style.visibility = $('awal').disabled ? 'hidden' : '';
+  const kini = { kartu: 0, tuang: 1, mutu: 2, angkut: adaIsi ? 1 : 2, proses: 3 }[p];
+  $('tahap').innerHTML = (angkut ? ['Kartu', 'Kosongkan', 'Konfirmasi'] : ['Kartu', 'Tuang', 'Cek mutu'])
+    .map((n, i) => `<li class="${i < kini ? 'lewat' : i === kini ? 'kini' : ''}"${i === kini ? ' aria-current="step"' : ''}>${n}</li>`).join('');
   $('demo').textContent = demo ? 'Hentikan demo' : 'Putar demo lengkap';
   $('demo').disabled = !demo && (sibuk || m.mode !== 'SIAP');
 }
 const status = (p) => p < 50 ? ['Aman', '--hijau'] : p < 80 ? ['Waspada', '--kuning'] : ['Penuh', '--merah'];
 function tulisIsi() {
-  const p = (tampil.tangki / L.KAP.tangki) * 100, [s, w] = status(p);
-  $('isi').innerHTML = [['Tabung ukur', tampil.tabung, L.KAP.tabung, ''], [`Tangki utama, <span style="color:var(${w});font-weight:500">${s}</span>`, tampil.tangki, L.KAP.tangki, ` (${Math.round(p)}%)`], ['Wadah tolak', tampil.tolak, L.KAP.tolak, '']]
-    .map(([n, v, k, x]) => `<div><span>${n}</span><b>${L.koma(v, 1)} dari ${L.koma(k, 1)} L${x}</b><i><u style="width:${(v / k) * 100}%"></u></i></div>`).join('');
+  const p = (tampil.tangki / L.KAP.tangki) * 100, [s, w] = status(p), teks = (v, k) => `${L.koma(v, 1)} dari ${L.koma(k, 1)} L`;
+  $('tTabung').textContent = teks(tampil.tabung, L.KAP.tabung); $('bTabung').style.setProperty('--v', (tampil.tabung / L.KAP.tabung) * 100 + '%');
+  $('tTangki').textContent = `${teks(tampil.tangki, L.KAP.tangki)} (${Math.round(p)}%)`; $('awal').style.setProperty('--v', p + '%');
+  $('tTolak').textContent = teks(tampil.tolak, L.KAP.tolak); $('bTolak').style.setProperty('--v', (tampil.tolak / L.KAP.tolak) * 100 + '%');
+  $('sTangki').textContent = s; $('sTangki').style.cssText = `color:var(${w});font-weight:600`;
 }
 function tulisAcara() {
   $('acara').innerHTML = m.acara.slice(0, 6).map((e) => e.type === 'drain'
@@ -283,13 +385,20 @@ function tulisAcara() {
     || '<tr><td colspan="4">Belum ada. Tempelkan kartu pedagang atau putar demo.</td></tr>';
   const e = m.acara[0];
   if (e) e.ts ??= new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 19) + '+07:00';
-  $('json').textContent = e ? JSON.stringify(e, null, 2) : 'Belum ada kejadian.';
+  $('json').hidden = !e; $('json').textContent = e ? JSON.stringify(e, null, 2) : '';
 }
-function angka() { $('nLiter').textContent = L.koma(+$('liter').value, 1) + ' L'; $('nMutu').textContent = `${$('mutu').value}, ${L.kelas(+$('mutu').value)}`; $('nAwal').textContent = $('awal').value + ' L'; }
-for (const id of ['liter', 'mutu', 'awal']) $(id).addEventListener('input', angka);
+function angka() {
+  const l = +$('liter').value, q = +$('mutu').value;
+  $('nLiter').textContent = L.koma(l, 1) + ' L'; $('liter').style.setProperty('--v', ((l - 0.5) / 3) * 100 + '%');
+  $('tuang').textContent = `Tuang ${L.koma(l, 1)} L`;
+  $('catatLiter').textContent = l > L.KAP.tabung ? `Tabung hanya memuat ${L.koma(L.KAP.tabung, 1)} L. Sisanya meluap ke wadah tolak.` : `Tabung ukur memuat sampai ${L.koma(L.KAP.tabung, 1)} L.`;
+  $('nMutu').textContent = `${q}, ${L.kelas(q)}`;
+  $('catatMutu').textContent = q < L.MUTU_MIN ? `Di bawah ${L.MUTU_MIN}: minyak akan ditolak.` : `Mulai ${L.MUTU_MIN}: minyak akan diterima.`;
+}
+for (const id of ['liter', 'mutu']) $(id).addEventListener('input', angka);
 $('awal').addEventListener('input', () => { m.tangki = tampil.tangki = +$('awal').value; tulisIsi(); kotor = true; });
 
-$('kartu').onclick = (e) => { if (e.target.dataset.k) jalankan(L.tapKartu(m, e.target.dataset.k)); };
+$('kartu').onclick = (e) => { const b = e.target.closest('button'); if (b) jalankan(L.tapKartu(m, b.dataset.k)); };
 $('tuang').onclick = () => jalankan(L.tuang(m, +$('liter').value));
 $('kosong').onclick = () => jalankan(L.kosongkan(m));
 $('selesai').onclick = () => jalankan(L.selesai(m, +$('mutu').value));
@@ -305,7 +414,7 @@ $('demo').onclick = async () => {
   if (L.persen(m) >= L.BATAS_PENUH || m.tolak + 5 > L.KAP.tolak) tahap.unshift(() => L.tapKartu(m, 'petugas'), () => L.kosongkan(m), () => L.selesai(m));
   for (const f of tahap) { if (demo !== ini) break; await jalankan(f()); }
   if (demo === ini) { demo = 0; $('ket').textContent = 'Demo selesai. Silakan coba sendiri.'; }
-  if (ikut) arahkan(SUDUT[sudut]);
+  if (ikut) pilihSudut(sudut);
   kontrol();
 };
 
@@ -317,6 +426,7 @@ function putar() {
     for (const k in l.set) tampil[k] = dari[k] + (l.set[k] - dari[k]) * (l.alir ? x : lembut(x));
     tampil.kartu = l.kartu && x < 1 ? x : 0;
     if (l.set) tulisIsi();
+    $('maju').style.transform = `scaleX(${x})`;
     kotor = true;
     if (x === 1) { langkah = null; tampil.alir = null; beres(); }
   }
@@ -331,11 +441,11 @@ function putar() {
 function ukurLayar() {
   const W = panggung.clientWidth, H = panggung.clientHeight;
   render.setPixelRatio(Math.min(devicePixelRatio, 2)); render.setSize(W, H, false);
-  kamera.aspect = W / H; kamera.updateProjectionMatrix(); kotor = true;
+  kamera.aspect = W / H; kamera.setViewOffset(W, H, 0, (bawah() - atas()) / 2, W, H); kotor = true;
 }
 ukurLayar(); pilihSudut('dalam', true); lcd(['JELANTAHSYNC', 'Ready for RFID']); angka(); tulisIsi(); tulisAcara(); kontrol();
-const pengukur = new ResizeObserver(() => { ukurLayar(); if (!sibuk) arahkan(SUDUT[sudut], true); siapkanLabel(); }); pengukur.observe(panggung);
-document.fonts?.ready.then(() => { siapkanLabel(); kotor = true; });
+const pengukur = new ResizeObserver(() => { ukurLayar(); arahkan(fokus ? FOKUS[fokus] : SUDUT[sudut], true); }); pengukur.observe(panggung);
+document.fonts?.load('72px VT323').then(() => document.fonts.ready).then(() => { if (!sibuk) lcd(['JELANTAHSYNC', 'Ready for RFID']); siapkanLabel(); });
 render.setAnimationLoop(putar);
 </script>
 <script>
