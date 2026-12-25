@@ -19,7 +19,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 - **P0:** login & peran (admin, operator ber-scope SWK, collector); CRUD SWK/mesin/pedagang/kartu + kunci HMAC (tampil sekali, rotasi); API sinkronisasi batch idempoten + HMAC-SHA256 + deteksi seq gap + rate limit; pipeline deposit/drain/telemetri; poin server otoritatif + ledger + `POINT_MISMATCH`; anomali (WATER_REJECT_REPEAT, DEPOSIT_OUTLIER, DRAIN_NO_LEVEL_DROP, LEVEL_DROP_NO_DRAIN, DEVICE_OFFLINE, AUTH_FAIL, MANUAL_DRAIN); prediksi penuh + rencana angkut + pencocokan drain + konfirmasi manual; batch & rantai batch; peta 48 marker + filter data simulasi; detail mesin (grafik 7 hari, kalibrasi/perintah nonaktif "Menunggu integrasi perangkat fisik"); laporan bulanan; panel "Rekomendasi Hari Ini"; metrik SWK mingguan.
 - **P1:** audit log (`FR-03`), halaman Log Sync per mesin (`FR-27`), penukaran poin manual (`FR-53`), offtaker & penjualan batch (`FR-72`), ekspor CSV ber-whitelist dataset (`FR-91`).
-- **Belum (fase berikutnya):** hardware Wokwi/fisik (T-08), DSS kebijakan (placeholder "Tersedia setelah data pilot terkumpul"), pembaca kartu USB/NFC (input UID manual).
+- **Belum (fase berikutnya):** perangkat fisik, DSS kebijakan (placeholder "Tersedia setelah data pilot terkumpul"), pembaca kartu USB/NFC (input UID manual).
 
 ## Prasyarat
 
@@ -98,7 +98,7 @@ Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-repo
 | T-05 Prediksi | Waktu mencapai 70%: MAE 17,66 jam, median 4,58 jam (171 pasangan). Waktu penuh: MAE 24,50 jam, median 15,34 jam |
 | T-06 Hak akses | 45 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
 | T-07 Performa | Peta 48 marker 0,58–1,02 s (target ≤2 s); ingest 50 event median 332 ms, maks 432 ms (target ≤500 ms) |
-| T-08 Wokwi | Skip (perangkat keras, di luar cakupan) |
+| T-08 Wokwi | Lulus 26 Desember: setoran 1,8 kg dari Wokwi masuk ke server demo, +18 poin, mesin muncul di peta (`2026-12-26-T08.md`) |
 | T-09 DSS operasional | 100% cocok dengan query manual (4 keluaran) |
 
 ## Catatan data & kejujuran uji
