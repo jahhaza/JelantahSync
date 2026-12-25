@@ -132,6 +132,18 @@ it('logo menu mengalir, logo login diam', function () {
     expect(substr_count($html, 'class="logo-arus'))->toBe(2)->and($id[1])->toBe(array_unique($id[1]))->toContain('tetes-menu', 'tetes-atas');
 });
 
+it('halaman tidak menulis demo, simulasi, atau asumsi', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $this->seed(\Database\Seeders\DemoSeeder::class);
+    $this->actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail());
+    $id = fn (string $tabel) => \Illuminate\Support\Facades\DB::table($tabel)->min('id');
+    foreach (['dashboard', 'devices', 'devices/create', "devices/{$id('devices')}", "devices/{$id('devices')}/sync-log", 'anomalies', 'routes', "routes/{$id('routes')}", 'batches', "batches/{$id('batches')}", 'offtakers', 'swk', "swk/{$id('swk')}/edit", 'vendors', "vendors/{$id('vendors')}", 'cards', 'reports/monthly', 'metrics', 'recommendations', 'audit-logs'] as $url) {
+        // Yang dibaca pengguna saja: tanpa skrip, atribut, dan komentar.
+        $teks = strip_tags(preg_replace('~<(script|style)\b.*?</\1>~s', '', $this->get("/$url")->assertOk()->getContent()));
+        expect($teks)->not->toMatch('/\bdemo\b|simulasi|asumsi|dummy|placeholder|bukan hasil|\bPT .*contoh/i', $url);
+    }
+});
+
 it('konfirmasi memakai dialog bersama dengan akibat dan nama aksinya', function () {
     foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views')) as $file) {
         $html = $file->getContents();

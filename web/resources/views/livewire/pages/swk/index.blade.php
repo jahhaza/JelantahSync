@@ -34,7 +34,6 @@
                         <td data-label="{{ __('Kecamatan') }}">{{ $s->district ?? '-' }}</td>
                         <td class="num" data-label="{{ __('Lapak aktif') }}">{{ $s->active_stalls }}</td>
                         <td class="num cell-sembunyi" data-label="{{ __('Mesin') }}">{{ $s->devices_count }}</td>
-                        <td class="cell-baris" data-label="{{ __('Sumber data') }}">{{ $s->data_source ?? '-' }}</td>
                         @if ($admin)
                             <td class="cell-menu num">
                                 <x-row-menu id="menu-swk-{{ $s->id }}" :label="__('Aksi untuk').' '.$s->code">

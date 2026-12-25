@@ -59,9 +59,9 @@
         {{-- Sakelar hanya muncul kalau mesin nyata dan simulasi tercampur. --}}
         @if ($simulasi < count($rows) || ! $includeSimulation)
         @php($sebagian = $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin'))
-        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Data simulasi disembunyikan') }}" class="btn-secondary max-sm:gap-1 max-sm:px-2">
+        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Mesin virtual disembunyikan') }}" class="btn-secondary max-sm:gap-1 max-sm:px-2">
             <input type="checkbox" role="switch" wire:model.live="includeSimulation" id="include-simulation" class="saklar" />
-            SIMULASI
+            VIRTUAL
             <span class="sr-only" role="status">{{ $includeSimulation ? $sebagian : __('disembunyikan') }}</span>
         </label>
         @endif
@@ -94,8 +94,8 @@
                     <div class="panel max-w-sm p-6 text-center">
                         <p class="text-kuat">{{ __('Tidak ada mesin untuk ditampilkan') }}</p>
                         @if (! $includeSimulation)
-                            <p class="mt-1 text-sm text-slate-600">{{ __('Data simulasi sedang disembunyikan dan belum ada mesin dengan data fisik.') }}</p>
-                            <x-button variant="secondary" wire:click="$set('includeSimulation', true)" class="mt-4">{{ __('Tampilkan data simulasi') }}</x-button>
+                            <p class="mt-1 text-sm text-slate-600">{{ __('Mesin virtual sedang disembunyikan dan belum ada mesin fisik yang mengirim data.') }}</p>
+                            <x-button variant="secondary" wire:click="$set('includeSimulation', true)" class="mt-4">{{ __('Tampilkan mesin virtual') }}</x-button>
                         @else
                             <p class="mt-1 text-sm text-slate-600">{{ __('Mesin yang ditambahkan ke SWK akan muncul di sini.') }}</p>
                         @endif
@@ -240,7 +240,7 @@
                     const zIndexOffset = row.status === 'offline' ? 0 : Math.round(row.level_pct ?? 0) * 20;
                     const popup =
                         '<div class="text-kuat leading-snug">' + row.swk.name + '</div>' +
-                        '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', SIMULASI' : '') + '</div>' +
+                        '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', VIRTUAL' : '') + '</div>' +
                         baris(@js(__('Status')), label[row.status]) +
                         baris(@js(__('Isi')), row.baca.pct + ' (' + row.baca.liter + ')') +
                         baris(@js(__('Sync terakhir')), row.baca.sync) +

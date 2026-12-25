@@ -113,7 +113,7 @@ class DatabaseSeeder extends Seeder
         ]));
 
         Offtaker::create([
-            'name' => 'PT Bioenergi Contoh',
+            'name' => 'Offtaker Biodiesel',
             'price_per_l' => 6000,
         ]);
 

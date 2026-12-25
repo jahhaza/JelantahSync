@@ -88,7 +88,7 @@ it('laporan bulanan siap dibuka di Excel dan jumlahnya sama dengan total di laya
 
     $res = $this->get('/exports/monthly-report?month=2026-12')->assertOk();
     $isi = $res->streamedContent();
-    expect($res->headers->get('Content-Disposition'))->toContain('laporan-bulanan-2026-12-SIMULASI.csv')
+    expect($res->headers->get('Content-Disposition'))->toContain('laporan-bulanan-2026-12.csv')
         ->and(substr($isi, 0, 3))->toBe("\xEF\xBB\xBF");
 
     $baris = array_map(fn ($l) => str_getcsv($l, ';', '"', ''), explode("\n", trim(substr($isi, 3))));
@@ -107,13 +107,11 @@ it('laporan bulanan siap dibuka di Excel dan jumlahnya sama dengan total di laya
 
     $data->each(fn ($b) => expect($b[3])->toMatch('/^\d+(,\d+)?$/')->and($b[7])->toMatch('/^\d+$/'));
     $jenis = $data->pluck(9, 1);
-    expect($jenis[$devices[0]->swk->code])->toBe('SIMULASI')
+    expect($jenis[$devices[0]->swk->code])->toBe('VIRTUAL')
         ->and($jenis[$devices[3]->swk->code])->toBe('NYATA');
 
-    // Bulan tanpa data tidak diberi label simulasi.
-    expect($this->get('/exports/monthly-report?month=2020-01')->assertOk()->headers->get('Content-Disposition'))->toContain('laporan-bulanan-2020-01.csv');
     foreach (['deposits' => 'setoran-2026-12-20', 'swk-metrics' => 'metrik-swk-2026-12-20'] as $dataset => $nama) {
-        expect($this->get("/exports/{$dataset}")->headers->get('Content-Disposition'))->toContain($nama)->toContain('-SIMULASI.csv');
+        expect($this->get("/exports/{$dataset}")->headers->get('Content-Disposition'))->toContain($nama)->not->toContain('SIMULASI');
     }
 });
 

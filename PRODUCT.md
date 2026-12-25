@@ -60,7 +60,7 @@ Pendukung, bukan inti: prediksi waktu penuh dan rute teroptimasi, serta protokol
 
 1. **Keputusan dulu, data kemudian.** Setiap layar menjawab apa yang harus dilakukan sebelum menampilkan rinciannya.
 2. **Asal-usul harus bisa diperiksa.** Angka penting bisa ditelusuri sampai ke mesin, setoran, dan waktunya.
-3. **Jujur soal sumber data.** Perkiraan dan asumsi ditandai di layar. Data simulasi ditandai di database, ekspor CSV, laporan uji, dan proposal, tidak lagi di halaman (keputusan 26 Des 2026).
+3. **Jujur soal sumber data.** Perkiraan dan asumsi ditandai di layar. Data simulasi ditandai di database, ekspor CSV (kolom Jenis: VIRTUAL), laporan uji, dan proposal, tidak lagi di halaman (keputusan 26 Des 2026).
 4. **Tetap berguna saat sesuatu gagal.** Mesin offline, peta mati, atau layanan analitik mati tidak boleh menghentikan pekerjaan.
 5. **Layak di lapangan, bukan hanya di demo.** Petugas memakainya sambil bekerja.
 
