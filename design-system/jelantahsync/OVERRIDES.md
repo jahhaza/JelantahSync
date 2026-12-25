@@ -20,7 +20,7 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 
 | Kebutuhan | Komponen |
 |---|---|
-| Header halaman | `<x-page title subtitle simulasi>` dengan slot `stats` dan `actions`: bilah putih membulat, judul di kiri, angka di tengah, aksi di kanan |
+| Header halaman | `<x-page title subtitle>` dengan slot `stats` dan `actions`: bilah putih membulat, judul di kiri, angka di tengah, aksi di kanan |
 | Angka ringkasan di header | `<x-stats items label>`: kolom sama lebar, label di atas, garis tipis di antaranya, hanya angka utama yang berwarna |
 | Tab berjumlah | `<x-tabs items model active>`, `client` untuk tab tanpa permintaan ke server, `rata` untuk panel sempit (berbagi lebar penuh, tanpa scroll). Pilihan aktif berupa pil biru tua |
 | Tangki kecil di baris | `<x-tangki pct status>`, persennya tetap ditulis |
@@ -38,7 +38,7 @@ Halaman yang sudah dirombak wajib memakai komponen bersama. Halaman yang belum t
 - **Teks** (`web/tailwind.config.js`): label dan keterangan 14 px bobot 500 (`xs`, ukuran terkecil); isi dan tabel 15 px (`sm`); tombol, tab, dan nama 16 px bobot 600 (`kuat`); isi besar dan input di HP 16 px (`base`); judul panel 20 px (`lg`); judul halaman 28 px (`xl`, hanya `h1`); angka utama header 32 px (`2xl`, hanya `<x-stats>`). Barlow Semi Condensed hanya untuk judul dan angka besar, 20 px ke atas. Jangan memakai `font-semibold` di halaman: Barlow 600 di bawah 16 px kehilangan celah titik huruf i di layar skala 125%. Penekanan di tengah kalimat dan pilihan yang aktif memakai `font-medium`. Tanpa huruf kapital semua, kecuali SIMULASI.
 - **Jarak**: kelipatan 4 px: 4, 8, 12, 16, 24, 32, 48, 64.
 - **Istilah kondisi**: Aman, Waspada, Penuh, Offline. Jangan menyebut warnanya.
-- **SIMULASI**: satu penanda di header. Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, dan popup peta menulis SIMULASI pada mesin simulasi.
+- **SIMULASI**: tidak ditandai di header (keputusan 26 Des 2026). Kalau sumber mesin campuran, tabel memberi badge pada mesin yang sumbernya tidak umum, popup peta menulis SIMULASI pada mesin simulasi, dan dashboard menampilkan sakelar penyaring.
 - **Tabel**: bergulir bersama halaman, header menempel, angka rata kanan. Nilai yang sama untuk hampir semua baris tidak ditulis di tabel, hanya di detail.
 - **Lebar layar**: di bawah 1024px baris tabel menjadi kartu; menu samping menetap mulai 1280px (260px, atau 72px saat dilipat), di bawahnya menjadi laci.
 - **Dashboard**: peta memenuhi layar sampai bawah dengan tile diredupkan, panel mengambang berisi dua tab (Angkut, Anomali), maksimal 5 item; perkiraan jam penuh ditulis di baris Angkut. Angka utama di header adalah mesin yang perlu diangkut hari ini; Mesin penuh hanya ditulis kalau di atas 0, karena sudah ada di legenda. Penanda SIMULASI sekaligus saklar (`.saklar`, `role="switch"`) untuk menyertakan data simulasi, setinggi tombol.

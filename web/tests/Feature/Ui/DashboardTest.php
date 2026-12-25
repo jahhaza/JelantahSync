@@ -68,6 +68,7 @@ it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', fun
         ->test(\App\Livewire\Pages\Dashboard::class);
     $rowsOn = $livewireOn->instance()->swks();
     expect(count($rowsOn))->toBeGreaterThan(0);
+    $livewireOn->assertDontSee('include-simulation'); // semua mesin simulasi: tidak ada yang disaring
 
     // Tambahkan satu device fisik + telemetry event fisik (non-simulasi).
     $physical = Device::create([
@@ -101,7 +102,9 @@ it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', fun
 
     $livewireOff = Livewire::actingAs($user)
         ->test(\App\Livewire\Pages\Dashboard::class)
-        ->set('includeSimulation', false);
+        ->assertSee('include-simulation')
+        ->set('includeSimulation', false)
+        ->assertSee('include-simulation');
     $rowsOff = $livewireOff->instance()->swks();
 
     // Simulasi menyeluruh (seed) disembunyikan; hanya fisik yang tersisa.
@@ -116,7 +119,7 @@ it('filter simulasi menyembunyikan baris simulasi (berdasar device.source)', fun
     expect($summaryOff['offline'])->toBe(1);
 });
 
-it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana sesuai hak akses', function () {
+it('dashboard: angka angkut utama, tanpa label SIMULASI, dan tombol rencana sesuai hak akses', function () {
     $isi = fn (string $email) => preg_replace('/\s+/', ' ', strip_tags(preg_replace(['#<script.*?</script>#s', '/</'], ['', ' <'], actingAs(verifiedUser($email))->get('/dashboard')->assertOk()
         ->assertDontSee('Mesin merah')->assertDontSee('Segera penuh')->assertDontSee('Unduh CSV')->assertDontSee('Sertakan data simulasi')->getContent())));
 
@@ -124,7 +127,7 @@ it('dashboard: angka angkut utama, satu kontrol SIMULASI, dan tombol rencana ses
     $angkut = count(app(\App\Services\RecommendationService::class)->daily()['pickup_today']);
     expect($admin)->toContain('Perlu diangkut '.$angkut.' Terkumpul bulan ini')->not->toContain('Mesin penuh')->toContain('Unduh setoran')
         ->toContain('Lihat semua mesin')->toContain('Buat rencana angkut')
-        ->and(substr_count($admin, 'SIMULASI'))->toBe(1);
+        ->not->toContain('SIMULASI');
 
     // Mesin penuh hanya ditulis di header kalau ada.
     \App\Models\Device::query()->update(['last_seen_at' => now()]);

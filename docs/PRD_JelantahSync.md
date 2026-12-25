@@ -164,7 +164,7 @@ Format: **ID, prioritas, deskripsi**, lalu kriteria penerimaan (KP).
 - **FR-23 (P0)** Deteksi lompatan nomor urut (`seq` gap) per perangkat, dicatat sebagai anomali.
 - **FR-24 (P0)** Pipeline: autentikasi → adapter normalisasi → simpan event mentah (`device_events`) → handler domain (deposit, drain, telemetry) → cek anomali → ack.
 - **FR-25 (P0)** Endpoint konfigurasi: perangkat mengambil whitelist kartu, ambang batas, dan perintah tertunda.
-- **FR-26 (P0)** Setiap event menyimpan `source` dan `is_simulated`. Laporan dan dashboard punya filter "sertakan data simulasi".
+- **FR-26 (P0)** Setiap event menyimpan `source` dan `is_simulated`. Ekspor CSV mencantumkan jenis datanya. Filter "sertakan data simulasi" muncul di dashboard saat mesin nyata dan simulasi tercampur.
 - **FR-27 (P1)** Halaman "Log Sync" per perangkat: waktu terakhir sync, jumlah event diterima/duplikat/ditolak, panjang antrean yang dilaporkan.
 - KP: uji dengan [N] event dan koneksi diputus acak menghasilkan 0 hilang dan 0 duplikat; payload yang diubah satu byte ditolak.
 
@@ -182,7 +182,7 @@ Format: **ID, prioritas, deskripsi**, lalu kriteria penerimaan (KP).
 
 - **FR-40 (P0)** Grafik level tangki 7 hari (Chart.js), daftar setoran terbaru, riwayat pengangkutan.
 - **FR-41 (P0)** Prediksi waktu penuh dari layanan analitik, beserta keterangan "berdasarkan [n] data".
-- **FR-42 (P0)** Badge sumber: `SIMULASI`, `WOKWI`, `FISIK`, `VENDOR`.
+- **FR-42 (P0)** Badge sumber: `WOKWI`, `FISIK`, `VENDOR`. Mesin simulator tidak diberi badge (keputusan 26 Des 2026).
 - **FR-43 (P2) [HW-02]** Tab Kalibrasi: offset dan faktor skala load cell, tinggi tangki kosong, ambang sensor air. MVP: tab tampil dengan isi "Tersedia setelah node fisik terpasang".
 - **FR-44 (P2) [HW-03]** Tombol perintah ke mesin (kunci/buka sekat, minta sync, reboot). MVP: tombol nonaktif dengan tooltip, tetapi tabel `device_commands` dan endpoint sudah ada.
 

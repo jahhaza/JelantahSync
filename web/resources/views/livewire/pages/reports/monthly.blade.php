@@ -5,7 +5,7 @@
     $perSwk = $tab === '';
 @endphp
 <div data-gulir>
-<x-page polos :title="__('Laporan Bulanan')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+<x-page polos :title="__('Laporan Bulanan')">
     <x-slot name="actions">
         <x-button variant="secondary" :href="route('exports', ['dataset' => 'monthly-report', 'month' => $month])"><x-icon name="download" class="h-4 w-4" /><span class="max-sm:sr-only">{{ __('Unduh CSV') }}</span></x-button>
     </x-slot>

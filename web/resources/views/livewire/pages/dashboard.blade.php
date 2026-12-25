@@ -55,12 +55,15 @@
         ])" />
     </x-slot>
     <x-slot name="actions">
+        {{-- Sakelar hanya muncul kalau mesin nyata dan simulasi tercampur. --}}
+        @if ($simulasi < count($rows) || ! $includeSimulation)
         @php($sebagian = $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin'))
         <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Data simulasi disembunyikan') }}" class="btn-secondary max-sm:gap-1 max-sm:px-2">
             <input type="checkbox" role="switch" wire:model.live="includeSimulation" id="include-simulation" class="saklar" />
             SIMULASI
             <span class="sr-only" role="status">{{ $includeSimulation ? $sebagian : __('disembunyikan') }}</span>
         </label>
+        @endif
         {{-- Hanya ikon bila tempatnya kurang: di HP, di bawah 1366 px, atau di laptop saat ada angka kelima. --}}
         @php($ikon = 'max-sm:sr-only '.($stats['red'] ? 'xl:max-2xl:sr-only' : 'min-[1280px]:max-[1365px]:sr-only'))
         <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])" title="{{ __('Unduh setoran') }}"><x-icon name="download" class="h-4 w-4" /><span class="{{ $ikon }}">{{ __('Unduh setoran') }}</span></x-button>
@@ -166,7 +169,7 @@
     <script>
         (function () {
             const label = @js(__('label.device'));
-            // Semua mesin simulasi: cukup penanda di header. Campuran: popup menyebut sumbernya.
+            // Popup menyebut sumber hanya kalau mesin nyata dan simulasi tercampur.
             const campuran = @js($simulasi > 0 && $simulasi < count($rows));
             let map = null, layer = null, last = null, pas = false;
             const penanda = new Map();

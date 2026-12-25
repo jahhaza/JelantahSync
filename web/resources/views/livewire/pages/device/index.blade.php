@@ -1,6 +1,6 @@
 @php($admin = auth()->user()->isAdmin())
 <div>
-<x-page :title="__('Daftar Mesin')" :simulasi="$simulated ? $simulated.' '.__('dari').' '.$total.' '.__('mesin') : null">
+<x-page :title="__('Daftar Mesin')">
     <div data-masuk class="mb-4">
         <x-filters :placeholder="__('Cari kode mesin atau SWK')" :active="$kondisi !== '' || $search !== '' || $swk !== '' || $source !== '' || $lifecycle !== ''">
             @if ($admin)

@@ -5,10 +5,9 @@
     $planned = $stops->where('status', 'planned');
     $done = $stops->where('status', 'picked_up')->count();
     $next = $planned->first();
-    $simulasi = $stops->filter(fn ($stop) => in_array($stop->device?->source, ['simulator', 'wokwi'], true))->count();
 @endphp
 <div wire:poll.30s>
-<x-page :title="__('Rencana Angkut Hari Ini')" :subtitle="now(config('jelantahsync.timezone.display'))->translatedFormat('l, j F Y')" :simulasi="$simulasi ? $simulasi.' '.__('dari').' '.$stops->count().' '.__('titik') : null">
+<x-page :title="__('Rencana Angkut Hari Ini')" :subtitle="now(config('jelantahsync.timezone.display'))->translatedFormat('l, j F Y')">
     @if ($stops->isNotEmpty())
         <x-slot name="stats">
             <x-stats :label="__('Ringkasan rencana hari ini')" :items="[

@@ -13,14 +13,14 @@ beforeEach(function () {
     $this->seed(\Database\Seeders\DatabaseSeeder::class);
 });
 
-it('menampilkan detail mesin dengan chart dan badge sumber', function () {
+it('menampilkan detail mesin dengan chart, tanpa label simulasi', function () {
     $user = User::where('email', 'admin@jelantahsync.test')->first();
     $user->update(['email_verified_at' => now()]);
     $device = Device::first();
     actingAs($user)->get('/devices/' . $device->id)
         ->assertStatus(200)
         ->assertSee($device->code)
-        ->assertSee('SIMULASI')
+        ->assertDontSee('SIMULASI')
         ->assertSee('Isi tangki 7 hari terakhir');
 });
 
@@ -66,7 +66,7 @@ it('memberi badge sesuai sumber data', function () {
     $user->update(['email_verified_at' => now()]);
     $device = Device::first();
 
-    foreach (['simulator' => 'SIMULASI', 'wokwi' => 'WOKWI', 'physical' => 'FISIK', 'vendor' => 'VENDOR'] as $source => $badge) {
+    foreach (['wokwi' => 'WOKWI', 'physical' => 'FISIK', 'vendor' => 'VENDOR'] as $source => $badge) {
         $device->update(['source' => $source]);
         Livewire::actingAs($user)
             ->test(\App\Livewire\Pages\DeviceShow::class, ['device' => $device->id])

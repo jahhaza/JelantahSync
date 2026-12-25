@@ -2,7 +2,7 @@
     use App\Support\Format;
 @endphp
 <div>
-<x-page :title="__('Daftar Batch')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+<x-page :title="__('Daftar Batch')">
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan batch')" :items="[
             [__('Siap dibatch'), Format::liter($siap->liter, 0), true],

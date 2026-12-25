@@ -9,7 +9,7 @@
     ]);
 @endphp
 <div>
-<x-page :title="__('Daftar Anomali')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+<x-page :title="__('Daftar Anomali')">
     <div data-masuk class="mb-4">
         <x-filters :placeholder="__('Cari jenis, mesin, atau SWK')" :active="$filtered">
             <x-slot name="aksi">

@@ -2,7 +2,7 @@
     use App\Support\Format;
 @endphp
 <div data-gulir>
-<x-page :title="__('Metrik SWK')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+<x-page :title="__('Metrik SWK')">
     <div data-masuk class="mb-4">
         <x-filters :placeholder="__('Cari kode atau nama SWK')" :active="$search !== '' || $week !== ''">
             <x-slot name="aksi">

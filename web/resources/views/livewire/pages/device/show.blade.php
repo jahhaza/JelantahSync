@@ -2,10 +2,9 @@
     use App\Support\Format;
 
     $admin = auth()->user()->isAdmin();
-    $simulasi = in_array($device->source, ['simulator', 'wokwi'], true);
 @endphp
 <div>
-<x-page :title="$device->swk?->name ?? $device->code" :subtitle="$device->code.', '.$device->swk?->code" :simulasi="$simulasi ? __('data mesin ini') : null">
+<x-page :title="$device->swk?->name ?? $device->code" :subtitle="$device->code.', '.$device->swk?->code">
     <x-slot name="stats">
         <x-stats :label="__('Kondisi mesin')" :items="[
             [__('Prediksi penuh'), $state['penuh'], true],
@@ -50,7 +49,7 @@
             <div wire:key="tab-{{ $activeTab }}" class="muncul">
                 @if ($activeTab === 'detail')
                     <x-data-list class="py-2" :items="[
-                        __('Sumber data') => $this->sourceLabel(),
+                        ...($device->source === 'simulator' ? [] : [__('Sumber data') => $this->sourceLabel()]),
                         __('Protokol') => $device->protocol,
                         __('Status operasional') => __('label.lifecycle')[$device->status] ?? $device->status,
                         __('Volume saat ini') => $state['liter'].' '.__('dari').' '.Format::liter($device->tank_capacity_l, 0),

@@ -2,7 +2,7 @@
     use App\Support\Format;
 @endphp
 <div>
-<x-page :title="$vendor->code" :subtitle="$vendor->swk?->name.', '.$vendor->swk?->code" :simulasi="$simulasi ? __('termasuk setoran simulasi') : null">
+<x-page :title="$vendor->code" :subtitle="$vendor->swk?->name.', '.$vendor->swk?->code">
     <x-slot name="stats">
         <x-stats :label="__('Ringkasan pedagang')" :items="[[__('Saldo poin'), Format::angka($balance), true], [__('No. lapak'), $vendor->stall_no ?? '-', false]]" />
     </x-slot>
