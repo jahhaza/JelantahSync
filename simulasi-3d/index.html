@@ -27,17 +27,17 @@ button.utama:hover:not(:disabled),button[aria-pressed=true]:hover{background:#27
 :focus-visible{outline:3px solid #3863AB;outline-offset:2px}
 
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100svh - 64px);min-height:640px}
-#panggung{position:relative;background:radial-gradient(75% 65% at 50% 45%,#fff,#eceef0 65%,#dfe2e6);overflow:hidden}
+.kiri{position:relative;display:flex;flex-direction:column}
+#panggung{position:relative;flex:1;min-height:0;background:radial-gradient(75% 65% at 50% 45%,#fff,#eceef0 65%,#dfe2e6);overflow:hidden}
 #panggung canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-3px;cursor:grab}#panggung canvas:active{cursor:grabbing}
 #muat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--redup)}
-.bilah{position:absolute;inset:0 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px;pointer-events:none}
-.bilah>*,.saklar{display:flex;pointer-events:auto;background:#fff;border:1px solid var(--garis);border-radius:10px}
-#pandang{padding:3px}#pandang button{border:0;border-radius:7px;min-height:44px}
-.saklar{padding:0 6px}.saklar label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;cursor:pointer}
+.bilah{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--garis)}
+.bilah>*{display:flex}#pandang{gap:4px}#pandang button{border-color:transparent}
+.saklar label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--navy);cursor:pointer}
-#ket{position:absolute;inset:auto 0 0;display:grid;place-content:center;min-height:56px;padding:8px 20px;background:var(--navy);color:#fff;font-size:18px;font-weight:500;line-height:1.3;text-align:center;text-wrap:balance}
+#ket{display:grid;place-content:center;min-height:56px;padding:8px 20px;background:var(--navy);color:#fff;font-size:18px;font-weight:500;line-height:1.3;text-align:center;text-wrap:balance}
 #maju{position:absolute;left:0;bottom:56px;width:100%;height:4px;background:var(--emas);transform:scaleX(0);transform-origin:left}
-#petunjuk{position:absolute;left:16px;bottom:70px;color:var(--redup);font-size:14px;pointer-events:none}
+#petunjuk{position:absolute;left:16px;bottom:14px;color:var(--redup);font-size:14px;pointer-events:none}
 #label{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #label svg{position:absolute;inset:0;width:100%;height:100%}
 #label span{position:absolute;padding:3px 9px;border-radius:6px;background:#fff;font-size:15px;font-weight:500;line-height:1.3;white-space:nowrap;box-shadow:0 1px 3px rgb(18 38 75/.22)}
@@ -87,17 +87,23 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px 10px 0;border-b
 pre{margin:12px 0 0;padding:16px;border-radius:10px;background:var(--ink);color:#e8eefb;font-size:14px;line-height:1.5;overflow-x:auto}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:0 0 36px}dt{color:var(--redup);font-size:15px}dd{margin:2px 0 0;font-weight:500;line-height:1.4}
 ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:75ch}
-@media(max-width:1180px){header p,#petunjuk{display:none}}
+@media(min-width:1400px) and (min-height:880px){
+main{grid-template-columns:minmax(0,1fr) 440px}
+aside{gap:28px;padding:28px}.lcd{font-size:36px;padding:12px 16px}.led span,#tahap{font-size:16px}
+#aksi{gap:16px}#aksi h2{font-size:26px}#aksi>div,#kartu{gap:14px}#kartu button{min-height:78px;align-content:center;font-size:18px}#kartu small,#aksi p{font-size:16px}#aksi>button,#aksi>div>button{min-height:54px;font-size:18px}
+#proses li{min-height:36px;font-size:18px}.isi{gap:18px;padding-top:28px}.isi>div{gap:8px;font-size:17px}.isi p{font-size:15px}
+}
+@media(max-width:1180px){main{grid-template-columns:minmax(0,1fr) 340px}header p,#petunjuk{display:none}}
 @media(max-width:960px){
 main{display:block;height:auto;min-height:0}
-#panggung{position:sticky;top:0;z-index:1;height:60svh;min-height:420px}
+.kiri{position:sticky;top:0;z-index:1;height:62svh;min-height:440px}
 #petunjuk{display:none}
 aside{border-left:0;overflow:visible}#aksi{min-height:0}
 dl{grid-template-columns:repeat(2,minmax(0,1fr))}.catatan{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:560px){
 h1{font-size:23px}header{padding-inline:16px}.putar{width:100%;margin:0}#demo{flex:1}
-.bilah{padding:8px;gap:6px}.bilah>*{width:100%}#pandang button{flex:1;padding:8px 4px;font-size:15px}#panggung{height:48svh;min-height:380px}.saklar{justify-content:space-between}
+.bilah{padding:6px 8px}#pandang{width:100%}#pandang button{flex:1;padding:8px 4px;font-size:15px}.kiri{height:50svh;min-height:390px}.saklar{display:flex;justify-content:space-between}
 #label span{font-size:13px;padding:1px 6px}#ket{font-size:16px;padding-inline:14px}
 aside{padding:16px}.bawah>section{padding:28px 16px}dl{gap:18px 20px}
 }
@@ -112,13 +118,15 @@ aside{padding:16px}.bawah>section{padding:28px 16px}dl{gap:18px 20px}
   <div class="putar"><button id="cepat" aria-pressed="false">Kecepatan 2x</button><button id="demo" class="utama">Putar demo lengkap</button></div>
 </header>
 <main>
-  <div id="panggung">
-    <p id="muat">Memuat model 3D. Perlu koneksi internet saat pertama dibuka.</p>
-    <div id="label" aria-hidden="true"><svg></svg></div>
-    <p id="petunjuk">Geser untuk memutar. Ctrl + gulir untuk memperbesar.</p>
+  <div class="kiri">
     <div class="bilah">
       <div id="pandang" role="group" aria-label="Sudut pandang"></div>
       <div class="saklar" role="group" aria-label="Tampilan"><label><input type="checkbox" id="label1" checked>Label</label><label><input type="checkbox" id="ukuran1">Ukuran</label><label><input type="checkbox" id="ikut1" checked>Ikuti alur</label></div>
+    </div>
+    <div id="panggung">
+    <p id="muat">Memuat model 3D. Perlu koneksi internet saat pertama dibuka.</p>
+    <div id="label" aria-hidden="true"><svg></svg></div>
+    <p id="petunjuk">Geser untuk memutar. Ctrl + gulir untuk memperbesar.</p>
     </div>
     <p id="ket" role="status">Tempelkan kartu untuk mulai.</p><div id="maju"></div>
   </div>
@@ -242,7 +250,7 @@ const SUDUT = {
   dalam: { nama: 'Dalam', p: [-160, 122, 282], t: [0, 64, 0], potongan: true, label: ['kartu', 'lcd', 'corong', 'tabung', 'luapan', 'katup', 'talang', 'tangki', 'tolak'] },
   luar: { nama: 'Luar', p: [-170, 140, 278], t: [0, 64, 0], label: ['kartu', 'lcd', 'tombol', 'corong'] },
   ukur: { nama: 'Tabung', p: [-66, 74, 140], t: [-3, 55, 8], potongan: true, label: ['tabung', 'luapan', 'beban', 'katup', 'talang', 'tangki', 'tolak'] },
-  listrik: { nama: 'Listrik', p: [-30, 116, 98], t: [0, 108, -24], potongan: true, listrik: true, label: ['psu', 'mcb', 'relai', 'otak', 'aki'] },
+  listrik: { nama: 'Listrik', p: [-32, 118, 68], t: [-1, 107, -24], potongan: true, listrik: true, label: ['psu', 'mcb', 'jalur', 'relai', 'otak', 'aki'] },
 };
 // Saat alur berjalan, hanya bagian yang sedang bekerja yang diberi label.
 const FOKUS = {
@@ -251,9 +259,7 @@ const FOKUS = {
   tangki: { p: [-160, 116, 300], t: [17, 56, 30], label: ['tangki', 'tolak'] },
 };
 let sudut = 'dalam', fokus = null, ikut = true, label = true, ukuran = false, gerakKamera = null, kotor = true;
-// Ruang bebas di antara bilah atas dan keterangan bawah; model dipusatkan di sana.
-const atas = () => $('pandang').parentNode.offsetHeight, bawah = () => $('ket').offsetHeight + 4;
-const jauh = () => { const W = panggung.clientWidth, H = panggung.clientHeight; return Math.max(0.87 * H / (H - atas() - bawah()), 0.94 * H / W); };
+const jauh = () => Math.max(0.93, 0.94 * panggung.clientHeight / panggung.clientWidth);
 function arahkan({ p, t }, langsung) {
   siapkanLabel();
   const tuju = V(t), pos = V(p).sub(tuju).multiplyScalar(jauh()).add(tuju);
@@ -293,7 +299,7 @@ function siapkanLabel() {
 }
 const sudutAlat = [-31, 38].flatMap((x) => [0, 131].flatMap((y) => [-31, 32].map((z) => new THREE.Vector3(x, y, z))));
 function gambarLabel() {
-  const W = panggung.clientWidth, H = panggung.clientHeight, a = atas() + 8, z = H - bawah() - 10;
+  const W = panggung.clientWidth, H = panggung.clientHeight, a = 10, z = H - 14;
   const xs = sudutAlat.map((v) => ((v.clone().project(kamera).x + 1) / 2) * W), kiriAlat = Math.min(...xs), kananAlat = Math.max(...xs);
   const kolom = [[], []], jajar = []; let svg = '';
   for (const d of daftar) {
@@ -441,7 +447,7 @@ function putar() {
 function ukurLayar() {
   const W = panggung.clientWidth, H = panggung.clientHeight;
   render.setPixelRatio(Math.min(devicePixelRatio, 2)); render.setSize(W, H, false);
-  kamera.aspect = W / H; kamera.setViewOffset(W, H, 0, (bawah() - atas()) / 2, W, H); kotor = true;
+  kamera.aspect = W / H; kamera.updateProjectionMatrix(); kotor = true;
 }
 ukurLayar(); pilihSudut('dalam', true); lcd(['JELANTAHSYNC', 'Ready for RFID']); angka(); tulisIsi(); tulisAcara(); kontrol();
 const pengukur = new ResizeObserver(() => { ukurLayar(); arahkan(fokus ? FOKUS[fokus] : SUDUT[sudut], true); }); pengukur.observe(panggung);

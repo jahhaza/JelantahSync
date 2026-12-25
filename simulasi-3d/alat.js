@@ -170,14 +170,51 @@ export function bangunAlat() {
   const lampu = (x, warna) => { const m = cat('#7d858b', { roughness: 0.25, metalness: 0.4, emissive: warna, emissiveIntensity: 0 }); const l = pasang(new THREE.SphereGeometry(0.95, 24, 16), m, [x, -4, 0.8], papan); l.userData.warna = warna; return m; };
   const led = { hijau: lampu(6, '#22ff66'), merah: lampu(9, '#ff2a1a') }; lampu(12, '#ffffff').emissiveIntensity = 0.5;
 
-  // Panel listrik di belakang konsol
-  balok([0, 107.5, -26.6], 50, 38, 0.5, M.plat); balok([0, 88, -23.6], 54, 0.8, 8, M.biru);
-  balok([-15, 119, -24.5], 13, 9, 3.6, M.logam); balok([6, 120, -25.8], 18, 2.6, 0.6, M.logam); balok([18, 120, -23.8], 6, 7.6, 5, M.putih);
-  balok([4, 120, -24.6], 1.6, 4, 2.6, cat('#5cc04a')); balok([2, 111, -25], 42, 3.2, 2.6, M.putih);
-  balok([6, 101, -25.8], 2.8, 10.5, 1.1, M.hitam); balok([12, 103.5, -25.8], 5.6, 5.4, 0.6, cat('#5cc04a'));
-  for (let i = 0; i < 4; i++) balok([10 + i * 1.35, 103.2, -24.9], 1.2, 2, 1.5, cat('#2f5fe0'));
-  balok([0, 105, -25.8], 2.2, 2.2, 0.8, M.krem); balok([-3.4, 105, -25.8], 2.2, 2.4, 0.8, M.krem); balok([-1.8, 99.6, -25.8], 3.4, 3.2, 0.8, M.pcb);
-  for (const x of [-19.5, -12.5]) { balok([x, 93, -23.4], 6.4, 8.6, 5.4, M.hitam); balok([x, 97.5, -23.4], 6.4, 0.8, 5.4, M.rangka); }
+  // Panel listrik di belakang konsol, tata letak dari render CAD. Kabel tidak digambar karena tidak ada di CAD.
+  const listrikGrup = new THREE.Group(); alat.add(listrikGrup);
+  const D = -26.35;                                // muka pelat; k() menempelkan komponen di atasnya
+  const k = (x, y, z, l, t, d, bahan, r) => balok([x, y, D + z + d / 2], l, t, d, bahan, listrikGrup, r);
+  const sekrup = (x, y, z, r = 0.38, bahan = M.logam) => { const m = tabung([x, y, D + z], r, r, 0.3, bahan, listrikGrup, { sisi: 16 }); m.rotation.x = Math.PI / 2; return m; };
+  const B = { pelat: cat('#8f979f', { roughness: 0.5, metalness: 0.2 }), gelap: cat('#2b3036'), abu: cat('#5a616b'), papan: cat('#6fbf57'), relai: cat('#3f6fe8', { roughness: 0.4 }), tua: cat('#1d5b35'), aki: cat('#3a3f4c') };
+  k(0, 107.5, -0.5, 50, 38, 0.5, B.pelat);
+  for (const x of [-23.6, 23.6]) for (const y of [90.5, 125]) sekrup(x, y, 0.1, 0.5, M.putih);
+  // Catu daya: terminal sekrup di kiri, kisi udara di muka
+  k(-14.4, 118.6, 0, 11.4, 9.6, 3.8, M.logam); k(-21.2, 118.6, 0, 2.2, 9.6, 1.4, M.logam);
+  for (let i = 0; i < 7; i++) { k(-21.2, 122.4 - i * 1.27, 1.4, 1.7, 1, 0.3, B.abu); sekrup(-21.2, 122.4 - i * 1.27, 1.8); }
+  const kisi = document.createElement('canvas'); kisi.width = kisi.height = 256;
+  const ck = kisi.getContext('2d'); ck.fillStyle = '#c9ced3'; ck.fillRect(0, 0, 256, 256); ck.fillStyle = '#59616a';
+  for (let b = 0; b < 12; b++) for (let i = 0; i < 11; i++) { ck.beginPath(); for (let s = 0; s < 6; s++) ck.lineTo(14 + i * 23 + (b % 2) * 11 + 9 * Math.sin(s * Math.PI / 3), 14 + b * 20.5 + 9 * Math.cos(s * Math.PI / 3)); ck.fill(); }
+  const texKisi = new THREE.CanvasTexture(kisi); texKisi.colorSpace = THREE.SRGBColorSpace; texKisi.anisotropy = 8;
+  pasang(new THREE.PlaneGeometry(9.4, 8.6), cat('#fff', { map: texKisi }), [-13.6, 118.6, D + 3.83], listrikGrup, false);
+  // Rel, terminal hijau, dan pemutus arus
+  k(8.5, 119.6, 0, 19, 3.2, 0.3, M.putih); k(9, 119.6, 0.3, 15, 2.6, 0.5, M.plat);
+  for (const y of [118.4, 120.8]) k(9, y, 0.8, 15, 0.3, 0.3, M.logam);
+  for (let i = 0; i < 7; i++) k(2.8 + i * 1.9, 119.6, 0.8, 1, 0.5, 0.04, B.gelap);
+  k(9.6, 119.6, 0.8, 1.3, 4.4, 2.4, B.papan); for (const y of [118.4, 119.6, 120.8]) k(10.4, y, 1.4, 0.5, 0.7, 1.4, B.papan);
+  k(19, 119.6, 0.3, 6.2, 8.4, 4.2, M.putih, 0.15); k(19, 119.6, 4.5, 6.2, 4.6, 1.5, M.putih, 0.15); k(19, 119.8, 6, 3.6, 1, 0.8, B.abu, 0.15);
+  for (const x of [17, 19, 21]) for (const y of [116.4, 122.8]) sekrup(x, y, 4.55, 0.5, B.abu);
+  // Jalur kabel berlubang
+  k(1.5, 110.6, 0, 45, 3.8, 2.8, M.putih); for (let i = 0; i < 16; i++) k(-19.5 + i * 2.8, 110.6, 2.8, 1, 2.6, 0.04, B.abu);
+  // Papan-papan kecil
+  k(0.6, 104.8, 0.4, 2.6, 2.7, 0.2, M.krem); k(0.6, 104.6, 0.6, 1.5, 1.4, 0.2, M.logam); k(4, 105, 0.4, 2.2, 2.2, 0.2, M.krem); k(4.2, 104.9, 0.6, 0.9, 1.2, 0.3, B.gelap);
+  k(2.9, 99.4, 0.4, 3.8, 3.4, 0.2, M.pcb); for (const [x, y, l] of [[1.9, 98.6, 1.2], [3.4, 99.2, 1.1], [2.5, 100.3, 0.8]]) k(x, y, 0.6, l, 1.1, 0.6, M.tangki);
+  k(8, 100.8, 0.4, 2.8, 12, 0.3, B.gelap); k(8, 104.7, 0.7, 2.4, 3.2, 0.35, B.abu); k(8, 100.4, 0.7, 1.6, 1.8, 0.3, B.abu); k(8, 97, 0.7, 1.8, 2.8, 0.3, B.abu); k(9.4, 100.6, 0.6, 0.6, 0.9, 0.6, M.logam);
+  for (const y of [96.6, 98.6, 102.6, 105.4]) k(6.5, y, 0.5, 0.4, 0.8, 0.4, M.hitam);
+  // Relai 4 kanal
+  k(13.6, 102.8, 0.4, 5.8, 5.8, 0.25, B.papan);
+  for (let i = 0; i < 4; i++) { const x = 11.6 + i * 1.34; k(x, 102.6, 0.65, 1.22, 2.1, 1.7, B.relai, 0.08); k(x, 104.7, 0.65, 1.22, 1.2, 1.1, B.gelap); sekrup(x, 104.7, 1.8, 0.28); k(x, 100.8, 0.65, 0.5, 0.5, 0.4, B.gelap); }
+  k(19.6, 104.6, 0.4, 5, 2.8, 0.2, B.tua); k(18.6, 104.6, 0.6, 1.9, 2, 0.3, M.logam); k(21, 104.8, 0.6, 0.6, 0.8, 0.3, B.gelap);
+  for (const [x, y] of [[11, 94.2], [15.4, 94.6], [19.8, 95]]) { k(x, y, 0.4, 3.4, 2.4, 0.2, M.putih); k(x, y - 0.2, 0.6, 1.4, 1.4, 0.7, M.putih, 0.1); sekrup(x - 1, y, 0.8, 0.4, M.putih); const s = tabung([x + 1.6, y, D + 1], 0.35, 0.35, 1.4, M.putih, listrikGrup); s.rotation.z = Math.PI / 2; }
+  // Dua aki di dudukannya
+  k(-16, 89.3, 0.2, 18, 1.8, 6.4, M.rangka); k(-16, 97.6, 0, 18, 3, 0.3, M.rangka);
+  for (const x of [-20.2, -11.8]) { k(x, 93.6, 0.4, 7, 7.2, 5.8, B.aki, 0.15); k(x, 97.6, 0.3, 7.1, 1, 6, B.gelap, 0.15); k(x + 2.2, 98.4, 4.6, 0.9, 0.8, 0.8, B.abu); k(x - 2.2, 98.4, 4.6, 0.9, 0.8, 0.8, M.merah); }
+  k(-16, 93.8, 0.4, 1.9, 9, 6.1, M.rangka);
+  // Baki biru; bagian depannya bagian dari konsol, jadi hanya tampak saat konsol dibuka
+  balok([0, 88, -23.2], 54, 0.6, 7.2, M.biru, listrikGrup);
+  const baki = new THREE.Group(); alat.add(baki);
+  balok([0, 88, -13.3], 54, 0.6, 12.6, M.biru, baki); balok([0, 89.2, -7.1], 54, 3, 0.5, M.biru, baki); for (const x of [-26.8, 26.8]) balok([x, 89.2, -13.3], 0.5, 3, 12.6, M.biru, baki);
+  for (const x of [-23, 23]) { tabung([x, 88.9, -16], 1.5, 1.5, 1.2, B.abu, baki, { sisi: 6 }); tabung([x, 90, -16], 1.2, 1.3, 1.2, M.hitam, baki); }
+  const karet = pasang(new THREE.TorusGeometry(1.2, 0.45, 10, 32), M.hitam, [4, 88.4, -11], baki); karet.rotation.x = Math.PI / 2;
 
   // Kartu, jeriken, dan drum petugas: hanya muncul saat dipakai
   const kartu = balok([-8, 3, 3], 5.4, 3.4, 0.15, cat('#1E3F7A'), papan, 0.05); balok([-1.5, 0.6, 0.1], 1.4, 1, 0.05, cat('#E9B44C'), kartu); kartu.visible = false;
@@ -226,8 +263,9 @@ export function bangunAlat() {
     corong: [V(-6, 85, PZ + 5), 'Lubang tuang'], tabung: [V(6, 69, PZ + 6), 'Tabung ukur'],
     luapan: [V(-19, 60, 8), 'Pipa luapan'], beban: [V(-1.8, 57, -2), 'Load cell'], katup: [V(1.5, 51, PZ + 2.4), 'Katup listrik'],
     talang: [V(-3, 43.5, PZ + 3), 'Talang putar'], tangki: [V(18, 30, 24), 'Tangki utama'], tolak: [V(-20, 24, 24), 'Wadah tolak'],
-    sensor: [V(3, 41, -3), 'Sensor isi tangki'], psu: [V(-15, 119, -23), 'Catu daya'], mcb: [V(18, 120, -21), 'Pemutus arus'],
-    relai: [V(12, 103, -24), 'Relai 4 kanal'], otak: [V(6, 101, -25), 'Papan kendali'], aki: [V(-16, 94, -21), 'Aki cadangan'],
+    sensor: [V(3, 41, -3), 'Sensor isi tangki'], psu: [V(-18.6, 121, -22.5), 'Catu daya', 0], mcb: [V(21, 121, -20.4), 'Pemutus arus', 1],
+    jalur: [V(-20.5, 110.6, -23.5), 'Jalur kabel', 0],
+    relai: [V(16, 102.4, -24), 'Relai 4 kanal', 1], otak: [V(9, 98, -25.4), 'Papan kendali', 1], aki: [V(-22, 93, -20), 'Aki cadangan', 0],
   };
 
   const mat4 = new THREE.Matrix4();
@@ -272,7 +310,7 @@ export function bangunAlat() {
     kulit.tangki.color.copy(asli[0]); kulit.jingga.color.copy(asli[1]);
     if (potongan) { kulit.tangki.color.lerp(new THREE.Color('#fff'), 0.35); kulit.jingga.color.lerp(new THREE.Color('#fff'), 0.35); }
     tembus(kulit.tangki, potongan ? 0.2 : 1); tembus(kulit.jingga, potongan ? 0.24 : 1); tembus(kerucutMat, potongan ? 0.45 : 1);
-    konsol.visible = !listrik;
+    konsol.visible = !listrik; baki.visible = !!listrik; listrikGrup.visible = !!potongan;
   }
 
   return { alat, titik, garis, ukur, perbarui, tulisLcd, lihat };

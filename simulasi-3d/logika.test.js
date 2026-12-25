@@ -73,7 +73,6 @@ test('teks LCD muat di layar 16 karakter', () => {
     semua.push(...L.tapKartu(m, 'asing'), ...L.tapKartu(m, 'pedagang'), ...L.tuang(m, 2), ...L.selesai(m, q),
       ...L.tapKartu(m, 'petugas'), ...L.selesai(m), ...L.kosongkan(m), ...L.selesai(m));
   }
-  // sketch.ino memotong di 16; "Tank still filled" memang 17 huruf di sana.
   const panjang = new Set(semua.flatMap((l) => l.lcd ?? []).filter((s) => s.length > 16));
-  assert.deepEqual([...panjang], ['Tank still filled']);
+  assert.deepEqual([...panjang], []);
 });

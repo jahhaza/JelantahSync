@@ -125,7 +125,7 @@ export function kosongkan(m) {
 function selesaiAngkut(m) {
   if (persen(m) > BATAS_KOSONG)
     return [{ ms: 2000, ket: `Tangki masih ${Math.round(persen(m))}%. Pengangkutan belum bisa dicatat.`,
-      lcd: ['NOT VERIFIED', 'Tank still filled'], led: { hijau: false, merah: true }, fokus: 'tangki' },
+      lcd: ['NOT VERIFIED', 'Tank not empty'], led: { hijau: false, merah: true }, fokus: 'tangki' },
     { ms: 300, ket: 'Kosongkan tangki dulu, lalu tekan tombol selesai.', lcd: ['COLLECTOR MODE', 'Empty tank'], led: MATI }];
   m.mode = 'SIAP';
   const acara = catat(m, { type: 'drain', card_uid: '11223344', level_before_cm: m.awalAngkut, level_after_cm: jarak(m), button_pressed: true });
