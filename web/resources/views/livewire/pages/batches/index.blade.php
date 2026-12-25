@@ -35,10 +35,10 @@
                 @foreach ($rows as $r)
                     <tr class="baris" wire:key="batch-{{ $r['id'] }}">
                         <x-cell-title :title="$r['urut']['kode']" :href="route('batches.show', $r['id'])" />
-                        <td class="num" data-label="{{ __('Dibuat') }}">{{ $r['dibuat'] }}</td>
+                        <td class="num cell-kode" data-label="{{ __('Dibuat') }}">{{ $r['dibuat'] }}</td>
                         <td class="num" data-label="{{ __('Volume') }}">{{ Format::liter($r['urut']['volume']) }}</td>
                         <td class="num" data-label="{{ __('Pengangkutan') }}">{{ $r['urut']['angkut'] }}</td>
-                        <td data-label="{{ __('Status') }}">{{ $r['urut']['status'] }}</td>
+                        <td class="cell-baris" data-label="{{ __('Status') }}">{{ $r['urut']['status'] }}</td>
                         <td class="cell-menu num">
                             <x-row-menu id="menu-batch-{{ $r['id'] }}" :label="__('Aksi untuk').' '.$r['urut']['kode']">
                                 <a href="{{ route('batches.show', $r['id']) }}" wire:navigate class="menu-item"><x-icon name="next" class="h-4 w-4" />{{ __('Lihat detail') }}</a>

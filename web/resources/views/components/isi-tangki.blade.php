@@ -14,5 +14,5 @@
         @endif
     </span>
     <strong class="w-10 text-right text-kuat">{{ \App\Support\Format::persen($pct) }}</strong>
-    @if ($liter !== null)<span class="w-14 whitespace-nowrap text-right text-slate-600">{{ $liter }}</span>@endif
+    @if ($liter !== null)<span class="whitespace-nowrap lg:w-14 text-right text-slate-600">{{ $liter }}</span>@endif
 </span>

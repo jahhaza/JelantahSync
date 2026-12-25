@@ -37,7 +37,7 @@
     html:not(.siap) [data-masuk] { opacity: 0; animation: tampil 1ms 800ms forwards; }
 }
 
-/* Gelombang logo di menu: geser satu periode, yaitu separuh lebar gambarnya. Dimatikan dengan membuang atribut arus pada <x-application-logo> di navigation.blade.php. */
+/* Gelombang logo di menu dan bilah atas: geser satu periode, yaitu separuh lebar gambarnya. Dimatikan dengan membuang atribut arus pada <x-application-logo> di navigation.blade.php. */
 @keyframes arus { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: no-preference) {
     .logo-arus { animation: arus 4s linear infinite; }
@@ -241,20 +241,26 @@
 /* Bilah kemajuan pindah halaman bawaan Livewire. */
 #nprogress .bar { background: theme('colors.navy.600') !important; }
 
-/* Di bawah lg tiap baris menjadi kartu, label diambil dari data-label. */
+/* Di bawah lg tiap baris menjadi satu blok isi berpemisah garis, label diambil dari data-label. */
 @media (max-width: 1023px) {
     .data-table { display: block; }
-    .data-table tbody { @apply block space-y-3 bg-slate-100 p-3; }
+    .data-table tbody { @apply block divide-y divide-slate-200; }
     .data-table thead { display: none; }
-    .data-table tbody tr { @apply relative grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-slate-200 bg-white p-4; }
+    .data-table tbody tr { @apply relative grid grid-cols-2 gap-x-4 gap-y-2 p-4; }
     .data-table td, .data-table .num, .data-table td:first-child, .data-table td:last-child { @apply block h-auto border-0 p-0 text-left; }
     .data-table td[data-label]::before { content: attr(data-label); @apply block text-xs text-slate-600; }
-    .data-table .cell-title { @apply col-span-2 pr-12; }
+    .data-table .cell-title { @apply col-span-2 pr-12; order: -2; }
+    /* cell-kode: keterangan judul, tepat di bawahnya. cell-polos: nilai yang jelas tanpa label. cell-sembunyi: hanya di laptop, isinya ada di halaman rincian. */
+    .data-table .cell-kode { @apply col-span-2 -mt-2 text-slate-600; order: -1; }
+    .data-table td:is(.cell-kode, .cell-polos)::before, .data-table td.cell-sembunyi { display: none; }
+    /* Label dan nilai sebaris. */
+    .data-table .cell-baris { @apply col-span-2; }
+    .data-table .cell-baris[data-label]::before { @apply mr-2 inline; }
     .data-table .cell-wide { @apply col-span-2; }
     .data-table .cell-menu { @apply absolute right-1 top-2; }
-    /* Rincian menyambung ke kartu di atasnya. */
-    .data-table tbody .baris-buka[data-terbuka] { @apply rounded-b-none border-b-0 bg-navy-50; }
-    .data-table tbody .baris-rincian { @apply !mt-0 rounded-t-none border-t-0 bg-navy-50 pt-0; }
+    /* Rincian menyambung ke baris di atasnya. */
+    .data-table tbody .baris-rincian { @apply border-t-0 pt-0; }
+    .saring:not([data-buka], [data-aktif]) { display: none; }
 }
 
 /* Leaflet memuat CSS-nya sendiri setelah file ini, jadi dipakai selector id. */

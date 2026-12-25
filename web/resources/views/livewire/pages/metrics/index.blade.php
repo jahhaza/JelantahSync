@@ -27,8 +27,8 @@
                 @foreach ($rows as $row)
                     <tr data-muncul class="baris" wire:key="metrik-{{ $row['swk_code'] }}-{{ $row['week'] }}">
                         <x-cell-title :title="$row['swk_name']" />
-                        <td data-label="{{ __('Kode SWK') }}">{{ $row['swk_code'] }}</td>
-                        <td class="num" data-label="{{ __('Minggu') }}">{{ $weeks[$row['week']] }}</td>
+                        <td class="cell-kode" data-label="{{ __('Kode SWK') }}">{{ $row['swk_code'] }}</td>
+                        <td class="num cell-baris" data-label="{{ __('Minggu') }}">{{ $weeks[$row['week']] }}</td>
                         <td class="num text-kuat" data-label="{{ __('Terkumpul') }}">{{ Format::liter($row['urut']['liter']) }}</td>
                         <td class="num" data-label="{{ __('Pedagang aktif') }}">{{ Format::angka($row['urut']['pedagang']) }}</td>
                         <td class="num" data-label="{{ __('Setoran ditolak') }}">{{ Format::persen($row['urut']['ditolak'], 1) }}</td>

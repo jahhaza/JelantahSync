@@ -90,7 +90,7 @@ new class extends Component
             <x-icon name="menu" class="h-6 w-6" />
         </button>
         <a href="{{ route('dashboard') }}" wire:navigate class="flex min-h-[44px] items-center">
-            <x-application-logo id="atas" class="h-8 w-auto" />
+            <x-application-logo id="atas" arus class="h-8 w-auto" />
         </a>
     </div>
 
