@@ -27,6 +27,15 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 - Node.js 22.12+ (build Vite/Tailwind).
 - Python 3.11+ untuk `analytics/` dan `simulator/` (venv terpisah).
 
+## Simulasi alat 3D
+
+`simulasi-3d/` menampilkan cara kerja mesin di browser: setoran diterima, ditolak, meluap, dan pengangkutan. Bentuknya dari render CAD tim, ukurannya masih asumsi. Halaman ini berdiri sendiri dan tidak mengirim data ke server, jadi bukan bukti uji T-08.
+
+```bash
+python -m http.server 8130 --directory simulasi-3d   # buka http://127.0.0.1:8130, perlu internet untuk Three.js
+node --test simulasi-3d/logika.test.js
+```
+
 ## Menjalankan
 
 Untuk server, ikuti `docs/deploy.md`. Langkah di bawah ini untuk laptop pengembang.

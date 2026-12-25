@@ -1,0 +1,79 @@
+// Jalankan: node --test simulasi-3d/logika.test.js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as L from './logika.js';
+
+const setor = (m, liter, mutu) => { L.tapKartu(m, 'pedagang'); L.tuang(m, liter); return L.selesai(m, mutu); };
+const total = (m) => +(m.tangki + m.tolak + m.tabung).toFixed(2);
+
+test('ambang mutu dan poin sama dengan sketch.ino', () => {
+  assert.deepEqual([70, 71, 80, 81, 90, 91].map((q) => L.kelas(q).faktor), [0, 0.8, 0.8, 1, 1, 1.2]);
+  assert.equal(L.poinAlat(2000, 85), 20);
+  assert.equal(L.poinAlat(2300, 100), 27);
+});
+
+test('setoran diterima masuk tangki, ditolak masuk wadah tolak', () => {
+  const m = L.mesinBaru(12, 2);
+  setor(m, 2, 85);
+  assert.deepEqual([m.tangki, m.tolak, m.tabung, m.mode], [14, 2, 0, 'SIAP']);
+  setor(m, 1, 70);
+  assert.deepEqual([m.tangki, m.tolak], [14, 3]);
+  assert.deepEqual(m.acara.map((e) => [e.seq, e.accepted, e.device_points]), [[1025, false, 0], [1024, true, 20]]);
+  assert.ok(m.acara[1].level_after_cm < m.acara[1].level_before_cm);
+});
+
+test('luapan masuk wadah tolak dan tidak ada minyak yang hilang', () => {
+  const m = L.mesinBaru(10, 1);
+  setor(m, 3.5, 95);
+  assert.equal(m.tangki, 12.7);
+  assert.equal(total(m), 14.5);
+  assert.equal(m.acara[0].volume_ml, 2700);
+});
+
+test('tangki 90% atau wadah tolak penuh menahan setoran', () => {
+  for (const m of [L.mesinBaru(36, 0), L.mesinBaru(10, 11)]) {
+    L.tapKartu(m, 'pedagang');
+    assert.equal(m.mode, 'SIAP');
+    assert.deepEqual(L.tuang(m, 2), []);
+  }
+});
+
+test('tangki dan wadah tolak tidak pernah melebihi kapasitas', () => {
+  for (const mutu of [50, 95]) {
+    const m = L.mesinBaru(0, 0);
+    for (let i = 0; i < 60; i++) {
+      setor(m, 3.5, mutu);
+      assert.ok(m.tangki <= L.KAP.tangki && m.tolak <= L.KAP.tolak, `${m.tangki}/${m.tolak}`);
+    }
+  }
+});
+
+test('pengangkutan baru tercatat setelah tangki kosong', () => {
+  const m = L.mesinBaru(30, 3);
+  L.tapKartu(m, 'petugas');
+  L.selesai(m);
+  assert.equal(m.mode, 'PETUGAS');
+  assert.equal(m.acara.length, 0);
+  L.kosongkan(m); L.selesai(m);
+  assert.equal(m.mode, 'SIAP');
+  assert.equal(m.acara[0].type, 'drain');
+  assert.ok(m.acara[0].level_after_cm > m.acara[0].level_before_cm);
+});
+
+test('urutan salah dan kartu asing tidak mengubah apa pun', () => {
+  const m = L.mesinBaru();
+  L.tapKartu(m, 'asing'); L.tuang(m, 2); L.selesai(m, 90); L.kosongkan(m);
+  assert.deepEqual(m, L.mesinBaru());
+});
+
+test('teks LCD muat di layar 16 karakter', () => {
+  const semua = [];
+  for (const [t, r, q] of [[12, 2, 85], [12, 2, 50], [36, 0, 90], [5, 12, 90]]) {
+    const m = L.mesinBaru(t, r);
+    semua.push(...L.tapKartu(m, 'asing'), ...L.tapKartu(m, 'pedagang'), ...L.tuang(m, 2), ...L.selesai(m, q),
+      ...L.tapKartu(m, 'petugas'), ...L.selesai(m), ...L.kosongkan(m), ...L.selesai(m));
+  }
+  // sketch.ino memotong di 16; "Tank still filled" memang 17 huruf di sana.
+  const panjang = new Set(semua.flatMap((l) => l.lcd ?? []).filter((s) => s.length > 16));
+  assert.deepEqual([...panjang], ['Tank still filled']);
+});

@@ -1,0 +1,267 @@
+// Model 3D alat RVM, disusun ulang dari 9 render CAD. Satuan cm: x kanan, y atas, z depan (sisi pengguna).
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { UKURAN, KAP } from './logika.js';
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const cat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...o });
+const PZ = 13.3;                                  // sumbu tabung, corong, dan katup
+const T = { x: 7, y: 10, z: 0.5, ...UKURAN.tangki };   // tangki utama
+const R = { x: -20, y: 10, z: 0.5, p: 12, d: 46, t: 21.5 }; // wadah tolak
+const TB = { r: 8.7, dasar: 62.5, kerucut: 0.66 };       // tabung ukur
+
+export function bangunAlat() {
+  const alat = new THREE.Group();
+  const M = {
+    hijau: cat('#2f8a57'), putih: cat('#eceeec'), biru: cat('#5d89ad'), rangka: cat('#4a5768', { roughness: 0.5, metalness: 0.1 }),
+    logam: cat('#c3c9ce', { roughness: 0.38, metalness: 0.3 }), plat: cat('#a3abb1', { roughness: 0.5, metalness: 0.2 }),
+    hitam: cat('#1c2126', { roughness: 0.6 }), tangki: cat('#1f8f70', { roughness: 0.4 }), jingga: cat('#d9714f', { roughness: 0.45 }),
+    katup: cat('#3d97d9', { roughness: 0.35 }), saring: cat('#c79a45', { metalness: 0.2, roughness: 0.4 }),
+    kaca: cat('#dfeff5', { transparent: true, opacity: 0.22, roughness: 0.08, depthWrite: false, side: THREE.DoubleSide }),
+    minyak: cat('#e39a12', { roughness: 0.18, emissive: '#8a4c00', emissiveIntensity: 0.25 }),
+    merah: cat('#d92d20', { roughness: 0.35 }), pcb: cat('#1f7a43'), krem: cat('#e8c9a0'),
+  };
+  // Bagian yang jadi tembus pandang di mode potongan punya bahan sendiri.
+  const kulit = { samping: M.hijau.clone(), pintu: M.putih.clone(), tangki: M.tangki.clone(), jingga: M.jingga.clone(), konsol: M.biru.clone(), belakang: M.putih.clone() };
+
+  const pasang = (geo, bahan, p = [0, 0, 0], induk = alat, bayang = true) => {
+    const m = new THREE.Mesh(geo, bahan);
+    m.position.set(...p);
+    m.castShadow = bayang; m.receiveShadow = true;
+    induk.add(m);
+    return m;
+  };
+  const balok = (p, l, t, d, bahan, induk, r) =>
+    pasang(r ? new RoundedBoxGeometry(l, t, d, 4, r) : new THREE.BoxGeometry(l, t, d), bahan, p, induk);
+  const tabung = (p, r1, r2, t, bahan, induk, o = {}) =>
+    pasang(new THREE.CylinderGeometry(r1, r2, t, o.sisi ?? 48, 1, !!o.buka), bahan, p, induk);
+  const batang = (a, b, r, bahan, induk) => {
+    const m = tabung([0, 0, 0], r, r, a.distanceTo(b), bahan, induk, { sisi: 20 });
+    m.position.copy(a).lerp(b, 0.5);
+    m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+    return m;
+  };
+  const pipa = (titik, r, bahan, induk) => pasang(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(titik, false, 'centripetal'), 40, r, 20), bahan, [0, 0, 0], induk);
+
+  // Rangka baja
+  const tiang = 2.8;
+  for (const x of [-28.6, 28.6]) {
+    balok([x, 68.3, -28.6], tiang, 123.4, tiang, M.rangka);
+    balok([x, 68.3, -6.1], tiang, 123.4, tiang, M.rangka);
+    balok([x, 45.3, 28.6], tiang, 77.4, tiang, M.rangka);
+    for (const y of [8, 41.7, 83]) balok([x, y, 0], tiang, tiang, 57, M.rangka);
+    balok([x, 128.6, -17.3], tiang, tiang, 22, M.rangka);
+  }
+  for (const [y, z] of [[8, 28.6], [8, -28.6], [83, 28.6], [83, -28.6], [54, -6.1], [128.6, -28.6], [128.6, -6.1]]) balok([0, y, z], 57, tiang, tiang, M.rangka);
+  for (const z of [PZ - 7, PZ + 7]) balok([0, 43.2, z], 57, 0.8, 1.6, M.rangka);
+  for (const x of [-26, 26]) for (const z of [-26, 26]) {
+    tabung([x, 4.2, z], 0.7, 0.7, 5.5, M.hitam); tabung([x, 1, z], 2.4, 2.6, 2, M.hitam);
+  }
+
+  // Panel samping berbentuk L, panel belakang, atap
+  const sisi = new THREE.Shape([[-30, 6.6], [30, 6.6], [30, 84.5], [-4.7, 84.5], [-4.7, 130], [-30, 130]].map((p) => new THREE.Vector2(...p)));
+  const gSisi = new THREE.ExtrudeGeometry(sisi, { depth: 0.4, bevelEnabled: false }).rotateY(-Math.PI / 2);
+  const kiri = pasang(gSisi, kulit.samping, [-30, 0, 0]);
+  pasang(gSisi, M.hijau, [30.4, 0, 0]);
+  const belakang = new THREE.Group(); alat.add(belakang);
+  balok([0, 68.3, -30.3], 59, 123, 0.5, kulit.belakang, belakang);
+  for (let i = 0; i < 6; i++) balok([0, 98 + i * 2, -30.8], 20, 0.7, 0.8, M.logam, belakang);
+  balok([0, 130.5, -13.9], 61.6, 0.8, 34.4, M.biru); balok([0, 127.7, 3], 61.6, 4.8, 0.6, M.biru);
+  // Tombol darurat
+  const darurat = tabung([-31.6, 113, -15], 1.2, 1.2, 2.6, M.merah); darurat.rotation.z = Math.PI / 2;
+  const kepala = tabung([-33.4, 113, -15], 2.6, 2.6, 1.6, M.merah); kepala.rotation.z = Math.PI / 2;
+
+  // Meja dengan lubang tuang
+  const meja = new THREE.Shape([[-30, -30], [30, -30], [30, 4.7], [-30, 4.7]].map((p) => new THREE.Vector2(...p)));
+  meja.holes.push(new THREE.Path().absarc(0, -PZ, 10, 0, Math.PI * 2));
+  pasang(new THREE.ExtrudeGeometry(meja, { depth: 0.8, bevelEnabled: false, curveSegments: 48 }).rotateX(-Math.PI / 2), M.plat, [0, 84.6, 0]);
+  const cincin = pasang(new THREE.TorusGeometry(10.4, 0.7, 14, 64), M.logam, [0, 85.5, PZ]); cincin.rotation.x = Math.PI / 2;
+  pasang(new THREE.LatheGeometry([[8.2, 5], [8.2, 0], [0, 0]].map((p) => new THREE.Vector2(...p)), 48), Object.assign(M.saring, { side: THREE.DoubleSide }), [0, 80.4, PZ]);
+  pasang(new THREE.LatheGeometry([[10.2, 85], [10, 80], [2.4, 76.5], [2.4, 74]].map((p) => new THREE.Vector2(...p)), 48), Object.assign(M.logam.clone(), { side: THREE.DoubleSide }), [0, 0, PZ]);
+  // Rak jeriken di depan
+  for (let i = 0; i < 7; i++) balok([0, 82, 32.2 + i * 1.6], 25, 0.7, 0.9, M.hitam);
+  for (const x of [-10, 10]) balok([x, 80.4, 35.5], 0.6, 2.6, 8, M.logam);
+
+  // Tutup berengsel
+  const tutup = new THREE.Group(); tutup.position.set(0, 86.3, PZ - 12); alat.add(tutup);
+  tabung([0, 0.3, 12], 11.4, 11.4, 0.8, M.logam, tutup);
+  tabung([0, -0.3, 12], 10.6, 10.6, 0.5, M.hitam, tutup);
+  batang(V(-3.5, 2, 21), V(3.5, 2, 21), 0.4, M.logam, tutup);
+  for (const x of [-3.5, 3.5]) batang(V(x, 0.5, 21), V(x, 2.1, 21), 0.4, M.logam, tutup);
+
+  // Pintu servis, engsel di kanan
+  const pintu = new THREE.Group(); pintu.position.set(27.4, 0, 30.4); alat.add(pintu);
+  const daun = new THREE.Shape([[-54, 9.6], [0, 9.6], [0, 75.6], [-54, 75.6]].map((p) => new THREE.Vector2(...p)));
+  daun.holes.push(new THREE.Path([[-38, 51.5], [-16, 51.5], [-16, 73], [-38, 73]].map((p) => new THREE.Vector2(...p))));
+  pasang(new THREE.ExtrudeGeometry(daun, { depth: 0.6, bevelEnabled: false }), kulit.pintu, [0, 0, 0], pintu);
+  pasang(new THREE.PlaneGeometry(22, 21.5), M.kaca, [-27, 62.2, 0.3], pintu, false);
+  const gagang = new THREE.Group(); pintu.add(gagang);
+  balok([-50.5, 43, 1.2], 2, 6.5, 1, M.hitam, gagang); balok([-49, 43, 2.2], 5, 1.1, 1, M.hitam, gagang);
+  for (const y of [20, 69]) balok([0.3, y, 0.8], 2, 5.5, 1.4, M.logam, pintu);
+  balok([0, 80.4, 30.3], 59, 8.4, 0.5, M.putih);
+  balok([-28.6, 41.2, 30.2], 3, 69.2, 0.5, kulit.samping); balok([28.8, 41.2, 30.2], 2.6, 69.2, 0.5, M.hijau);
+
+  // Tabung ukur, kerucut, dan minyak di dalamnya
+  tabung([0, 73.6, PZ], 10.3, 10.3, 1, M.logam); tabung([0, 62, PZ], 10.3, 10.3, 1.2, M.logam);
+  const kacaTabung = tabung([0, 67.9, PZ], 9, 9, 10.8, M.kaca, alat, { buka: true }); kacaTabung.castShadow = false; kacaTabung.renderOrder = 3;
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2, c = Math.cos(a) * 9.7, s = Math.sin(a) * 9.7; batang(V(c, 61, PZ + s), V(c, 75, PZ + s), 0.3, M.logam); }
+  const kerucutMat = M.logam.clone(); kerucutMat.transparent = true; kerucutMat.side = THREE.DoubleSide;
+  const kerucut = tabung([0, 58.8, PZ], 9, 1.6, 6.4, kerucutMat, alat, { buka: true }); kerucut.renderOrder = 2;
+  const oKerucut = tabung([0, 3.4, 0], TB.r, 1.4, 6.8, M.minyak, new THREE.Group()); oKerucut.parent.position.set(0, 55.6, PZ); alat.add(oKerucut.parent);
+  const oTabung = tabung([0, 0.5, 0], TB.r, TB.r, 1, M.minyak, new THREE.Group()); oTabung.parent.position.set(0, TB.dasar, PZ); alat.add(oTabung.parent);
+
+  // Load cell dan dudukannya
+  balok([0, 57, -0.5], 3.6, 3.6, 10, M.hitam); balok([0, 59.4, 3], 12, 0.8, 5, M.logam); balok([0, 55.1, -5], 6, 0.8, 5, M.logam);
+  // Katup listrik
+  const segi = { sisi: 6 };
+  tabung([0, 55, PZ], 2.3, 2.3, 1.4, M.logam, alat, segi); tabung([0, 53.4, PZ], 2.6, 2.6, 2, M.katup, alat, segi);
+  tabung([0, 51, PZ], 2.7, 2.7, 3, M.katup); tabung([0, 48.8, PZ], 2.6, 2.6, 1.6, M.katup, alat, segi); tabung([0, 47.4, PZ], 1.6, 1.6, 1.6, M.katup);
+  balok([-1, 51.3, PZ - 5.2], 4.4, 6, 4.6, M.katup, alat, 0.4);
+  const tuas = balok([-1, 54.8, PZ - 5.2], 3.2, 0.5, 0.9, M.merah);
+
+  // Talang putar (diverter) dan talang tetap ke wadah tolak
+  const alur = (panjang) => { const s = new THREE.Shape([[-3, 2.2], [0, 0], [3, 2.2], [3.3, 1.9], [0, -0.5], [-3.3, 1.9]].map((p) => new THREE.Vector2(...p))); return new THREE.ExtrudeGeometry(s, { depth: panjang, bevelEnabled: false }).translate(0, 0, -panjang / 2).rotateY(Math.PI / 2); };
+  const talang = new THREE.Group(); talang.position.set(1, 43.4, PZ); alat.add(talang);
+  pasang(alur(17), M.logam, [0, 0, 0], talang);
+  batang(V(1, 42.4, PZ - 6.5), V(1, 42.4, PZ + 6.5), 0.5, M.logam);
+  balok([1, 43, PZ + 6.4], 7, 3.6, 0.5, M.rangka); balok([1, 43, PZ - 6.4], 7, 3.6, 0.5, M.rangka);
+  balok([4, 43, PZ - 9], 4, 3.6, 4, M.hitam);     // servo
+  const tetap = pasang(alur(15), M.logam, [-13.6, 37.4, PZ]); tetap.rotation.z = 0.36;
+  tabung([-20.6, 33.8, PZ], 1.9, 1.9, 3, M.logam);
+
+  // Luapan
+  const siku = [V(-7.5, 71.5, 8), V(-14, 71.5, 8), V(-18, 71, 8), V(-19, 67.6, 8)];
+  pipa(siku, 1.5, M.hitam); const mur = tabung([-9.4, 71.5, 8], 2.4, 2.4, 1.4, M.hitam, alat, segi); mur.rotation.z = Math.PI / 2;
+  tabung([-19, 65, 8], 2.4, 1.6, 2.4, M.rangka); tabung([-19, 49, 8], 1.5, 1.5, 31, M.rangka);
+
+  // Tangki utama dan wadah tolak, minyaknya kotak yang diskalakan
+  const wadah = (w, bahan, tebal) => { const m = balok([w.x, w.y + w.t / 2 + 0.4, w.z], w.p + tebal, w.t + tebal, w.d + tebal, bahan, alat, 1.6); m.renderOrder = 2; return m; };
+  const isi = (w) => { const g = new THREE.Group(); g.position.set(w.x, w.y + 0.4, w.z); alat.add(g); balok([0, 0.5, 0], w.p, 1, w.d, M.minyak, g); return g; };
+  wadah(T, kulit.tangki, 1.2); wadah(R, kulit.jingga, 1.2);
+  const oTangki = isi(T), oTolak = isi(R);
+  const mulut = (x, y, z, r, bahan) => pasang(new THREE.CylinderGeometry(r, r * 0.62, 2.2, 40, 1, true), Object.assign(bahan.clone(), { side: THREE.DoubleSide }), [x, y, z]);
+  mulut(9.5, 37.2, PZ, 4.6, M.tangki); mulut(-20.6, 33.4, PZ, 3.4, M.jingga); mulut(-19, 33.4, 6.5, 2.8, M.jingga);
+  balok([-20, 34, -8], 2, 1.6, 8, M.jingga, alat, 0.5);
+  const kopling = tabung([19, 25, 25.8], 1.9, 1.9, 4, M.logam); kopling.rotation.x = Math.PI / 2;
+  // Sensor ultrasonik di atas tangki
+  tabung([3, 38, -3], 2.1, 2.1, 3.4, M.hitam); balok([3, 40.4, -3], 6.5, 1.4, 3.4, M.hitam); for (const x of [1.4, 4.6]) tabung([x, 41.5, -3], 1.1, 1.1, 0.9, M.hitam);
+  // Baki tetesan
+  balok([0, 9.2, 0.5], 54, 0.6, 50, M.rangka); balok([0, 10, 25.6], 54, 2.4, 0.5, M.rangka);
+
+  // Konsol miring
+  const konsol = new THREE.Group(); alat.add(konsol);
+  const prof = new THREE.Shape([[-19.6, 88], [-7, 88], [-7, 109], [-17, 127], [-19.6, 127]].map((p) => new THREE.Vector2(...p)));
+  pasang(new THREE.ExtrudeGeometry(prof, { depth: 54, bevelEnabled: false }).rotateY(-Math.PI / 2), kulit.konsol, [27, 0, 0], konsol);
+  const papan = new THREE.Group(); papan.position.set(0, 118, -11.9); papan.rotation.x = -Math.atan2(10, 18); konsol.add(papan);
+  balok([0, 0, 0], 31, 16.5, 0.6, M.rangka, papan); balok([0, 0, 0.3], 29, 14.5, 0.4, M.plat, papan);
+  balok([-8, 3, 0.8], 10, 5.4, 0.5, M.krem, papan, 0.2);
+  const gambarLcd = document.createElement('canvas'); gambarLcd.width = 512; gambarLcd.height = 208;
+  const texLcd = new THREE.CanvasTexture(gambarLcd); texLcd.colorSpace = THREE.SRGBColorSpace; texLcd.anisotropy = 8;
+  balok([6, 3, 0.8], 14.4, 6.6, 0.7, M.hitam, papan, 0.2);
+  pasang(new THREE.PlaneGeometry(13.4, 5.5), new THREE.MeshBasicMaterial({ map: texLcd, toneMapped: false }), [6, 3, 1.2], papan, false);
+  const tekan = (x, bahan) => { const t = tabung([x, -4, 1], 1.35, 1.35, 1.2, bahan, papan); t.rotation.x = Math.PI / 2; return t; };
+  tekan(-11.5, M.putih); tekan(-7.6, M.merah); const tombol = tekan(-3.7, cat('#17a34a', { roughness: 0.35 }));
+  const lampu = (x, warna) => { const m = cat('#7d858b', { roughness: 0.25, metalness: 0.4, emissive: warna, emissiveIntensity: 0 }); const l = pasang(new THREE.SphereGeometry(0.95, 24, 16), m, [x, -4, 0.8], papan); l.userData.warna = warna; return m; };
+  const led = { hijau: lampu(6, '#22ff66'), merah: lampu(9, '#ff2a1a') }; lampu(12, '#ffffff').emissiveIntensity = 0.5;
+
+  // Panel listrik di belakang konsol
+  balok([0, 107.5, -26.6], 50, 38, 0.5, M.plat); balok([0, 88, -23.6], 54, 0.8, 8, M.biru);
+  balok([-15, 119, -24.5], 13, 9, 3.6, M.logam); balok([6, 120, -25.8], 18, 2.6, 0.6, M.logam); balok([18, 120, -23.8], 6, 7.6, 5, M.putih);
+  balok([4, 120, -24.6], 1.6, 4, 2.6, cat('#5cc04a')); balok([2, 111, -25], 42, 3.2, 2.6, M.putih);
+  balok([6, 101, -25.8], 2.8, 10.5, 1.1, M.hitam); balok([12, 103.5, -25.8], 5.6, 5.4, 0.6, cat('#5cc04a'));
+  for (let i = 0; i < 4; i++) balok([10 + i * 1.35, 103.2, -24.9], 1.2, 2, 1.5, cat('#2f5fe0'));
+  balok([0, 105, -25.8], 2.2, 2.2, 0.8, M.krem); balok([-3.4, 105, -25.8], 2.2, 2.4, 0.8, M.krem); balok([-1.8, 99.6, -25.8], 3.4, 3.2, 0.8, M.pcb);
+  for (const x of [-19.5, -12.5]) { balok([x, 93, -23.4], 6.4, 8.6, 5.4, M.hitam); balok([x, 97.5, -23.4], 6.4, 0.8, 5.4, M.rangka); }
+
+  // Kartu, jeriken, dan drum petugas: hanya muncul saat dipakai
+  const kartu = balok([-8, 3, 3], 5.4, 3.4, 0.15, cat('#1E3F7A'), papan, 0.05); balok([-1.5, 0.6, 0.1], 1.4, 1, 0.05, cat('#E9B44C'), kartu); kartu.visible = false;
+  const jeriken = new THREE.Group(); jeriken.position.set(9, 101, PZ); alat.add(jeriken);
+  balok([5, 4, 0], 9, 14, 7, cat('#f0ead6', { roughness: 0.5 }), jeriken, 1); tabung([1.8, 12, 0], 1, 1.2, 2.6, M.merah, jeriken); balok([6, 11.8, 0], 5, 1, 1.4, cat('#f0ead6'), jeriken, 0.4);
+  jeriken.visible = false;
+  const drum = new THREE.Group(); drum.position.set(8, 0, 66); alat.add(drum);
+  tabung([0, 21, 0], 15, 15, 42, cat('#1E3F7A', { roughness: 0.4 }), drum); for (const y of [14, 28]) { const g = pasang(new THREE.TorusGeometry(15.1, 0.6, 10, 48), M.rangka, [0, y, 0], drum); g.rotation.x = Math.PI / 2; }
+  const selang = pipa([V(11, 25, -38), V(12, 27, -30), V(8, 50, -14), V(0, 52, -3), V(0, 40, 0)], 1.2, M.hitam, drum);
+  drum.visible = false;
+
+  // Aliran minyak: pipa tipis dan butir terang yang bergerak
+  const jalur = {
+    tuang: [V(3.6, 101, PZ), V(1.2, 98, PZ), V(0, 90, PZ), V(0, 76, PZ), V(0, 60, PZ)],
+    terima: [V(0, 48, PZ), V(0.4, 44.8, PZ), V(4.6, 43.2, PZ), V(8.6, 41, PZ), V(9.5, 37, PZ), V(9.5, 14, PZ)],
+    tolak: [V(0, 48, PZ), V(-0.6, 44.8, PZ), V(-6, 41.4, PZ), V(-13, 38.5, PZ), V(-19.4, 36, PZ), V(-20.6, 32, PZ), V(-20.6, 13, PZ)],
+    luap: [V(-6, 71.5, 8), ...siku.slice(1), V(-19, 50, 8), V(-19, 13, 8)],
+    angkut: [V(19, 25, 24), V(19, 25, 28), V(20, 27, 36), V(16, 50, 52), V(8, 52, 63), V(8, 40, 66)],
+  };
+  const aliran = {};
+  const gButir = new THREE.SphereGeometry(0.75, 12, 8), mButir = new THREE.MeshBasicMaterial({ color: '#ffd36b' });
+  for (const [k, titik] of Object.entries(jalur)) {
+    const kurva = new THREE.CatmullRomCurve3(titik, false, 'centripetal'), g = new THREE.Group();
+    // Di dalam selang dan pipa, butir digambar di atas segalanya supaya arahnya terlihat.
+    const tertutup = k === 'luap' || k === 'angkut';
+    if (!tertutup) pasang(new THREE.TubeGeometry(kurva, 48, 0.6, 12), M.minyak, [0, 0, 0], g, false);
+    const b = new THREE.InstancedMesh(gButir, tertutup ? new THREE.MeshBasicMaterial({ color: '#ffb52e', depthTest: false, transparent: true }) : mButir, 14);
+    b.frustumCulled = false; b.renderOrder = 9; g.add(b); g.visible = false; alat.add(g);
+    aliran[k] = { g, b, kurva };
+  }
+
+  // Garis ukuran
+  const ukur = new THREE.Group(); ukur.visible = false; alat.add(ukur);
+  const garis = [], mGaris = new THREE.LineBasicMaterial({ color: '#12264B' });
+  const dim = (a, b, tik, teks) => {
+    const t = V(...tik).multiplyScalar(1.5), [p, q] = [V(...a), V(...b)];
+    ukur.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([p, q, p.clone().sub(t), p.clone().add(t), q.clone().sub(t), q.clone().add(t)]), mGaris));
+    garis.push({ p: p.lerp(q, 0.5), teks });
+  };
+  dim([-30, 3, 36], [30, 3, 36], [0, 1, 0], '60 cm'); dim([-37, 3, -30], [-37, 3, 30], [0, 1, 0], '60 cm');
+  dim([-37, 0, -34], [-37, 130, -34], [1, 0, 0], '130 cm'); dim([37, 0, 32], [37, 85, 32], [1, 0, 0], '85 cm');
+
+  const titik = {
+    kartu: [V(-12.4, 121, -11.5), 'Pembaca kartu'], lcd: [V(12.6, 121, -11.5), 'Layar LCD'], tombol: [V(-3.7, 114.5, -8), 'Tombol selesai'],
+    corong: [V(-6, 85, PZ + 5), 'Lubang tuang dan saringan'], tabung: [V(6, 69, PZ + 6), 'Tabung ukur 2,7 L'],
+    luapan: [V(-19, 60, 8), 'Pipa luapan'], beban: [V(-1.8, 57, -2), 'Load cell'], katup: [V(1.5, 51, PZ + 2.4), 'Katup listrik'],
+    talang: [V(-3, 43.5, PZ + 3), 'Talang putar'], tangki: [V(18, 30, 24), 'Tangki utama 40 L'], tolak: [V(-20, 24, 24), 'Wadah tolak 14 L'],
+    sensor: [V(3, 41, -3), 'Sensor isi tangki'], psu: [V(-15, 119, -23), 'Catu daya'], mcb: [V(18, 120, -21), 'Pemutus arus'],
+    relai: [V(12, 103, -24), 'Relai 4 kanal'], otak: [V(6, 101, -25), 'Papan kendali'], aki: [V(-16, 94, -21), 'Aki cadangan'],
+  };
+
+  const mat4 = new THREE.Matrix4();
+  /** s = keadaan tampilan (angka 0..1, liter); t = detik */
+  function perbarui(s, t) {
+    tutup.rotation.x = -1.2 * s.tutup;
+    pintu.rotation.y = 1.9 * s.pintu;
+    talang.rotation.z = -0.4 * s.talang;
+    tuas.rotation.y = s.katup * Math.PI / 2;
+    const k = Math.min(1, s.tabung / TB.kerucut), sisa = Math.max(0, s.tabung - TB.kerucut);
+    oKerucut.parent.visible = s.tabung > 0.005; oKerucut.parent.scale.setScalar(Math.cbrt(k) || 0.001);
+    oTabung.parent.visible = sisa > 0.005; oTabung.parent.scale.y = (sisa * 1000) / (Math.PI * TB.r ** 2) || 0.001;
+    for (const [g, liter, w, kap] of [[oTangki, s.tangki, T, KAP.tangki], [oTolak, s.tolak, R, KAP.tolak]]) {
+      g.visible = liter > 0.01; g.scale.y = Math.max(0.001, (liter / kap) * w.t);
+    }
+    for (const w of ['hijau', 'merah']) led[w].emissiveIntensity = s.led[w] ? 2.2 : 0;
+    kartu.visible = s.kartu > 0; kartu.position.z = 1.6 + 12 * (1 - Math.sin(Math.PI * s.kartu));
+    jeriken.visible = s.alir === 'tuang' || s.tutup > 0.5; jeriken.rotation.z = s.alir === 'tuang' ? 1.05 : 0.15;
+    drum.visible = s.pintu > 0.5; selang.visible = drum.visible;
+    for (const [nama, a] of Object.entries(aliran)) {
+      a.g.visible = s.alir === nama || (nama === 'tuang' && s.alir === 'luap');
+      if (!a.g.visible) continue;
+      for (let i = 0; i < 14; i++) { const p = a.kurva.getPointAt((i / 14 + t * 0.7) % 1); a.b.setMatrixAt(i, mat4.makeTranslation(p.x, p.y, p.z)); }
+      a.b.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  function tulisLcd(b1, b2) {
+    const c = gambarLcd.getContext('2d');
+    c.fillStyle = '#1f4fd1'; c.fillRect(0, 0, 512, 208);
+    c.fillStyle = '#f4f8ff'; c.font = '600 48px "Courier New", monospace'; c.textBaseline = 'middle';
+    c.fillText(b1.slice(0, 16), 24, 66); c.fillText(b2.slice(0, 16), 24, 144);
+    texLcd.needsUpdate = true;
+  }
+
+  const tembus = (m, o) => { m.transparent = o < 1; m.opacity = o; m.depthWrite = o === 1; m.needsUpdate = true; };
+  function lihat({ potongan, listrik }) {
+    tembus(kulit.samping, potongan ? 0.1 : 1); tembus(kulit.pintu, potongan ? 0.12 : 1);
+    tembus(kulit.tangki, potongan ? 0.26 : 1); tembus(kulit.jingga, potongan ? 0.3 : 1); tembus(kerucutMat, potongan ? 0.45 : 1);
+    kiri.castShadow = !potongan; konsol.visible = !listrik; gagang.visible = !potongan;
+  }
+
+  return { alat, titik, garis, ukur, perbarui, tulisLcd, lihat };
+}

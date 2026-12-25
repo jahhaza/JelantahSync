@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Simulasi alat RVM</title>
+<meta name="claude:search" content="Simulasi 3D interaktif mesin pengumpul minyak jelantah (reverse vending machine) JelantahSync. Pengguna menempelkan kartu, menuang minyak, mengatur skor mutu, lalu melihat minyak ditimbang, dipilah ke tangki utama atau wadah tolak, dan diangkut petugas. Tampilan terang dengan model 3D besar yang bisa diputar, mode potongan, label komponen, dan garis ukuran.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#12264B;--redup:#475569;--garis:#cbd5e1;--navy:#183262;--latar:#f1f5f9;--hijau:#15803D;--kuning:#B45309;--merah:#B91C1C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--latar);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:28px}h2{font-size:20px}p{margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--garis)}
+header svg{width:36px;height:36px;flex:none}
+header p{color:var(--redup);font-size:15px}
+.tanda{padding:3px 10px;border-radius:6px;background:var(--navy);color:#fff;font-size:14px;font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px}
+#panggung{position:relative;height:calc(100vh - 66px);min-height:620px;background:linear-gradient(#dfe7f0,#f7f9fb 62%,#d9e0e8);overflow:hidden}
+#panggung canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-3px}
+#muat{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--redup)}
+.bilah{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.bilah>*{pointer-events:auto}
+#ket{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 18px;border-radius:10px;background:var(--navy);color:#fff;font-weight:500;text-align:center}
+#label{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#label svg{position:absolute;inset:0;width:100%;height:100%}
+#label span{position:absolute;padding:2px 8px;border-radius:6px;background:#fff;border:1px solid var(--garis);font-size:14px;font-weight:500;line-height:1.3;white-space:nowrap}
+#label span.ukur{background:var(--ink);color:#fff;border-color:var(--ink);transform:translate(-50%,-50%)}
+aside{padding:16px;background:#fff;border-left:1px solid var(--garis);display:grid;gap:18px;align-content:start}
+button{font:500 16px/1.2 Barlow,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--garis);background:#fff;color:var(--ink);cursor:pointer}
+button:hover:not(:disabled,.utama,[aria-pressed=true]){background:#EFF4FB}
+button:disabled{color:#64748b;background:#f1f5f9;cursor:not-allowed}
+button.utama:not(:disabled),button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+button.utama:hover:not(:disabled),button[aria-pressed=true]:hover{background:#274E93}
+:focus-visible{outline:3px solid #3863AB;outline-offset:2px}
+.baris{display:flex;flex-wrap:wrap;gap:8px}.baris>button{flex:1 1 auto}
+section{display:grid;gap:10px;align-content:start}
+.lcd{padding:14px 16px;border-radius:10px;background:#1f4fd1;border:6px solid #1c2126;color:#fff;font:600 20px/1.45 "Courier New",monospace;white-space:pre;overflow:hidden}
+.led{display:flex;gap:18px;font-size:15px;color:var(--redup)}
+.led i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:#cbd5e1;border:1px solid #64748b}
+.led .nyala i{background:var(--w);border-color:var(--w);box-shadow:0 0 0 4px color-mix(in srgb,var(--w) 25%,transparent)}.led .nyala{color:var(--ink);font-weight:500}
+label.geser{display:grid;grid-template-columns:1fr auto;gap:0 8px}label.geser b{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--navy);cursor:pointer}
+.isi{display:grid;gap:10px}
+.isi div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:15px}.isi b{font-weight:600;font-variant-numeric:tabular-nums}
+.isi i{grid-column:1/-1;height:12px;border-radius:6px;background:#e2e8f0;overflow:hidden}.isi u{display:block;height:100%;background:#d18a0d}
+.bawah{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding:32px max(16px,calc((100vw - 1240px)/2));border-top:1px solid var(--garis);align-items:start}
+.bawah p,.bawah li{color:#334155;max-width:68ch}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}th{font-weight:500;color:var(--redup)}
+.angka{text-align:right;font-variant-numeric:tabular-nums}
+pre{margin:0;padding:14px;border-radius:10px;background:var(--ink);color:#e8eefb;font-size:14px;line-height:1.5;overflow-x:auto}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+@media(max-width:960px){.bilah{left:0;right:0;padding:0 12px 6px;flex-wrap:nowrap;overflow-x:auto;pointer-events:auto}.bilah button{flex:none}main{grid-template-columns:minmax(0,1fr)}#panggung{height:64vh;min-height:440px}aside{border-left:0;border-top:1px solid var(--garis);grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.bawah{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){h1{font-size:24px}.bilah button{padding:8px 10px;font-size:15px}#label span{font-size:13px;padding:1px 5px}#ket{font-size:15px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <svg viewBox="4 4 92 92" role="img" aria-label="Logo JelantahSync"><mask id="gelombang" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path fill="#fff" d="M-20-20h140v140H-20Z"/><path fill="#000" d="M8.525,60.525 L11.525,57.525 Q25.458,43.592 36.053,44.513 Q45.659,45.348 53.039,58.264 Q58.6,67.995 64.553,68.513 Q71.898,69.152 83.525,57.525 L86.525,54.525 L91.475,59.475 L88.475,62.475 Q74.542,76.408 63.947,75.487 Q54.341,74.652 46.961,61.736 Q41.4,52.005 35.447,51.487 Q28.102,50.848 16.475,62.475 L13.475,65.475 Z"/></mask><g mask="url(#gelombang)"><path fill="#E9B44C" d="M14,60 A36 36 0 0 1 22.4,36.9 L50,4 L77.6,36.9 A36 36 0 0 1 86,60 C68,78 58,74 50,60 C42,46 32,42 14,60 Z"/><path fill="#1B2F5E" d="M14,60 C32,42 42,46 50,60 C58,74 68,78 86,60 A36 36 0 0 1 14,60 Z"/></g></svg>
+  <h1>Simulasi alat RVM</h1><span class="tanda">SIMULASI</span>
+  <p>Mesin pengumpul minyak jelantah JelantahSync</p>
+</header>
+<main>
+  <div id="panggung">
+    <p id="muat">Memuat model 3D. Perlu koneksi internet saat pertama dibuka.</p>
+    <div id="label" aria-hidden="true"><svg></svg></div>
+    <div class="bilah" id="pandang" role="group" aria-label="Sudut pandang"></div>
+    <p id="ket" role="status">Tempelkan kartu untuk mulai.</p>
+  </div>
+  <aside>
+    <section aria-label="Layar alat">
+      <div class="lcd" id="lcd"></div>
+      <div class="led"><span id="ledH" style="--w:#16a34a"><i></i>Lampu hijau</span><span id="ledM" style="--w:#dc2626"><i></i>Lampu merah</span></div>
+      <div class="baris"><button id="demo" class="utama">Putar demo lengkap</button><button id="cepat" aria-pressed="false">Kecepatan 2x</button></div>
+    </section>
+    <section>
+      <h2>Tempelkan kartu</h2>
+      <div class="baris" id="kartu"><button data-k="pedagang">Pedagang</button><button data-k="petugas">Petugas angkut</button><button data-k="asing">Kartu asing</button></div>
+    </section>
+    <section>
+      <h2>Setoran</h2>
+      <label class="geser">Minyak dituang <b id="nLiter"></b><input id="liter" type="range" min="0.5" max="3.5" step="0.1" value="2"></label>
+      <label class="geser">Skor mutu <b id="nMutu"></b><input id="mutu" type="range" min="0" max="100" value="86"></label>
+      <div class="baris"><button id="tuang">Tuang minyak</button><button id="kosong">Kosongkan tangki</button></div>
+      <button id="selesai">Tekan tombol selesai</button>
+    </section>
+    <section>
+      <h2>Isi alat</h2>
+      <div class="isi" id="isi"></div>
+      <label class="geser">Atur isi tangki awal <b id="nAwal"></b><input id="awal" type="range" min="0" max="38" step="1" value="12"></label>
+    </section>
+  </aside>
+</main>
+<div class="bawah">
+  <section>
+    <h2>Catatan alat</h2>
+    <table><thead><tr><th>Nomor</th><th>Kejadian</th><th class="angka">Volume</th><th class="angka">Poin</th></tr></thead><tbody id="acara"></tbody></table>
+    <h2>Data kejadian terakhir</h2>
+    <p>Bentuknya mengikuti Device API v1. Halaman ini hanya menampilkannya, tidak mengirim apa pun ke server.</p>
+    <pre id="json" tabindex="0"></pre>
+  </section>
+  <section>
+    <h2>Yang dipakai simulasi ini</h2>
+    <table><tbody>
+      <tr><td>Bentuk alat</td><td>Disusun ulang dari 9 render CAD tim</td></tr>
+      <tr><td>Ukuran</td><td>Asumsi: lebar 60 cm, sisanya dari perbandingan di render</td></tr>
+      <tr><td>Tangki utama</td><td>Asumsi: 40 L, tinggi isi 25 cm</td></tr>
+      <tr><td>Tabung ukur dan wadah tolak</td><td>Asumsi: 2,7 L sampai lubang luapan, dan 14 L</td></tr>
+      <tr><td>Densitas minyak</td><td>0,91 g/ml</td></tr>
+      <tr><td>Batas mutu</td><td>Diterima mulai skor 71</td></tr>
+      <tr><td>Batas tangki</td><td>Setoran ditahan mulai 90%, pengangkutan sah di bawah atau sama dengan 10%</td></tr>
+    </tbody></table>
+    <h2>Yang masih harus dibuktikan di alat fisik</h2>
+    <ul>
+      <li>Ketelitian load cell dan sensor mutu. Di sini skor mutu diatur dengan tangan.</li>
+      <li>Kecepatan aliran. Lama tiap langkah di sini dibuat supaya mudah diikuti.</li>
+      <li>Katup listrik di bawah tabung ada di CAD, tetapi belum ada di program Wokwi.</li>
+    </ul>
+  </section>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { bangunAlat } from './alat.js';
+import * as L from './logika.js';
+
+const $ = (id) => document.getElementById(id), panggung = $('panggung');
+const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const V = (a) => new THREE.Vector3(...a);
+
+let render;
+try { render = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { $('muat').textContent = 'Browser ini tidak bisa menampilkan 3D. Coba Chrome, Edge, atau Firefox terbaru.'; throw e; }
+render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
+render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = 1.05;
+render.domElement.tabIndex = 0; render.domElement.setAttribute('role', 'img');
+render.domElement.setAttribute('aria-label', 'Model 3D alat. Geser untuk memutar, cubit atau gulir sambil menekan Ctrl untuk memperbesar.');
+$('muat').replaceWith(render.domElement);
+
+const adegan = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(render); adegan.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; adegan.add(new THREE.HemisphereLight('#ffffff', '#c9d2dc', 0.9));
+const surya = new THREE.DirectionalLight('#fff6e8', 2.2); surya.position.set(-90, 210, 140); surya.target.position.set(0, 50, 0);
+surya.castShadow = true; surya.shadow.mapSize.set(2048, 2048); surya.shadow.bias = -0.0006; surya.shadow.normalBias = 0.3; surya.shadow.radius = 5;
+Object.assign(surya.shadow.camera, { left: -110, right: 110, top: 110, bottom: -90, near: 40, far: 460 });
+adegan.add(surya, surya.target);
+const lantai = new THREE.Mesh(new THREE.CircleGeometry(400, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.2 })); lantai.receiveShadow = true; adegan.add(lantai);
+const A = bangunAlat(); adegan.add(A.alat);
+
+const kamera = new THREE.PerspectiveCamera(30, 1, 5, 1500);
+const kendali = new OrbitControls(kamera, render.domElement);
+Object.assign(kendali, { enableDamping: !tenang, minDistance: 45, maxDistance: 620, maxPolarAngle: Math.PI * 0.52, enablePan: false, enableZoom: true });
+// Gulir biasa tetap menggulir halaman; Ctrl + gulir atau cubit untuk memperbesar.
+render.domElement.addEventListener('wheel', (e) => { if (!e.ctrlKey) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+render.domElement.addEventListener('keydown', (e) => {
+  const g = { ArrowLeft: [-0.15, 0, 1], ArrowRight: [0.15, 0, 1], ArrowUp: [0, -0.1, 1], ArrowDown: [0, 0.1, 1], '+': [0, 0, 0.9], '-': [0, 0, 1.1] }[e.key];
+  if (!g) return;
+  e.preventDefault(); gerakKamera = null;
+  const s = new THREE.Spherical().setFromVector3(kamera.position.clone().sub(kendali.target));
+  s.theta += g[0]; s.phi = Math.min(1.6, Math.max(0.2, s.phi + g[1])); s.radius = Math.min(620, Math.max(45, s.radius * g[2]));
+  kamera.position.setFromSpherical(s).add(kendali.target); kotor = true;
+});
+
+const SUDUT = {
+  dalam: { nama: 'Bagian dalam', p: [-160, 122, 282], t: [0, 61, 0], potongan: true, label: ['kartu', 'lcd', 'corong', 'tabung', 'luapan', 'katup', 'talang', 'tangki', 'tolak'] },
+  luar: { nama: 'Tampak luar', p: [-170, 140, 278], t: [0, 61, 0], label: ['kartu', 'lcd', 'tombol', 'corong'] },
+  ukur: { nama: 'Tabung dan talang', p: [-62, 72, 118], t: [-3, 53, 8], potongan: true, label: ['tabung', 'luapan', 'beban', 'katup', 'talang', 'sensor', 'tangki', 'tolak'] },
+  listrik: { nama: 'Panel listrik', p: [-34, 120, 92], t: [0, 106, -24], potongan: true, listrik: true, label: ['psu', 'mcb', 'relai', 'otak', 'aki'] },
+};
+const FOKUS = {
+  layar: { p: [-22, 134, 82], t: [0, 113, -8] }, corong: { p: [-70, 142, 120], t: [2, 90, 8] },
+  tabung: { p: [-58, 78, 112], t: [-3, 66, 8] }, talang: { p: [-46, 62, 104], t: [-4, 40, 10] }, tangki: { p: [-130, 84, 205], t: [2, 34, 20] },
+};
+let sudut = 'dalam', ikut = true, label = true, ukuran = false, gerakKamera = null, kotor = true;
+const jauh = () => Math.max(1, 0.95 / kamera.aspect);
+function arahkan({ p, t }, langsung) {
+  const tuju = V(t), pos = V(p).sub(tuju).multiplyScalar(jauh()).add(tuju);
+  if (langsung || tenang) { kamera.position.copy(pos); kendali.target.copy(tuju); kendali.update(); gerakKamera = null; }
+  else gerakKamera = { a: kamera.position.clone(), b: pos, c: kendali.target.clone(), d: tuju, t: 0 };
+  kotor = true;
+}
+kendali.addEventListener('start', () => { gerakKamera = null; });
+kendali.addEventListener('change', () => { kotor = true; });
+
+$('pandang').innerHTML = Object.entries(SUDUT).map(([k, v]) => `<button data-s="${k}">${v.nama}</button>`).join('')
+  + '<button data-t="label">Label</button><button data-t="ukuran">Ukuran</button><button data-t="ikut">Kamera ikut alur</button>';
+function pilihSudut(k, langsung) { sudut = k; A.lihat(SUDUT[k]); arahkan(SUDUT[k], langsung); gambarBilah(); }
+function gambarBilah() {
+  for (const b of $('pandang').children) b.setAttribute('aria-pressed', b.dataset.s ? b.dataset.s === sudut : { label, ukuran, ikut }[b.dataset.t]);
+  A.ukur.visible = ukuran; siapkanLabel(); kotor = true;
+}
+$('pandang').onclick = (e) => {
+  const { s, t } = e.target.dataset;
+  if (s) pilihSudut(s);
+  if (t === 'label') label = !label;
+  if (t === 'ukuran') ukuran = !ukuran;
+  if (t === 'ikut') ikut = !ikut;
+  if (t) gambarBilah();
+};
+
+// Label disusun di tepi kiri dan kanan dengan garis penunjuk, jadi tidak saling menutupi.
+let daftar = [];
+function siapkanLabel() {
+  $('label').querySelectorAll('span').forEach((n) => n.remove());
+  const buat = (teks, kelas) => { const n = document.createElement('span'); n.textContent = teks; n.className = kelas; $('label').append(n); return n; };
+  daftar = [
+    ...(label ? SUDUT[sudut].label.map((k) => ({ v: A.titik[k][0], n: buat(A.titik[k][1], '') })) : []),
+    ...(ukuran ? A.garis.map((g) => ({ v: g.p, n: buat(g.teks, 'ukur'), bebas: true })) : []),
+  ];
+  for (const d of daftar) { d.w = d.n.offsetWidth; d.h = d.n.offsetHeight; }
+}
+function gambarLabel() {
+  const W = panggung.clientWidth, H = panggung.clientHeight, atas = $('pandang').offsetHeight + 24, bawah = H - $('ket').offsetHeight - 28;
+  const kolom = [[], []]; let svg = '';
+  for (const d of daftar) {
+    const q = d.v.clone().project(kamera); d.x = ((q.x + 1) / 2) * W; d.y = ((1 - q.y) / 2) * H;
+    const luar = q.z > 1 || d.x < 0 || d.x > W || d.y < atas - 20 || d.y > bawah + 20;
+    d.n.style.visibility = luar ? 'hidden' : 'visible';
+    if (luar) continue;
+    if (d.bebas) { d.n.style.left = d.x + 'px'; d.n.style.top = d.y + 'px'; } else kolom[+(d.x > W / 2)].push(d);
+  }
+  kolom.forEach((k, i) => {
+    k.sort((a, b) => a.y - b.y);
+    let y = atas;
+    for (const d of k) { d.ty = Math.max(y, d.y - d.h / 2); y = d.ty + d.h + 6; }
+    let maks = bawah;
+    for (const d of k.slice().reverse()) { d.ty = Math.min(d.ty, maks - d.h); maks = d.ty - 6; }
+    for (const d of k) {
+      const kiri = i ? W - d.w - 12 : 12, ujung = i ? kiri : kiri + d.w;
+      d.n.style.left = kiri + 'px'; d.n.style.top = d.ty + 'px';
+      svg += `<path d="M${ujung} ${d.ty + d.h / 2}L${d.x} ${d.y}" stroke="#12264B" stroke-width="1.2" fill="none"/><circle cx="${d.x}" cy="${d.y}" r="3.5" fill="#12264B" stroke="#fff" stroke-width="1.5"/>`;
+    }
+  });
+  $('label').firstElementChild.innerHTML = svg;
+}
+
+// Keadaan alat (logika) dan keadaan tampilan (yang sedang bergerak)
+let m = L.mesinBaru(), laju = 1, sibuk = false, demo = 0;
+const tampil = { tutup: 0, pintu: 0, talang: 0, katup: 0, kartu: 0, tabung: 0, tangki: m.tangki, tolak: m.tolak, led: { hijau: false, merah: false }, alir: null };
+let langkah = null;
+const lembut = (x) => x * x * (3 - 2 * x);
+function jalankanLangkah(l) {
+  return new Promise((beres) => {
+    $('ket').textContent = l.ket;
+    if (l.lcd) lcd(l.lcd);
+    if (l.led) { tampil.led = l.led; $('ledH').className = l.led.hijau ? 'nyala' : ''; $('ledM').className = l.led.merah ? 'nyala' : ''; }
+    if (l.fokus && ikut) { if (sudut !== 'dalam') pilihSudut('dalam'); arahkan(FOKUS[l.fokus]); }
+    tampil.alir = l.alir ?? null;
+    const dari = {}; for (const k in l.set) dari[k] = tampil[k];
+    langkah = { l, dari, t: 0, beres };
+  });
+}
+async function jalankan(daftarLangkah) {
+  if (!daftarLangkah.length) return;
+  sibuk = true; kontrol();
+  for (const l of daftarLangkah) { await jalankanLangkah(l); if (l.acara) { tulisAcara(); } }
+  sibuk = false; $('awal').value = Math.round(m.tangki); angka(); kontrol();
+}
+function lcd([a, b]) { $('lcd').textContent = a.slice(0, 16).padEnd(16) + '\n' + b.slice(0, 16); A.tulisLcd(a, b); kotor = true; }
+
+function kontrol() {
+  const bebas = !sibuk && !demo;
+  for (const b of $('kartu').children) b.disabled = !bebas || m.mode !== 'SIAP';
+  const b = { tuang: m.mode === 'SETOR' && m.tabung === 0, kosong: m.mode === 'PETUGAS' && m.tangki + m.tolak > 0, selesai: m.tabung > 0 || m.mode === 'PETUGAS' };
+  for (const k in b) { $(k).disabled = !bebas || !b[k]; $(k).className = b[k] && !(k === 'selesai' && b.kosong) ? 'utama' : ''; }
+  $('awal').disabled = !bebas || m.mode !== 'SIAP';
+  $('liter').disabled = !bebas || m.tabung > 0; $('mutu').disabled = !bebas;
+  $('demo').textContent = demo ? 'Hentikan demo' : 'Putar demo lengkap';
+  $('demo').disabled = !demo && (sibuk || m.mode !== 'SIAP');
+}
+const status = (p) => p < 50 ? ['Aman', '--hijau'] : p < 80 ? ['Waspada', '--kuning'] : ['Penuh', '--merah'];
+function tulisIsi() {
+  const p = (tampil.tangki / L.KAP.tangki) * 100, [s, w] = status(p);
+  $('isi').innerHTML = [['Tabung ukur', tampil.tabung, L.KAP.tabung, ''], [`Tangki utama, <span style="color:var(${w});font-weight:500">${s}</span>`, tampil.tangki, L.KAP.tangki, ` (${Math.round(p)}%)`], ['Wadah tolak', tampil.tolak, L.KAP.tolak, '']]
+    .map(([n, v, k, x]) => `<div><span>${n}</span><b>${L.koma(v, 1)} dari ${L.koma(k, 1)} L${x}</b><i><u style="width:${(v / k) * 100}%"></u></i></div>`).join('');
+}
+function tulisAcara() {
+  $('acara').innerHTML = m.acara.slice(0, 6).map((e) => e.type === 'drain'
+    ? `<tr><td>${e.seq}</td><td>Pengangkutan</td><td class="angka">-</td><td class="angka">-</td></tr>`
+    : `<tr><td>${e.seq}</td><td>Setoran ${e.accepted ? 'diterima' : 'ditolak'}</td><td class="angka">${L.koma(e.volume_ml / 1000)} L</td><td class="angka">${e.device_points}</td></tr>`).join('')
+    || '<tr><td colspan="4">Belum ada. Tempelkan kartu pedagang atau putar demo.</td></tr>';
+  const e = m.acara[0];
+  if (e) e.ts ??= new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 19) + '+07:00';
+  $('json').textContent = e ? JSON.stringify(e, null, 2) : 'Belum ada kejadian.';
+}
+function angka() { $('nLiter').textContent = L.koma(+$('liter').value, 1) + ' L'; $('nMutu').textContent = `${$('mutu').value}, ${L.kelas(+$('mutu').value).nama.toLowerCase()}`; $('nAwal').textContent = $('awal').value + ' L'; }
+for (const id of ['liter', 'mutu', 'awal']) $(id).addEventListener('input', angka);
+$('awal').addEventListener('input', () => { m.tangki = tampil.tangki = +$('awal').value; tulisIsi(); kotor = true; });
+
+$('kartu').onclick = (e) => { if (e.target.dataset.k) jalankan(L.tapKartu(m, e.target.dataset.k)); };
+$('tuang').onclick = () => jalankan(L.tuang(m, +$('liter').value));
+$('kosong').onclick = () => jalankan(L.kosongkan(m));
+$('selesai').onclick = () => jalankan(L.selesai(m, +$('mutu').value));
+$('cepat').onclick = () => { laju = laju === 1 ? 2 : 1; $('cepat').setAttribute('aria-pressed', laju === 2); };
+$('demo').onclick = async () => {
+  if (demo) { demo = 0; $('demo').disabled = true; return; }   // berhenti setelah tahap yang sedang berjalan
+  const ini = demo = Date.now(), atur = (l, q) => { $('liter').value = l; $('mutu').value = q; angka(); };
+  const tahap = [
+    () => { atur(2, 86); return L.tapKartu(m, 'pedagang'); }, () => L.tuang(m, 2), () => L.selesai(m, 86),
+    () => { atur(1.5, 55); return L.tapKartu(m, 'pedagang'); }, () => L.tuang(m, 1.5), () => L.selesai(m, 55),
+    () => L.tapKartu(m, 'petugas'), () => L.kosongkan(m), () => L.selesai(m),
+  ];
+  if (L.persen(m) >= L.BATAS_PENUH || m.tolak + 5 > L.KAP.tolak) tahap.unshift(() => L.tapKartu(m, 'petugas'), () => L.kosongkan(m), () => L.selesai(m));
+  for (const f of tahap) { if (demo !== ini) break; await jalankan(f()); }
+  if (demo === ini) { demo = 0; $('ket').textContent = 'Demo selesai. Silakan coba sendiri.'; }
+  if (ikut) arahkan(SUDUT[sudut]);
+  kontrol();
+};
+
+const jam = new THREE.Clock(); let waktu = 0;
+function putar() {
+  const dt = Math.min(jam.getDelta(), 0.1);
+  if (langkah) {
+    const { l, dari, beres } = langkah, x = langkah.t = Math.min(1, langkah.t + (dt * 1000 * laju) / l.ms);
+    for (const k in l.set) tampil[k] = dari[k] + (l.set[k] - dari[k]) * (l.alir ? x : lembut(x));
+    tampil.kartu = l.kartu && x < 1 ? x : 0;
+    if (l.set) tulisIsi();
+    kotor = true;
+    if (x === 1) { langkah = null; tampil.alir = null; beres(); }
+  }
+  if (gerakKamera) {
+    const g = gerakKamera; g.t = Math.min(1, g.t + dt / 0.9);
+    kamera.position.lerpVectors(g.a, g.b, lembut(g.t)); kendali.target.lerpVectors(g.c, g.d, lembut(g.t));
+    if (g.t === 1) gerakKamera = null; kotor = true;
+  }
+  kendali.update();
+  if (kotor) { kotor = false; if (!tenang) waktu += dt * laju; A.perbarui(tampil, waktu); render.render(adegan, kamera); gambarLabel(); }
+}
+function ukurLayar() {
+  const W = panggung.clientWidth, H = panggung.clientHeight;
+  render.setPixelRatio(Math.min(devicePixelRatio, 2)); render.setSize(W, H, false);
+  kamera.aspect = W / H; kamera.updateProjectionMatrix(); kotor = true;
+}
+ukurLayar(); pilihSudut('dalam', true); lcd(['JELANTAHSYNC', 'Ready for RFID']); angka(); tulisIsi(); tulisAcara(); kontrol();
+const pengukur = new ResizeObserver(() => { ukurLayar(); if (!sibuk) arahkan(SUDUT[sudut], true); siapkanLabel(); }); pengukur.observe(panggung);
+document.fonts?.ready.then(() => { siapkanLabel(); kotor = true; });
+render.setAnimationLoop(putar);
+</script>
+<script>
+addEventListener('error', () => { const p = document.getElementById('muat'); if (p) p.textContent = 'Model 3D gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.'; }, true);
+</script>
+</body>
+</html>
