@@ -3,7 +3,7 @@
 Runbook ini men-deploy aplikasi apa adanya (tanpa perubahan kode) ke VM Debian 13 milik sendiri, lalu membukanya ke publik lewat Cloudflare Tunnel. Database PostgreSQL + PostGIS, data simulasi 48 mesin, state tersimpan di server.
 
 - **Situs:** `https://demo-jelantahsync.dhiarharianto.work`
-- **VM:** Debian 13 trixie, 1 vCPU, RAM 2 GB (naik dari 1 GB), disk 9,6 GB. Swap 2 GB tetap dipasang sebagai cadangan; kalau RAM dikembalikan ke 1 GB, swap wajib.
+- **VM:** Debian 13 trixie, 1 vCPU, RAM 2 GB (naik dari 1 GB), disk 9,6 GB. Partisi kecil: `/` 4,7 GB, `/var` 1,9 GB, `/srv` 2,7 GB. **Jangan menaruh swap di `/`** — root akan penuh. Swap tidak wajib di RAM 2 GB.
 - **Bukan untuk data nyata.** Semua data simulasi dan dapat diubah pengunjung. Reset otomatis tiap hari pukul 03.30 WIB.
 - Tanpa certbot dan tanpa membuka port 80/443. TLS diterminasi Cloudflare; `cloudflared` menghubungi nginx lewat localhost.
 
@@ -22,18 +22,33 @@ Seluruh langkah dijalankan sebagai pengguna biasa yang punya `sudo`, kecuali dit
 
 ---
 
-## 1. Swap 2 GB (wajib)
+## 1. Swap (opsional; jangan di `/`)
+
+Dengan RAM 2 GB, lewati langkah ini. Swap hanya cadangan saat build; kalau dibutuhkan, taruh **sementara** di `/srv` (atau `/var`), bukan di partisi root yang hanya 4,7 GB.
+
+Kalau swap 2 GB sudah terlanjur dibuat di `/` dan root penuh, hapus dulu:
 
 ```bash
-sudo fallocate -l 2G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h                 # cek USED swap; sebaiknya 0
+sudo swapoff /swapfile
+sudo sed -i '/^\/swapfile[[:space:]]/d' /etc/fstab
+sudo rm -f /swapfile
+df -h /
 free -h
 ```
 
-**Hasil:** baris `Swap` sekitar `2,0Gi`.
+**Hasil:** `Swap: 0B`, dan `Avail` di `/` bertambah sekitar 2 GB.
+
+Kalau build nanti kehabisan memori (proses `npm`/`pip` mati `Killed`), buat swap sementara 1 GB di `/srv`, lalu hapus setelah build selesai:
+
+```bash
+sudo fallocate -l 1G /srv/swapfile
+sudo chmod 600 /srv/swapfile
+sudo mkswap /srv/swapfile
+sudo swapon /srv/swapfile
+free -h
+# setelah build: sudo swapoff /srv/swapfile && sudo rm /srv/swapfile
+```
 
 ---
 
@@ -463,7 +478,7 @@ Tidak perlu me-restart layanan setelah update kode; PHP-FPM membaca kode baru pa
 | 500 | `.env`/log | `tail -50 /srv/jelantahsync/web/storage/logs/laravel.log` |
 | Tunnel error 1033 | `cloudflared` mati | `systemctl status cloudflared`, restart |
 | Tunnel 502 | nginx mati | `systemctl status nginx` |
-| `Killed` saat npm/pip | RAM habis | pastikan swap aktif, ulangi |
+| `Killed` saat npm/pip | RAM habis | buat swap sementara 1 GB di `/srv` (§1), ulangi |
 | Reset gagal: analitik mati | `jelantah-analitik` tidak jalan | `systemctl restart jelantah-analitik`, ulangi reset |
 | Reset gagal: port 8013 terpakai | sisa proses | `ss -ltnp \| grep 8013`, hentikan prosesnya |
 | `dubious ownership` | git dijalankan sebagai root | jalankan sebagai `jelantah` |
