@@ -29,7 +29,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 ## Menjalankan
 
-Untuk server, ikuti `docs/deploy.md`. Langkah di bawah ini untuk laptop pengembang.
+Untuk server, ikuti `docs/deploy.md`. Untuk demo publik di Debian + Cloudflare Tunnel, ikuti `docs/deploy-demo.md`. Langkah di bawah ini untuk laptop pengembang.
 
 ```bash
 # 1. Database
