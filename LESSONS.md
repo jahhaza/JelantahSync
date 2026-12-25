@@ -23,3 +23,10 @@
 - **What happened:** `postgis-3.dll` butuh `libbrotlidec.dll`, `libbrotlicommon.dll`, dan `libnghttp2-14.dll` yang tidak ada di `C:\Users\asus\pgsql\bin`. Selama PostgreSQL dijalankan dari Git Bash, DLL itu terbaca dari `/mingw64/bin` Git. Dijalankan dari PowerShell, semua migrasi gagal: `could not load library postgis-3.dll`.
 - **Fix:** ketiga DLL disalin dari `C:\Program Files\Git\mingw64\bin` ke `C:\Users\asus\pgsql\bin`.
 - **Prevention:** cek dengan `ldd C:/Users/asus/pgsql/lib/postgis-3.dll | grep mingw64` (Git Bash); hasilnya harus kosong. Jangan jalankan PostgreSQL sebagai background task Claude Code: task itu bisa dihentikan saat memori menipis dan server ikut mati (perlu crash recovery).
+
+## 2026-12-26: Firmware lolos kompilasi lokal, gagal di Wokwi
+- **mbedTLS:** Wokwi memakai versi baru tanpa `mbedtls_md_hmac`. HMAC disusun dari SHA-256 dan dicek dengan vektor uji saat boot.
+- **Partisi:** Wokwi tidak punya partisi `spiffs`, jadi LittleFS gagal. Sertakan `partitions.csv` di proyek.
+- **HTTPS dari Wokwi gagal** (`-1`, TLS `0x0050`): Cloudflare memutus handshake setelah 15 detik, sedangkan simulasi berjalan 25-60% kecepatan asli. Wokwi memakai `http://`, alat fisik tetap `https://`.
+- **PlatformIO di Windows:** `CreateProcess: No such file or directory` berarti path folder intinya terlalu panjang. Setel `PLATFORMIO_CORE_DIR` ke path pendek.
+- **Pencegahan:** setelah mengubah sketch, jalankan di wokwi.com, jangan hanya `pio run`.

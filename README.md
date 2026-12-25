@@ -11,6 +11,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 | `web/` | Laravel 13 + Livewire 4 + PostgreSQL 17/PostGIS. API perangkat, ingestion, domain (deposit/drain/telemetri), anomali PRD 5.9, prediksi & rencana angkut terjadwal, service laporan/DSS, policy peran, UI admin/operator/collector (360 px). |
 | `analytics/` | FastAPI: `POST /predict/fill` (Holt/linear), `POST /routes/optimize` (OR-Tools CVRP, OSRM → fallback haversine), stub `/dss/*` (501, `TODO(DSS-xx)`). |
 | `simulator/` | Simulator `esp-node-v1`: 48 node × N hari dipercepat, antrean offline, retry/backoff, skenario fraud ber-seed, laporan `report.md` + `manifest.json`. |
+| `firmware/` | Firmware ESP32 dan rangkaian Wokwi: kartu, timbang, katup, antrean di flash, sync bertanda tangan. Langkah T-08 ada di `firmware/README.md`. |
 | `docs/` | PRD, kontrak API perangkat, data survei ASUMSI (`docs/data/`), laporan uji `docs/test-reports/`. |
 | `.ai/` | Rencana implementasi (`IMPLEMENTATION-PLAN.md`) dan status kerja (`STATUS.md`, lokal). |
 

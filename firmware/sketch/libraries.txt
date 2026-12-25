@@ -1,0 +1,6 @@
+# Pustaka untuk wokwi.com. Versinya dikunci di platformio.ini.
+MFRC522
+HX711
+LiquidCrystal I2C
+ESP32Servo
+ArduinoJson
