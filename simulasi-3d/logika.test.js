@@ -87,6 +87,8 @@ test('komponen, kabel, dan sorotan merujuk bagian yang ada di model CAD', () => 
     assert.ok(BAGIAN[a]?.n[i] && BAGIAN[z] && JENIS[jenis], `${a}-${z}`);
     if (pasti && a !== 'loadcell') assert.ok(BAGIAN[a].pin, `${a} belum punya nomor pin`);
   }
+  const rancangan = readFileSync(new URL('../docs/perkabelan/README.md', import.meta.url), 'utf8');
+  for (const [k, v] of Object.entries(BAGIAN)) for (const p of v.usul?.match(/GP(IO|A|B)\d+/g) ?? []) assert.ok(rancangan.includes(`| ${p} |`), `${k}: ${p}`);
   const m = L.mesinBaru();
   const semua = [...L.tapKartu(m, 'pedagang'), ...L.tuang(m, 3.5), ...L.selesai(m, 90), ...L.tapKartu(m, 'petugas'), ...L.kosongkan(m), ...L.selesai(m)];
   for (const k of semua.flatMap((l) => l.pakai ?? [])) assert.ok(BAGIAN[k], k);

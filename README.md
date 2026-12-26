@@ -30,7 +30,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 ## Simulasi alat 3D
 
-`simulasi-3d/` menampilkan cara kerja mesin di browser: setoran diterima, ditolak, meluap, dan pengangkutan. Bentuk dan ukurannya dari CAD tim (`rvm.glb`, versi ringan dari berkas STEP yang tidak ikut di repo). Klik sensor untuk melihat fungsi, pin, dan jalur kabelnya; jalur kabel masih perkiraan. Halaman ini berdiri sendiri dan tidak mengirim data ke server, jadi bukan bukti uji T-08.
+`simulasi-3d/` menampilkan cara kerja mesin di browser: setoran diterima, ditolak, meluap, dan pengangkutan. Bentuk dan ukurannya dari CAD tim (`rvm.glb`, versi ringan dari berkas STEP yang tidak ikut di repo). Klik sensor untuk melihat fungsi, pin, dan jalur kabelnya; jalur kabel masih perkiraan. Usulan pin untuk alat ukuran penuh ada di [`docs/perkabelan/`](docs/perkabelan/README.md), belum diuji. Halaman ini berdiri sendiri dan tidak mengirim data ke server, jadi bukan bukti uji T-08.
 
 ```bash
 python -m http.server 8130 --directory simulasi-3d   # buka http://127.0.0.1:8130, perlu internet untuk Three.js

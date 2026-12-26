@@ -202,7 +202,7 @@ aside{padding:16px}.bawah>section{padding:28px 16px}dl{gap:18px 20px}
       <div><dt>Bentuk dan ukuran</dt><dd>Dari CAD tim, 109 bagian. Detail kecil disederhanakan supaya ringan</dd></div>
       <div><dt>Tangki utama</dt><dd>60 L, tinggi isi 30 cm, menurut CAD</dd></div>
       <div><dt>Tabung ukur dan tangki tolak</dt><dd>Sekitar 3 L sampai lubang luapan, dan 12 L</dd></div>
-      <div><dt>Kabel</dt><dd>Nomor pin dari firmware. Jalurnya perkiraan, karena CAD belum memuat kabel</dd></div>
+      <div><dt>Kabel</dt><dd>Nomor pin dari firmware, usulan pin dari rancangan perkabelan. Jalurnya perkiraan, karena CAD belum memuat kabel</dd></div>
       <div><dt>Densitas minyak</dt><dd>0,91 g/ml</dd></div>
       <div><dt>Batas mutu</dt><dd>Diterima mulai skor 71</dd></div>
       <div><dt>Poin</dt><dd>10 poin per kg, dibulatkan, sama dengan server</dd></div>
@@ -292,7 +292,7 @@ function pilihSudut(k, langsung) {
   for (const b of $('pandang').children) b.setAttribute('aria-pressed', b.dataset.s === k);
 }
 function aturKabel(ada) { kabel = $('kabel1').checked = ada; A.tampilKabel(ada, pilih, SUDUT[sudut].listrik); $('jenis').hidden = !ada || !!pilih; kotor = true; }
-$('jenis').innerHTML = Object.values(JENIS).map(([w, n]) => `<li><i style="--w:${w}"></i>${n}</li>`).join('') + '<li><i class="kira"></i>Loreng: belum ada di rangkaian</li>';
+$('jenis').innerHTML = Object.values(JENIS).map(([w, n]) => `<li><i style="--w:${w}"></i>${n}</li>`).join('') + '<li><i class="kira"></i>Loreng: usulan, belum ada di rangkaian</li>';
 
 // Keterangan satu komponen: kamera mendekat, komponennya menyala, dan hanya kabelnya yang tampil.
 function bukaInfo(k) {
@@ -300,8 +300,11 @@ function bukaInfo(k) {
   const dariLabel = $('label').contains(document.activeElement);
   if (!SUDUT[sudut].potongan) pilihSudut('dalam', true);
   pilih = k; const { v, besar } = A.titik[k], arah = kamera.position.clone().sub(kendali.target).normalize();
-  arahkan({ p: v.clone().addScaledVector(arah, Math.max(62, besar * 5)).toArray(), t: v.toArray() });
-  $('info').innerHTML = `<h2>${b.nama}</h2><p>${b.isi}</p><p class="pin">${b.pin ? 'Pin ESP32: ' + b.pin : ''}</p>${b.beda ? `<p class="beda">${b.beda}</p>` : ''}${b.pin || k === 'otak' ? '' : '<p class="beda">Belum ada di firmware dan rangkaian Wokwi. Jalur kabelnya perkiraan.</p>'}<button aria-label="Tutup keterangan">&times;</button>`;
+  const dekat = Math.max(62, besar * 5), pusat = v.clone();
+  // Di HP kartu keterangan menutup separuh bawah gambar, jadi komponennya dinaikkan.
+  if (sempit.matches) pusat.addScaledVector(kamera.up, -0.6 * dekat * jauh() * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)));
+  arahkan({ p: pusat.clone().addScaledVector(arah, dekat).toArray(), t: pusat.toArray() });
+  $('info').innerHTML = `<h2>${b.nama}</h2><p>${b.isi}</p><p class="pin">${b.pin ? 'Pin ESP32: ' + b.pin : ''}</p>${b.usul ? `<p class="beda">Usulan pin alat ukuran penuh: ${b.usul}${b.usul.includes('MCP') ? ' (penambah pin)' : ''}. Belum diuji.</p>` : ''}${b.beda ? `<p class="beda">${b.beda}</p>` : ''}${b.pin || b.usul || k === 'otak' ? '' : '<p class="beda">Belum ada di firmware dan rangkaian Wokwi.</p>'}<button aria-label="Tutup keterangan">&times;</button>`;
   $('info').hidden = false; $('petunjuk').hidden = true; aturKabel(true);
   $('info').lastElementChild.onclick = () => pilihSudut(sudut);
   if (dariLabel) $('info').lastElementChild.focus({ preventScroll: true });

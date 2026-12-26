@@ -132,12 +132,13 @@ export async function bangunAlat() {
   // Kabel. CAD hanya punya jalur kabelnya, jadi rutenya disusun lewat jalur itu.
   const kabel = new THREE.Group(); alat.add(kabel);
   const DH = 117.9, DZ = -27.4, DV = -27.7;         // jalur mendatar (tinggi, kedalaman) dan jalur tegak (x)
-  const PANEL = new Set(['otak', 'relai', 'osilator', 'modem', 'rtc', 'sd', 'psu', 'buck', 'aki', 'mcb', 'terminal']), ATAS = new Set(['rfid', 'lcd', 'lampu', 'tombol', 'batal', 'buzzer', 'darurat']);
+  const PANEL = new Set(['otak', 'relai', 'osilator', 'modem', 'rtc', 'sd', 'psu', 'buck', 'aki', 'mcb', 'terminal']), ATAS = new Set(['rfid', 'lcd', 'lampu', 'tombol', 'batal', 'buzzer']);
   const loreng = document.createElement('canvas'); loreng.width = 32; loreng.height = 4;
   { const c = loreng.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 32, 4); c.fillStyle = '#9aa3ae'; c.fillRect(20, 0, 12, 4); }
   const bahanKabel = {};
   for (const [j, [warna]] of Object.entries(JENIS)) for (const pasti of [0, 1]) bahanKabel[j + pasti] = { warna, pasti };
   const keJalur = (k, p, s) => { // titik dari komponen sampai masuk jalur mendatar
+    if (k === 'darurat') return [p, V(-27 + s, p.y, p.z), V(-27 + s, DH, DZ + 0.6)];
     if (PANEL.has(k)) return [p, V(p.x + s, p.y, DZ + 2.4), V(p.x + s, DH, DZ + 0.6)];
     if (ATAS.has(k)) return [p, V(p.x, p.y - 1, p.z - 5), V(p.x + s, DH + 1, -21), V(p.x + s, DH, DZ + 0.6)];
     const h = p.y + (k === 'ultrasonik' || k.startsWith('pelT') ? 6 : k === 'bocor' ? 2 : 0);
@@ -157,7 +158,6 @@ export async function bangunAlat() {
     const s = ((n * 7) % 11 - 5) * 0.22, A = pusat[a][i], Z = pusat[z][z === 'buck' ? i : 0];
     let t;
     if (a === 'loadcell') t = [A, V(A.x - 3, A.y - 2, A.z), Z];
-    else if (a === 'darurat') t = [A, V(-27, A.y, A.z), V(-27, 129, DZ + 2.4), V(Z.x, 129, DZ + 6), Z];
     else if (PANEL.has(a) && PANEL.has(z) && Math.abs(A.y - Z.y) < 3) t = [A, V((A.x + Z.x) / 2, A.y + 1.5 + s, DZ + 3), Z];
     else { const u = keJalur(a, A, s), w = keJalur(z, Z, s); t = [...u, ...w.reverse()]; }
     const titikKabel = halus(t), panjang = titikKabel.reduce((x, p, k) => x + (k ? p.distanceTo(titikKabel[k - 1]) : 0), 0);
@@ -245,7 +245,7 @@ export async function bangunAlat() {
     for (const m of seratKabel) {
       const [a] = m.userData.ujung;
       // Di tampilan Listrik papan tombolnya dilepas, jadi kabelnya ikut disembunyikan.
-      m.visible = (!pilih || m.userData.ujung.includes(pilih)) && !(listrik && a !== pilih && a !== 'darurat' && ATAS.has(a));
+      m.visible = (!pilih || m.userData.ujung.includes(pilih)) && !(listrik && a !== pilih && ATAS.has(a));
     }
   }
   const cariBagian = (m) => pemilik.get(m);
