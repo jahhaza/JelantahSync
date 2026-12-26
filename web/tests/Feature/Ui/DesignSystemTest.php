@@ -59,7 +59,7 @@ it('semua gerak memakai satu durasi: bawaan 250 ms', function () {
     }
 });
 
-it('dropdown: select asli tetap terhubung ke Livewire, panel desktop memakai nilai yang sama', function () {
+it('dropdown: select asli tetap terhubung ke Livewire, panelnya memakai nilai yang sama', function () {
     $this->seed(\Database\Seeders\DatabaseSeeder::class);
     $this->seed(\Database\Seeders\DemoSeeder::class);
     $swk = \App\Models\Swk::orderBy('code')->firstOrFail();
@@ -124,12 +124,24 @@ it('tiap event berhasil punya kabar di layar, dan halaman galat berbahasa Indone
     $this->get('/tidak-ada')->assertNotFound()->assertSee('Halaman tidak ditemukan');
 });
 
-// Gelombang logo hanya di menu, dan id potongannya tidak boleh kembar.
+// Gelombang logo di menu dan bilah atas HP, dan id potongannya tidak boleh kembar.
 it('logo menu mengalir, logo login diam', function () {
     $this->get('/login')->assertOk()->assertDontSee('logo-arus');
     $html = $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->getContent();
     preg_match_all('/ id="((?:tetes|gelombang)-[^"]+)"/', $html, $id);
-    expect(substr_count($html, 'class="logo-arus'))->toBe(1)->and($id[1])->toBe(array_unique($id[1]))->toContain('tetes-menu');
+    expect(substr_count($html, 'class="logo-arus'))->toBe(2)->and($id[1])->toBe(array_unique($id[1]))->toContain('tetes-menu', 'tetes-atas');
+});
+
+it('halaman tidak menulis demo, simulasi, atau asumsi', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+    $this->seed(\Database\Seeders\DemoSeeder::class);
+    $this->actingAs(User::where('email', 'admin@jelantahsync.test')->firstOrFail());
+    $id = fn (string $tabel) => \Illuminate\Support\Facades\DB::table($tabel)->min('id');
+    foreach (['dashboard', 'devices', 'devices/create', "devices/{$id('devices')}", "devices/{$id('devices')}/sync-log", 'anomalies', 'routes', "routes/{$id('routes')}", 'batches', "batches/{$id('batches')}", 'offtakers', 'swk', "swk/{$id('swk')}/edit", 'vendors', "vendors/{$id('vendors')}", 'cards', 'reports/monthly', 'metrics', 'recommendations', 'audit-logs'] as $url) {
+        // Yang dibaca pengguna saja: tanpa skrip, atribut, dan komentar.
+        $teks = strip_tags(preg_replace('~<(script|style)\b.*?</\1>~s', '', $this->get("/$url")->assertOk()->getContent()));
+        expect($teks)->not->toMatch('/\bdemo\b|simulasi|asumsi|dummy|placeholder|bukan hasil|\bPT .*contoh/i', $url);
+    }
 });
 
 it('konfirmasi memakai dialog bersama dengan akibat dan nama aksinya', function () {

@@ -28,10 +28,10 @@
                         <x-cell-title :title="$r['urut']['pemegang']">
                             @unless ($r['is_active'])<x-badge>{{ __('Nonaktif') }}</x-badge>@endunless
                         </x-cell-title>
-                        <td data-label="{{ __('UID kartu') }}">{{ $r['urut']['uid'] }}</td>
+                        <td class="cell-kode" data-label="{{ __('UID kartu') }}">{{ $r['urut']['uid'] }}</td>
                         <td data-label="{{ __('Jenis pemegang') }}">{{ $r['urut']['jenis'] }}</td>
                         <td data-label="{{ __('SWK') }}">{{ $r['urut']['swk'] ?? '-' }}</td>
-                        <td data-label="{{ __('Kode SWK') }}">{{ $r['urut']['kode_swk'] ?? '-' }}</td>
+                        <td class="cell-sembunyi" data-label="{{ __('Kode SWK') }}">{{ $r['urut']['kode_swk'] ?? '-' }}</td>
                         @if ($admin)
                             <td class="cell-menu num">
                                 <x-row-menu id="menu-kartu-{{ $r['id'] }}" :label="__('Aksi untuk').' '.$r['urut']['uid']">

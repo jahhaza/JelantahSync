@@ -37,6 +37,7 @@ $paths = [
     'up' => '<path d="M12 19V5M5 12l7-7 7 7"/>',
     'down' => '<path d="M12 5v14M5 12l7 7 7-7"/>',
     'sort' => '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
+    'filter' => '<path d="M4 6h16M7 12h10M10 18h4"/>',
     'plus' => '<path d="M5 12h14M12 5v14"/>',
 ];
 @endphp

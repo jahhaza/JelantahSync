@@ -82,6 +82,6 @@ class RouteIndex extends Component
             'menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true],
         ];
 
-        return view('livewire.pages.routes.index', ['columns' => $columns, 'hariIni' => $hariIni, 'simulasi' => RouteStop::whereHas('device', fn ($q) => $q->whereIn('source', ['simulator', 'wokwi']))->exists(), 'rows' => $this->table($rows, $columns)])->title('Rencana Angkut');
+        return view('livewire.pages.routes.index', ['columns' => $columns, 'hariIni' => $hariIni, 'rows' => $this->table($rows, $columns)])->title('Rencana Angkut');
     }
 }

@@ -9,7 +9,7 @@
     ]);
 @endphp
 <div>
-<x-page :title="__('Daftar Anomali')" :simulasi="$simulasi ? __('termasuk data simulasi') : null">
+<x-page :title="__('Daftar Anomali')">
     <div data-masuk class="mb-4">
         <x-filters :placeholder="__('Cari jenis, mesin, atau SWK')" :active="$filtered">
             <x-slot name="aksi">
@@ -42,18 +42,18 @@
                     @php($kode = $a->device?->code ?? '-')
                     <tr wire:key="anomali-{{ $a->id }}" class="baris-buka" x-bind:data-terbuka="buka === {{ $a->id }}" x-on:click="klik($event, {{ $a->id }})">
                         <td class="cell-title"><button type="button" aria-expanded="false" x-bind:aria-expanded="buka === {{ $a->id }}" aria-controls="rincian-{{ $a->id }}" class="judul-baris">{{ $r['jenis'] }}</button></td>
-                        <td class="cell-wide cell-susut" data-label="{{ __('Keterangan') }}" title="{{ $bukti }}">{{ $bukti }}</td>
-                        <td data-label="{{ __('SWK') }}">
+                        <td class="cell-wide cell-susut {{ $bukti === '-' ? 'cell-sembunyi' : 'cell-polos' }}" data-label="{{ __('Keterangan') }}" title="{{ $bukti }}">{{ $bukti }}</td>
+                        <td class="cell-polos" data-label="{{ __('SWK') }}">
                             @if ($a->device)
                                 <a href="{{ route('devices.show', $a->device_id) }}" wire:navigate class="link block w-fit underline max-lg:-my-3 max-lg:py-3">{{ $a->device->swk?->name ?? $kode }}</a>
                             @else
                                 {{ __('Perangkat tidak dikenal') }}
                             @endif
                         </td>
-                        <td data-label="{{ __('Kode mesin') }}">{{ $kode }}</td>
-                        <td data-label="{{ __('Tingkat') }}"><x-tingkat :severity="$a->severity" /></td>
-                        <td data-label="{{ __('Status') }}">{{ $statuses[$a->status] ?? $a->status }}</td>
-                        <td class="num" data-label="{{ __('Waktu') }}">{{ \App\Support\Format::waktu($a->created_at) }}</td>
+                        <td class="cell-polos" data-label="{{ __('Kode mesin') }}">{{ $kode }}</td>
+                        <td class="cell-polos" data-label="{{ __('Tingkat') }}"><x-tingkat :severity="$a->severity" /></td>
+                        <td class="cell-polos" data-label="{{ __('Status') }}">{{ $statuses[$a->status] ?? $a->status }}</td>
+                        <td class="num cell-kode" data-label="{{ __('Waktu') }}">{{ \App\Support\Format::waktu($a->created_at) }}</td>
                         <td class="cell-menu num">
                             <x-row-menu id="menu-anomali-{{ $a->id }}" :label="__('Aksi untuk').' '.$r['jenis'].', '.$kode">
                                 {{-- Menu ditutup dulu, supaya fokus kembali ke tombol titik tiga setelah dialog selesai. --}}

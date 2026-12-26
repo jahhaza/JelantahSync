@@ -4,7 +4,6 @@ namespace App\Livewire\Pages;
 
 use App\Livewire\Concerns\SortsAndPaginates;
 use App\Models\Deposit;
-use App\Models\Device;
 use Livewire\Attributes\Url;
 use App\Services\MonthlyReportService;
 use App\Support\Format;
@@ -97,7 +96,6 @@ class MonthlyReport extends Component
             'months' => $this->months(),
             'rincian' => collect(['' => [__('Per SWK'), 'swk'], 'pedagang' => [__('Per pedagang'), 'vendors']])->map(fn (array $r) => $r[0].' ('.Format::angka(count($this->report[$r[1]])).')')->all(),
             'rows' => $this->table($rows->filter(fn (array $r) => $this->matches($r['kode'], $r['nama'], $r['swk'])), $columns),
-            'simulasi' => Device::query()->visibleTo(auth()->user())->whereIn('source', ['simulator', 'wokwi'])->exists(),
         ])->title('Laporan Bulanan');
     }
 }

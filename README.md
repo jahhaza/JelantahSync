@@ -29,7 +29,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 ## Menjalankan
 
-Untuk server, ikuti `docs/deploy.md`. Langkah di bawah ini untuk laptop pengembang.
+Untuk server, ikuti `docs/deploy.md`. Untuk demo publik di Debian + Cloudflare Tunnel, ikuti `docs/deploy-demo.md`. Langkah di bawah ini untuk laptop pengembang.
 
 ```bash
 # 1. Database
@@ -93,6 +93,6 @@ Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-repo
 
 ## Catatan data & kejujuran uji
 
-- Data SWK di `docs/data/swk.csv` adalah **ASUMSI** (`data_source=ASUMSI`). Filter "Sertakan data simulasi" memakai `devices.source`/`device_events.is_simulated`, bukan kolom `swk.data_source`.
+- Data SWK di `docs/data/swk.csv` memakai nama dan lokasi dari Google Maps; jumlah lapak, jam buka, dan kualitas sinyal masih **ASUMSI** (`data_source`: lapak perkiraan). Filter mesin virtual di dashboard memakai `devices.source`/`device_events.is_simulated`, bukan kolom `swk.data_source`.
 - Event mentah (`device_events`) tidak pernah diubah/dihapus oleh aplikasi; koreksi dicatat sebagai catatan/aksi baru.
 - Kunci perangkat disimpan terenkripsi (`secret_encrypted`); plaintext hanya dikembalikan sekali saat dibuat/dirotasi.

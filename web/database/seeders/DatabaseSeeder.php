@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Data awal MVP: 48 SWK (ASUMSI), 1 device per SWK, akun demo, aturan poin,
+ * Data awal MVP: 48 SWK (lokasi peta, lapak ASUMSI), 1 device per SWK, akun demo, aturan poin,
  * offtaker, pedagang + kartu contoh. Aman dijalankan berulang.
  */
 class DatabaseSeeder extends Seeder
@@ -113,7 +113,7 @@ class DatabaseSeeder extends Seeder
         ]));
 
         Offtaker::create([
-            'name' => 'PT Bioenergi Contoh',
+            'name' => 'Offtaker Biodiesel',
             'price_per_l' => 6000,
         ]);
 
@@ -127,7 +127,7 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Membaca docs/data/swk.csv (48 baris ASUMSI) dan mengisi geography.
+     * Membaca docs/data/swk.csv (48 baris, lokasi peta, lapak ASUMSI) dan mengisi geography.
      *
      * @return \Illuminate\Support\Collection<int, Swk>
      */

@@ -58,7 +58,7 @@ class SwkIndex extends Component
             ->map(fn (Swk $s) => [
                 'swk' => $s,
                 'saring' => ['district' => $s->district, 'source' => $s->data_source, 'status' => (int) $s->is_active],
-                'urut' => ['nama' => $s->name, 'kode' => $s->code, 'distrik' => $s->district, 'lapak' => $s->active_stalls, 'mesin' => $s->devices_count, 'sumber' => $s->data_source],
+                'urut' => ['nama' => $s->name, 'kode' => $s->code, 'distrik' => $s->district, 'lapak' => $s->active_stalls, 'mesin' => $s->devices_count],
             ]);
 
         $ada = fn (string $field) => $all->pluck($field)->filter()->unique()->sort()->mapWithKeys(fn (string $v) => [$v => $v]);
@@ -68,7 +68,6 @@ class SwkIndex extends Component
             'distrik' => ['label' => __('Kecamatan')],
             'lapak' => ['label' => __('Lapak aktif'), 'num' => true],
             'mesin' => ['label' => __('Mesin'), 'num' => true],
-            'sumber' => ['label' => __('Sumber data')],
             ...(auth()->user()->isAdmin() ? ['menu' => ['label' => __('Aksi'), 'sort' => false, 'num' => true]] : []),
         ];
 

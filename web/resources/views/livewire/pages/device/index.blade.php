@@ -1,6 +1,6 @@
 @php($admin = auth()->user()->isAdmin())
 <div>
-<x-page :title="__('Daftar Mesin')" :simulasi="$simulated ? $simulated.' '.__('dari').' '.$total.' '.__('mesin') : null">
+<x-page :title="__('Daftar Mesin')">
     <div data-masuk class="mb-4">
         <x-filters :placeholder="__('Cari kode mesin atau SWK')" :active="$kondisi !== '' || $search !== '' || $swk !== '' || $source !== '' || $lifecycle !== ''">
             @if ($admin)
@@ -33,11 +33,11 @@
                             @if ($d->protocol !== $usual['protocol'])<x-badge>{{ $d->protocol }}</x-badge>@endif
                             @if ($d->status !== $usual['status'])<x-badge>{{ __('label.lifecycle')[$d->status] ?? $d->status }}</x-badge>@endif
                         </x-cell-title>
-                        <td data-label="{{ __('Kode mesin') }}">{{ $d->code }}</td>
-                        <td data-label="{{ __('Kondisi') }}"><x-status :status="$r['condition']" /></td>
-                        <td class="cell-wide" data-label="{{ __('Isi tangki') }}"><x-isi-tangki :pct="$r['level_pct']" :liter="$r['liter']" /></td>
-                        <td class="num" data-label="{{ __('Sync terakhir') }}">{{ $r['sync'] }}</td>
-                        <td class="num" data-label="{{ __('Prediksi penuh') }}">{{ $r['penuh'] }}</td>
+                        <td class="cell-kode" data-label="{{ __('Kode mesin') }}">{{ $d->code }}</td>
+                        <td class="cell-polos" data-label="{{ __('Kondisi') }}"><x-status :status="$r['condition']" /></td>
+                        <td class="cell-polos" data-label="{{ __('Isi tangki') }}"><x-isi-tangki :pct="$r['level_pct']" :liter="$r['liter']" /></td>
+                        <td class="num cell-sembunyi" data-label="{{ __('Sync terakhir') }}">{{ $r['sync'] }}</td>
+                        <td class="num cell-baris" data-label="{{ __('Prediksi penuh') }}">{{ $r['penuh'] }}</td>
                         <td class="cell-menu num">
                             <x-row-menu id="menu-mesin-{{ $d->id }}" :label="__('Aksi untuk').' '.$d->code">
                                 <a href="{{ route('devices.show', $d->id) }}" wire:navigate class="menu-item"><x-icon name="device" class="h-4 w-4" />{{ __('Lihat detail') }}</a>

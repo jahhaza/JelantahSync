@@ -46,21 +46,25 @@
 <div wire:poll.30s>
 <x-page :title="__('Dashboard')" :subtitle="now($wib)->translatedFormat('D, j M')" fill>
     <x-slot name="stats">
+        {{-- Penuh dan Offline tidak diulang di HP, karena legendanya tepat di bawah peta. --}}
         <x-stats :label="__('Ringkasan SWK')" :items="array_filter([
             [__('Perlu diangkut'), $pickups->count(), true],
             [__('Terkumpul bulan ini'), Format::liter($stats['liters'], 0), false],
-            $stats['red'] ? [__('Mesin penuh'), $stats['red'], false] : null,
-            [__('Mesin offline'), $stats['offline'], false],
+            $stats['red'] ? [__('Mesin penuh'), $stats['red'], false, true] : null,
+            [__('Mesin offline'), $stats['offline'], false, true],
             [__('Anomali terbuka'), $stats['anomalies'], false],
         ])" />
     </x-slot>
     <x-slot name="actions">
+        {{-- Sakelar hanya muncul kalau mesin nyata dan simulasi tercampur. --}}
+        @if ($simulasi < count($rows) || ! $includeSimulation)
         @php($sebagian = $simulasi.' '.__('dari').' '.count($rows).' '.__('mesin'))
-        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Data simulasi disembunyikan') }}" class="btn-secondary max-sm:gap-1 max-sm:px-2">
+        <label for="include-simulation" title="{{ $includeSimulation ? $sebagian : __('Mesin virtual disembunyikan') }}" class="btn-secondary max-sm:gap-1 max-sm:px-2">
             <input type="checkbox" role="switch" wire:model.live="includeSimulation" id="include-simulation" class="saklar" />
-            SIMULASI
+            VIRTUAL
             <span class="sr-only" role="status">{{ $includeSimulation ? $sebagian : __('disembunyikan') }}</span>
         </label>
+        @endif
         {{-- Hanya ikon bila tempatnya kurang: di HP, di bawah 1366 px, atau di laptop saat ada angka kelima. --}}
         @php($ikon = 'max-sm:sr-only '.($stats['red'] ? 'xl:max-2xl:sr-only' : 'min-[1280px]:max-[1365px]:sr-only'))
         <x-button variant="secondary" :href="route('exports', ['dataset' => 'deposits'])" title="{{ __('Unduh setoran') }}"><x-icon name="download" class="h-4 w-4" /><span class="{{ $ikon }}">{{ __('Unduh setoran') }}</span></x-button>
@@ -90,8 +94,8 @@
                     <div class="panel max-w-sm p-6 text-center">
                         <p class="text-kuat">{{ __('Tidak ada mesin untuk ditampilkan') }}</p>
                         @if (! $includeSimulation)
-                            <p class="mt-1 text-sm text-slate-600">{{ __('Data simulasi sedang disembunyikan dan belum ada mesin dengan data fisik.') }}</p>
-                            <x-button variant="secondary" wire:click="$set('includeSimulation', true)" class="mt-4">{{ __('Tampilkan data simulasi') }}</x-button>
+                            <p class="mt-1 text-sm text-slate-600">{{ __('Mesin virtual sedang disembunyikan dan belum ada mesin fisik yang mengirim data.') }}</p>
+                            <x-button variant="secondary" wire:click="$set('includeSimulation', true)" class="mt-4">{{ __('Tampilkan mesin virtual') }}</x-button>
                         @else
                             <p class="mt-1 text-sm text-slate-600">{{ __('Mesin yang ditambahkan ke SWK akan muncul di sini.') }}</p>
                         @endif
@@ -102,6 +106,7 @@
             <div wire:ignore class="hidden">
                 @foreach ($warna as $key => $bg)
                     <div id="pin-{{ $key }}"><span class="flex items-center justify-center rounded-full border-2 border-white font-bold text-white shadow-md {{ $bg }} {{ $key === 'red' ? 'h-9 w-9 text-xs' : 'h-[30px] w-[30px] text-xs' }}">@if ($key === 'offline')<x-icon name="offline" class="h-4 w-4" />@endif</span></div>
+                    <div id="pin-kecil-{{ $key }}"><span class="flex items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow-md {{ $bg }} {{ ['red' => 'h-8 w-8', 'yellow' => 'h-5 w-5', 'green' => 'h-4 w-4', 'offline' => 'h-6 w-6'][$key] }}">@if ($key === 'offline')<x-icon name="offline" class="h-3 w-3" />@endif</span></div>
                 @endforeach
             </div>
             <div id="dashboard-rows" class="hidden" data-rows="{{ json_encode($rows, JSON_HEX_APOS | JSON_HEX_QUOT) }}"></div>
@@ -166,10 +171,13 @@
     <script>
         (function () {
             const label = @js(__('label.device'));
-            // Semua mesin simulasi: cukup penanda di header. Campuran: popup menyebut sumbernya.
+            // Popup menyebut sumber hanya kalau mesin nyata dan simulasi tercampur.
             const campuran = @js($simulasi > 0 && $simulasi < count($rows));
             let map = null, layer = null, last = null, pas = false;
             const penanda = new Map();
+            // Peta kecil yang belum diperbesar: angka hanya di mesin penuh, sisanya titik. Diperbesar, semua angka muncul.
+            const ringkas = () => innerWidth < 1024 && map.getZoom() < 13;
+            let pakaiRingkas = null;
             const kalem = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const tampil = (id, ya) => { document.getElementById(id).hidden = ! ya; };
 
@@ -194,6 +202,7 @@
                       .on('tileerror', () => { if (! ubin) tampil('latar-gagal', true); })
                       .addTo(map);
                     layer = L.featureGroup().addTo(map);
+                    map.on('zoomend', render);
                     // Menu yang dilipat tidak mengubah ukuran peta. Dihitung ulang sekali setelah gerak selesai, atau setelah jendela berhenti diubah.
                     let tunda, lebar = innerWidth;
                     const sesuaikan = () => {
@@ -213,15 +222,16 @@
                 }
 
                 const data = document.getElementById('dashboard-rows').dataset.rows || '[]';
-                if (data === last) return; // popup yang sedang dibuka tidak ikut tertutup tiap poll
+                if (data === last && pakaiRingkas === ringkas()) return; // popup yang sedang dibuka tidak ikut tertutup tiap poll
                 last = data;
+                pakaiRingkas = ringkas();
                 const lama = new Set(penanda.keys());
 
                 JSON.parse(data).forEach(function (row) {
                     if (row.swk.lat == null || row.swk.lng == null) return;
-                    const pin = document.getElementById('pin-' + row.status).firstElementChild.cloneNode(true);
-                    if (row.status !== 'offline') pin.textContent = Math.round(row.level_pct ?? 0);
-                    const size = row.status === 'red' ? 36 : 30;
+                    const pin = document.getElementById((pakaiRingkas ? 'pin-kecil-' : 'pin-') + row.status).firstElementChild.cloneNode(true);
+                    if (row.status === 'red' || (row.status !== 'offline' && ! pakaiRingkas)) pin.textContent = Math.round(row.level_pct ?? 0);
+                    const size = pakaiRingkas ? { red: 32, yellow: 20, green: 16, offline: 24 }[row.status] : row.status === 'red' ? 36 : 30;
                     const baris = (nama, isi) => '<div class="flex justify-between gap-6"><span class="text-xs text-slate-600">' + nama + '</span><span>' + isi + '</span></div>';
                     // Semua teks baris sudah di-escape server (e()).
                     const posisi = [row.swk.lat, row.swk.lng];
@@ -230,7 +240,7 @@
                     const zIndexOffset = row.status === 'offline' ? 0 : Math.round(row.level_pct ?? 0) * 20;
                     const popup =
                         '<div class="text-kuat leading-snug">' + row.swk.name + '</div>' +
-                        '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', SIMULASI' : '') + '</div>' +
+                        '<div class="mb-2 text-xs text-slate-600">' + row.device.code + (campuran && row.simulasi ? ', VIRTUAL' : '') + '</div>' +
                         baris(@js(__('Status')), label[row.status]) +
                         baris(@js(__('Isi')), row.baca.pct + ' (' + row.baca.liter + ')') +
                         baris(@js(__('Sync terakhir')), row.baca.sync) +
