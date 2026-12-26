@@ -1,7 +1,9 @@
 // Jalankan: node --test simulasi-3d/logika.test.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as L from './logika.js';
+import { BAGIAN, KABEL, JENIS } from './bagian.js';
 
 const setor = (m, liter, mutu) => { L.tapKartu(m, 'pedagang'); L.tuang(m, liter); return L.selesai(m, mutu); };
 const total = (m) => +(m.tangki + m.tolak + m.tabung).toFixed(2);
@@ -25,13 +27,13 @@ test('setoran diterima masuk tangki, ditolak masuk wadah tolak', () => {
 test('luapan masuk wadah tolak dan tidak ada minyak yang hilang', () => {
   const m = L.mesinBaru(10, 1);
   setor(m, 3.5, 95);
-  assert.equal(m.tangki, 12.7);
+  assert.equal(m.tangki, 13);
   assert.equal(total(m), 14.5);
-  assert.equal(m.acara[0].volume_ml, 2700);
+  assert.equal(m.acara[0].volume_ml, 3000);
 });
 
 test('tangki 90% atau wadah tolak penuh menahan setoran', () => {
-  for (const m of [L.mesinBaru(36, 0), L.mesinBaru(10, 11)]) {
+  for (const m of [L.mesinBaru(54, 0), L.mesinBaru(10, 11)]) {
     L.tapKartu(m, 'pedagang');
     assert.equal(m.mode, 'SIAP');
     assert.deepEqual(L.tuang(m, 2), []);
@@ -68,11 +70,24 @@ test('urutan salah dan kartu asing tidak mengubah apa pun', () => {
 
 test('teks LCD muat di layar 16 karakter', () => {
   const semua = [];
-  for (const [t, r, q] of [[12, 2, 85], [12, 2, 50], [36, 0, 90], [5, 12, 90]]) {
+  for (const [t, r, q] of [[12, 2, 85], [12, 2, 50], [54, 0, 90], [5, 12, 90]]) {
     const m = L.mesinBaru(t, r);
     semua.push(...L.tapKartu(m, 'asing'), ...L.tapKartu(m, 'pedagang'), ...L.tuang(m, 2), ...L.selesai(m, q),
       ...L.tapKartu(m, 'petugas'), ...L.selesai(m), ...L.kosongkan(m), ...L.selesai(m));
   }
   const panjang = new Set(semua.flatMap((l) => l.lcd ?? []).filter((s) => s.length > 16));
   assert.deepEqual([...panjang], []);
+});
+
+test('komponen, kabel, dan sorotan merujuk bagian yang ada di model CAD', () => {
+  const b = readFileSync(new URL('./rvm.glb', import.meta.url));
+  const ada = new Set(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).nodes.map((n) => n.name));
+  for (const [k, v] of Object.entries(BAGIAN)) for (const n of v.n) assert.ok(ada.has(n), `${k}: ${n}`);
+  for (const [a, z, jenis, pasti, i = 0] of KABEL) {
+    assert.ok(BAGIAN[a]?.n[i] && BAGIAN[z] && JENIS[jenis], `${a}-${z}`);
+    if (pasti && a !== 'loadcell') assert.ok(BAGIAN[a].pin, `${a} belum punya nomor pin`);
+  }
+  const m = L.mesinBaru();
+  const semua = [...L.tapKartu(m, 'pedagang'), ...L.tuang(m, 3.5), ...L.selesai(m, 90), ...L.tapKartu(m, 'petugas'), ...L.kosongkan(m), ...L.selesai(m)];
+  for (const k of semua.flatMap((l) => l.pakai ?? [])) assert.ok(BAGIAN[k], k);
 });

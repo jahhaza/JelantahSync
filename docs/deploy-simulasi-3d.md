@@ -24,7 +24,7 @@ ls simulasi-3d
 exit
 ```
 
-**Hasil:** `alat.js  index.html  logika.js  logika.test.js  package.json`. Perintah `exit` mengembalikan Anda ke pengguna ber-`sudo`.
+**Hasil:** `alat.js  bagian.js  index.html  logika.js  logika.test.js  package.json  rvm.glb`. Perintah `exit` mengembalikan Anda ke pengguna ber-`sudo`.
 
 ## 2. Pasang di nginx
 
