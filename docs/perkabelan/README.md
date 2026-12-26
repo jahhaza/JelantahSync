@@ -88,7 +88,26 @@
 
 **Dua sensor tambahan:** sensor kekeruhan (B4) dan sensor jarak tabung uji (B8) ada di RAB, tetapi belum ada di CAD asli. Tim CAD perlu menyetujuinya.
 
-**Yang harus diuji:** ketelitian B8. Diameter dalam tabung di CAD 19 cm, jadi selisih baca 3 mm berarti sekitar 85 ml. Pada setoran 2 liter itu sekitar 4%, sedangkan massa jenis minyak dan air hanya berbeda sekitar 9%. Untuk setoran kecil, densitas dari sensor ini tidak bisa diandalkan. Firmware sekarang juga masih memakai luas alas 100 cm2, sedangkan tabung di CAD sekitar 283 cm2.
+## Posisi dan peran sensor tabung uji
+Dihitung dari bentuk tabung di CAD, belum diukur di alat fisik.
+
+| Sensor | Posisi | Peran | Alasan |
+|---|---|---|---|
+| Pin konduktivitas (B2) | Dasar kerucut, tetap seperti CAD | Penolak utama untuk air | Air turun ke dasar. Ujung pin berada di tinggi yang tercapai oleh sekitar 20 sampai 60 ml air |
+| Probe kapasitif (B3) | Tegak di dalam tabung, tetap seperti CAD | Penolak kedua, untuk air yang masih tercampur | Memanjang dari dekat dasar sampai atas |
+| Kekeruhan (B4) | Dinding depan kerucut, tinggi 645 mm | Skor mutu | Di atas endapan air. Terendam penuh mulai sekitar 0,5 liter, jadi setoran di bawah itu tidak diberi skor mutu |
+| Jarak HC-SR04 (B8) | Tutup atas, 62 mm di depan sumbu | Tinggi isi, cek tabung kosong, dan catatan densitas | Permukaan di lubang luapan masih 38 mm dari sensor, di luar jarak buta 20 mm. Mulai sekitar 1 liter pantulannya tidak terhalang dinding kerucut |
+
+**Densitas tidak dipakai untuk menolak setoran di alat fisik.** Batas 0,89 sampai 0,94 hanya memberi ruang salah 2,7% untuk minyak murni (0,915). Salah baca sensor lebih besar dari itu di semua ukuran setoran:
+
+| Setoran | Salah densitas, sensor +-3 mm | Salah densitas, sensor +-1 mm |
+|---|---|---|
+| 0,5 liter | 15,5% | 8,6% |
+| 1 liter | 9,8% | 4,4% |
+| 2 liter | 5,6% | 3,0% |
+| 3 liter | 3,5% | 1,8% |
+
+Hitungan ini memakai salah timbang 10 g. Air 20% hanya menaikkan densitas 1,9%. Firmware 1.1.0 masih menolak berdasarkan densitas dan memakai luas alas 100 cm2, jadi harus disesuaikan sebelum dipasang di alat. Hasil uji T-08 di Wokwi tetap berlaku untuk logikanya.
 
 ## Urutan menyalakan pertama kali
 1. Tanpa beban: cek 12 V, lalu setel U2 dan U3 ke 5,0 V dan U4 ke 6,0 V.

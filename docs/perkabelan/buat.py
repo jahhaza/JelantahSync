@@ -5,7 +5,7 @@ from html import escape
 from pathlib import Path
 
 DIR = Path(__file__).parent
-TANGGAL, REV = "2026-12-26", "C"
+TANGGAL, REV = "2026-12-26", "D"
 NET = defaultdict(list)  # nama jalur -> tempat dipakai, untuk pemeriksaan sambungan
 DAYA = {"GND", "+3V3", "+5V", "+5V_M", "+5V_MDM", "+6V", "+12V", "+12V_A"}
 o = []
@@ -269,7 +269,7 @@ def s_sensor():
     modul(235, 204, 34, "B8", "Ultrasonik HC-SR04, jarak isi tabung uji (**)", [], [(1, "VCC", "+5V"), (2, "TRIG", "TABUNG_TRIG*"), (3, "ECHO", "ECHO_5V*"), (4, "GND", "GND")], p=26)
     pembagi(330, 222, "ECHO_5V*", "TABUNG_ECHO*", "R12", "R13", "R12")
     catatan(20, 226, ["B1 memakai kabel berpelindung. Pelindung disambung ke GND di sisi U12 saja.", "R1 hanya diberi tegangan saat pengukuran, supaya B2 tidak terkorosi.",
-                      "R2/R3, R4/R5, dan R12/R13 menurunkan keluaran 5 V ke maksimal 3,3 V.", "B8 mengukur volume untuk menghitung densitas. Ketelitiannya wajib diuji dengan volume minyak yang diketahui.",
+                      "R2/R3, R4/R5, dan R12/R13 menurunkan keluaran 5 V ke maksimal 3,3 V.", "Air dideteksi oleh B2 dan B3. Densitas dari B8 hanya dicatat, tidak dipakai untuk menolak setoran.",
                       "Tanda *: usulan, belum ada di firmware 1.1.0.", "Tanda (**): ada di RAB, usulan tambahan, belum ada di CAD asli."])
 
 
