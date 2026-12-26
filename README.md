@@ -11,6 +11,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 | `web/` | Laravel 13 + Livewire 4 + PostgreSQL 17/PostGIS. API perangkat, ingestion, domain (deposit/drain/telemetri), anomali PRD 5.9, prediksi & rencana angkut terjadwal, service laporan/DSS, policy peran, UI admin/operator/collector (360 px). |
 | `analytics/` | FastAPI: `POST /predict/fill` (Holt/linear), `POST /routes/optimize` (OR-Tools CVRP, OSRM → fallback haversine), stub `/dss/*` (501, `TODO(DSS-xx)`). |
 | `simulator/` | Simulator `esp-node-v1`: 48 node × N hari dipercepat, antrean offline, retry/backoff, skenario fraud ber-seed, laporan `report.md` + `manifest.json`. |
+| `firmware/` | Firmware ESP32 dan rangkaian Wokwi: kartu, timbang, katup, antrean di flash, sync bertanda tangan. Langkah T-08 ada di `firmware/README.md`. |
 | `docs/` | PRD, kontrak API perangkat, data survei ASUMSI (`docs/data/`), laporan uji `docs/test-reports/`. |
 | `.ai/` | Rencana implementasi (`IMPLEMENTATION-PLAN.md`) dan status kerja (`STATUS.md`, lokal). |
 
@@ -18,7 +19,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 - **P0:** login & peran (admin, operator ber-scope SWK, collector); CRUD SWK/mesin/pedagang/kartu + kunci HMAC (tampil sekali, rotasi); API sinkronisasi batch idempoten + HMAC-SHA256 + deteksi seq gap + rate limit; pipeline deposit/drain/telemetri; poin server otoritatif + ledger + `POINT_MISMATCH`; anomali (WATER_REJECT_REPEAT, DEPOSIT_OUTLIER, DRAIN_NO_LEVEL_DROP, LEVEL_DROP_NO_DRAIN, DEVICE_OFFLINE, AUTH_FAIL, MANUAL_DRAIN); prediksi penuh + rencana angkut + pencocokan drain + konfirmasi manual; batch & rantai batch; peta 48 marker + filter data simulasi; detail mesin (grafik 7 hari, kalibrasi/perintah nonaktif "Menunggu integrasi perangkat fisik"); laporan bulanan; panel "Rekomendasi Hari Ini"; metrik SWK mingguan.
 - **P1:** audit log (`FR-03`), halaman Log Sync per mesin (`FR-27`), penukaran poin manual (`FR-53`), offtaker & penjualan batch (`FR-72`), ekspor CSV ber-whitelist dataset (`FR-91`).
-- **Belum (fase berikutnya):** hardware Wokwi/fisik (T-08), DSS kebijakan (placeholder "Tersedia setelah data pilot terkumpul"), pembaca kartu USB/NFC (input UID manual).
+- **Belum (fase berikutnya):** perangkat fisik, DSS kebijakan (placeholder "Tersedia setelah data pilot terkumpul"), pembaca kartu USB/NFC (input UID manual).
 
 ## Prasyarat
 
@@ -26,6 +27,15 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 - PostgreSQL 16 atau 17 + PostGIS (`spatial_ref_sys` dikecualikan dari drop saat `migrate:fresh`).
 - Node.js 22.12+ (build Vite/Tailwind).
 - Python 3.11+ untuk `analytics/` dan `simulator/` (venv terpisah).
+
+## Simulasi alat 3D
+
+`simulasi-3d/` menampilkan cara kerja mesin di browser: setoran diterima, ditolak, meluap, dan pengangkutan. Bentuknya dari render CAD tim, ukurannya masih asumsi. Halaman ini berdiri sendiri dan tidak mengirim data ke server, jadi bukan bukti uji T-08.
+
+```bash
+python -m http.server 8130 --directory simulasi-3d   # buka http://127.0.0.1:8130, perlu internet untuk Three.js
+node --test simulasi-3d/logika.test.js
+```
 
 ## Menjalankan
 
@@ -84,11 +94,11 @@ Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-repo
 | T-01 Keandalan sync | 48.570 event/ack, 0 hilang, 0 duplikat, 0 ditolak, 267 respons 401 (disengaja), durasi 559 s |
 | T-02 Integritas | 100/100 payload diubah → 401, 100/100 kunci salah → 401, 0 baris baru |
 | T-03 Anti-fraud | Pengambilan liar di atas ambang 15%: 64 dari 68 tertangkap (94,1%), 0 salah deteksi. Dari seluruh sisipan 64 dari 84 (76,2%). Aturan lain: lihat laporan |
-| T-04 Optimasi rute | 10 rencana, rata-rata `saving_pct` 41,07% (OSRM). Lokasi SWK masih ASUMSI |
+| T-04 Optimasi rute | 10 rencana dengan 48 lokasi SWK dari peta: hemat 43,16% dibanding urutan daftar, 19,23% dibanding selalu ke titik terdekat (OSRM, volume simulasi). Lihat `2026-12-26-T04-lokasi-asli.md` |
 | T-05 Prediksi | Waktu mencapai 70%: MAE 17,66 jam, median 4,58 jam (171 pasangan). Waktu penuh: MAE 24,50 jam, median 15,34 jam |
 | T-06 Hak akses | 45 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
 | T-07 Performa | Peta 48 marker 0,58–1,02 s (target ≤2 s); ingest 50 event median 332 ms, maks 432 ms (target ≤500 ms) |
-| T-08 Wokwi | Skip (perangkat keras, di luar cakupan) |
+| T-08 Wokwi | Lulus 26 Desember: setoran 1,8 kg dari Wokwi masuk ke server demo, +18 poin, mesin muncul di peta (`2026-12-26-T08.md`). Lanjutan: antrean offline dan penolakan campuran air (`2026-12-26-T08-offline-air.md`) |
 | T-09 DSS operasional | 100% cocok dengan query manual (4 keluaran) |
 
 ## Catatan data & kejujuran uji

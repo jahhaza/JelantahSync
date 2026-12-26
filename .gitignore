@@ -11,3 +11,5 @@ __pycache__/
 # proposal memuat data pribadi tim; repo publik
 UPITS_Proposal_*.md
 .env.testing
+firmware/sketch/rahasia.h
+firmware/.pio/

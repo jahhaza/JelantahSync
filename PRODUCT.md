@@ -39,7 +39,7 @@ Pendukung, bukan inti: prediksi waktu penuh dan rute teroptimasi, serta protokol
 - Istilah tetap: SWK, mesin, setoran, pengangkutan, batch, offtaker, collector, anomali. Kondisi mesin: Aman (di bawah 50%), Waspada (50 sampai di bawah 80%), Penuh (80% ke atas), Offline (tidak terhubung lebih dari 6 jam).
 - Konfirmasi manual oleh collector hanya cadangan, dan selalu memunculkan anomali tingkat rendah.
 - Rekomendasi Kebijakan belum aktif: "Tersedia setelah data pilot terkumpul".
-- Belum ada node fisik; uji Wokwi (T-08) belum dijalankan.
+- Belum ada node fisik; uji Wokwi (T-08) lulus pada 26 Desember 2026.
 - Prioritas: demo untuk juri dulu, lalu pilot di 1 SWK. Keputusan desain untuk demo tetap harus layak dipakai petugas saat pilot.
 - **Belum diputuskan DISKOP:** kapasitas tangki (asumsi 40 L), kapasitas kendaraan (asumsi 200 L), aturan penukaran poin, dan lokasi depot.
 
