@@ -7,6 +7,8 @@ Runbook ini men-deploy aplikasi apa adanya (tanpa perubahan kode) ke VM Debian 1
 - **Bukan untuk data nyata.** Semua data simulasi dan dapat diubah pengunjung. Reset otomatis tiap hari pukul 03.30 WIB.
 - Tanpa certbot dan tanpa membuka port 80/443. TLS diterminasi Cloudflare; `cloudflared` menghubungi nginx lewat localhost.
 
+Kalau server sudah terpasang dan hanya perlu diperbarui, pakai [deploy-update-demo.md](deploy-update-demo.md). Untuk web simulasi 3D, pakai [deploy-simulasi-3d.md](deploy-simulasi-3d.md).
+
 Kerjakan berurutan. Setiap langkah punya **Hasil** yang harus cocok sebelum lanjut.
 
 ---
@@ -409,15 +411,14 @@ Catatan reset: `isi_ulang.py` mengosongkan database demo, mengisi 7 hari simulas
 ## 11. Verifikasi
 
 1. `https://demo-jelantahsync.dhiarharianto.work/up` → 200.
-2. Login admin → dashboard menampilkan **48 marker** dan label **SIMULASI**.
-3. Filter "Sertakan data simulasi" dimatikan → marker 0; dinyalakan → 48.
-4. Buka detail mesin → grafik 7 hari, tab Kalibrasi/Perintah nonaktif.
-5. Ubah status satu anomali di `/anomalies` (bukti Livewire menulis).
-6. Login collector di viewport 360×740 → dashboard dan `/routes` tampil.
-7. `curl -s http://127.0.0.1:8100/health` → `{"status":"ok"}`.
-8. Setelah lewat satu jam, `tail -20 /home/jelantah/jaga_online.log` dan cek `crontab -l`.
-9. Keesokan hari cek `tail -30 /home/jelantah/reset.log` → `selesai`, dan `ls -lh /var/backups/jelantahsync`.
-10. Pastikan hanya port lokal yang terbuka: `ss -ltn | grep -E ':(80|5432|8100)'` menampilkan `127.0.0.1`, bukan `0.0.0.0`.
+2. Login admin → dashboard menampilkan **48 marker**.
+3. Buka detail mesin → grafik 7 hari, tab Kalibrasi/Perintah nonaktif.
+4. Ubah status satu anomali di `/anomalies` (bukti Livewire menulis).
+5. Login collector di viewport 360×740 → dashboard dan `/routes` tampil.
+6. `curl -s http://127.0.0.1:8100/health` → `{"status":"ok"}`.
+7. Setelah lewat satu jam, `tail -20 /home/jelantah/jaga_online.log` dan cek `crontab -l`.
+8. Keesokan hari cek `tail -30 /home/jelantah/reset.log` → `selesai`, dan `ls -lh /var/backups/jelantahsync`.
+9. Pastikan hanya port lokal yang terbuka: `ss -ltn | grep -E ':(80|5432|8100)'` menampilkan `127.0.0.1`, bukan `0.0.0.0`.
 
 ---
 
