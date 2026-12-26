@@ -52,8 +52,8 @@ it('menyaring data simulasi lewat device.source dan device_events.is_simulated',
         'swk_id' => $swk->id,
         'source' => 'physical',
         'protocol' => 'esp-node-v1',
-        'tank_capacity_l' => 40,
-        'tank_height_cm' => 60,
+        'tank_capacity_l' => 60,
+        'tank_height_cm' => 30,
         'secret_encrypted' => 'secret-fisik',
         'status' => 'active',
         'config_version' => 1,
@@ -85,7 +85,7 @@ it('menyaring data simulasi lewat device.source dan device_events.is_simulated',
     Telemetry::create([
         'device_id' => $physical->id,
         'device_ts' => now(),
-        'level_cm' => 3,
+        'level_cm' => 1.5,
         'level_pct' => 95,
         'rssi' => -60,
         'door_open' => false,
@@ -107,7 +107,7 @@ it('menyaring data simulasi lewat device.source dan device_events.is_simulated',
     $marker = $service->devices()->first();
     expect($marker['code'])->toBe('JS-FISIK-001')
         ->and($marker['level_pct'])->toBe(95.0)
-        ->and($marker['level_l'])->toBe(38.0)
+        ->and($marker['level_l'])->toBe(57.0)
         ->and($marker['is_offline'])->toBeFalse();
 });
 

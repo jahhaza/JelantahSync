@@ -41,7 +41,7 @@ Pendukung, bukan inti: prediksi waktu penuh dan rute teroptimasi, serta protokol
 - Rekomendasi Kebijakan belum aktif: "Tersedia setelah data pilot terkumpul".
 - Belum ada node fisik; uji Wokwi (T-08) lulus pada 26 Desember 2026.
 - Prioritas: demo untuk juri dulu, lalu pilot di 1 SWK. Keputusan desain untuk demo tetap harus layak dipakai petugas saat pilot.
-- **Belum diputuskan DISKOP:** kapasitas tangki (asumsi 40 L), kapasitas kendaraan (asumsi 200 L), aturan penukaran poin, dan lokasi depot.
+- **Belum diputuskan DISKOP:** kapasitas tangki (60 L menurut CAD), kapasitas kendaraan (asumsi 200 L), aturan penukaran poin, dan lokasi depot.
 
 ## Brand Commitments
 
@@ -52,7 +52,7 @@ Pendukung, bukan inti: prediksi waktu penuh dan rute teroptimasi, serta protokol
 
 ## Evidence on Hand
 
-- Hasil uji T-01 sampai T-09: `docs/test-reports/`. Laporan terbaru yang berlaku: `2026-12-25-uji-pengambilan-liar.md`.
+- Hasil uji T-01 sampai T-09: `docs/test-reports/`. Laporan terbaru yang berlaku: `2026-12-26-tangki-60L.md`.
 - Semua data mesin saat ini SIMULASI. Nama dan koordinat di `docs/data/swk.csv` dari peta; jumlah pedagang masih ASUMSI.
 - Belum ada pengguna nyata, testimoni, data pilot, atau penjualan. Jangan dikarang.
 

@@ -9,7 +9,7 @@
 int main() {
   assert(pointsFor(1820, 10) == 18);  // 2 L; sketch lama memberi 20
   assert(pointsFor(1450, 10) == 15);  // tepat setengah dibulatkan ke atas, sama dengan PHP
-  assert(fillPct(60, 60) == 0 && fillPct(6, 60) == 90 && fillPct(172, 60) == 0 && fillPct(-3, 60) == 100);
+  assert(fillPct(30, 30) == 0 && fillPct(3, 30) == 90 && fillPct(172, 30) == 0 && fillPct(-3, 30) == 100);
 
   Config k;  // ambang bawaan 0,89-0,94 dan 5000 ml
   auto reason = [&](double ml, double g, bool water, int quality) {
@@ -51,11 +51,11 @@ int main() {
     Decision d = decide(ml, rho, water, quality, k);
     q.push_back(depositEvent(seq, isoTime(at), "04A10001", g, ml, rho, water, d, before, after, d.accepted ? pointsFor(g, 10) : 0));
   };
-  deposit(101, t0, 1820.4, 2000, false, 86, 42, 39);
-  q.push_back(telemetryEvent(102, isoTime(t0 + 1), 39, -60, 90));
-  deposit(103, t0 + 60, 900, 990, false, 55, 39, NAN);
-  q.push_back(drainEvent(104, isoTime(t0 + 120), "04FF0011", 39, 58));
-  q.push_back(telemetryEvent(105, isoTime(t0 + 121), 58, -60, 210));
-  deposit(106, t0 + 180, 1910, 2000, true, 86, 58, 58);
+  deposit(101, t0, 1820.4, 2000, false, 86, 21, 20);
+  q.push_back(telemetryEvent(102, isoTime(t0 + 1), 20, -60, 90));
+  deposit(103, t0 + 60, 900, 990, false, 55, 20, NAN);
+  q.push_back(drainEvent(104, isoTime(t0 + 120), "04FF0011", 20, 29));
+  q.push_back(telemetryEvent(105, isoTime(t0 + 121), 29, -60, 210));
+  deposit(106, t0 + 180, 1910, 2000, true, 86, 29, 29);
   puts(syncBody("1.1.0", q.size(), q).c_str());
 }

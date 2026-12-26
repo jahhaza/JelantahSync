@@ -1,6 +1,6 @@
 # Serah terima: branch `redesign-ui`
 
-> **Diperbarui 25 Desember:** angka uji terbaru ada di `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`, dan daftar yang masih terbuka di `docs/test-reports/2026-12-24-audit-akhir.md`. Kalau berbeda dengan catatan ini, kedua laporan itu yang berlaku.
+> **Diperbarui 26 Desember:** angka uji terbaru ada di `docs/test-reports/2026-12-26-tangki-60L.md`, dan daftar yang masih terbuka di `docs/test-reports/2026-12-24-audit-akhir.md`. Kalau berbeda dengan catatan ini, kedua laporan itu yang berlaku.
 
 Ditulis 24 Desember 2026. Perbarui berkas ini kalau statusnya berubah.
 
@@ -20,11 +20,11 @@ Ditulis 24 Desember 2026. Perbarui berkas ini kalau statusnya berubah.
 | T-09 rekomendasi | 100% cocok |
 | Browser (Brave headless) | 32 halaman di 1366 dan 360 px: tanpa geser ke samping, console bersih |
 
-T-01 sampai T-05 terakhir diuji 23 Desember (`docs/test-reports/2026-12-23-uji-ulang.md`) dan belum diulang di branch ini. Sejak itu ambang warna disamakan dengan FR-30 dan query `BatchService::chain()` dipercepat (hasil sama persis untuk 813 pengangkutan).
+T-01 sampai T-05 terakhir diuji 26 Desember dengan tangki 60 L (`docs/test-reports/2026-12-26-tangki-60L.md`). Sejak 23 Desember ambang warna disamakan dengan FR-30 dan query `BatchService::chain()` dipercepat (hasil sama persis untuk 813 pengangkutan).
 
 ## Masih terbuka
 **Perlu keputusan atau data dari tim**
-- `docs/data/swk.csv` berisi 48 nama dan titik SWK dari Google Maps, dan T-04 sudah diulang dengan titik itu (43,16%, `docs/test-reports/2026-12-26-T04-lokasi-asli.md`). SWK-039 sampai SWK-048 tidak ada di daftar 2022, jadi perlu dikonfirmasi Dinkopumdag. Jumlah lapak, jam buka, dan kualitas sinyal masih ASUMSI. Server demo baru berubah setelah kode ditarik dan data diisi ulang.
+- `docs/data/swk.csv` berisi 48 nama dan titik SWK dari Google Maps, dan T-01 sampai T-05 sudah diulang dengan titik itu dan tangki 60 L (`docs/test-reports/2026-12-26-tangki-60L.md`). SWK-039 sampai SWK-048 tidak ada di daftar 2022, jadi perlu dikonfirmasi Dinkopumdag. Jumlah lapak, jam buka, dan kualitas sinyal masih ASUMSI. Server demo baru berubah setelah kode ditarik dan data diisi ulang.
 - T-08 (Wokwi) lulus pada 26 Desember, dengan video (`docs/test-reports/2026-12-26-T08.md`). Alat fisik belum ada, dan kunci `JS-WOKWI-01` perlu dirotasi setelah uji.
 - Semua mesin demo punya anomali tinggi, jadi prioritas belum membedakan mana yang dicek dulu. Perlu perubahan aturan di backend.
 - Pembagian titik per perjalanan tidak tersimpan di database; layar hanya menyebut jumlah minimal perjalanan.

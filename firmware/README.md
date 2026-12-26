@@ -12,7 +12,7 @@ Alur: tap kartu, cek tangki, tuang, timbang dan ukur volume, cek air, densitas, 
 ## Menjalankan T-08 (Wokwi sampai muncul di peta)
 
 **Di dashboard, sebagai admin**
-1. **Tambah mesin**: kode `JS-WOKWI-01`, sumber `WOKWI`, protokol `esp-node-v1`, tinggi tangki **60** cm. Salin kuncinya, hanya muncul sekali.
+1. **Tambah mesin**: kode `JS-WOKWI-01`, sumber `WOKWI`, protokol `esp-node-v1`, kapasitas **60** L, tinggi tangki **30** cm. Salin kuncinya, hanya muncul sekali.
 2. **Tambah kartu** pedagang dengan UID `01020304`. Pedagangnya harus dari SWK yang sama dengan mesin.
 3. **Tambah kartu** petugas dengan UID `11223344`.
 
@@ -58,9 +58,10 @@ g++ -std=c++17 -I .pio/libdeps/esp32/ArduinoJson/src test_logic.cpp -o .pio/uji
 ```
 
 ## Sebelum dipakai di alat fisik
+- `CHAMBER_AREA_CM2` (100) cocok untuk rangkaian Wokwi. Tabung di CAD berdiameter dalam sekitar 19 cm, jadi luasnya sekitar 283 cm².
 - `COUNTS_PER_GRAM` adalah nilai load cell Wokwi. Kalibrasi dengan beban yang diketahui.
 - `SERVER_URL` wajib `https://`. Wokwi memakai `http://` hanya karena terlalu lambat untuk TLS.
-- `TANK_HEIGHT_CM` harus sama dengan tinggi tangki mesin itu di server. Render CAD menunjukkan sekitar 25 cm, bukan 60.
+- `TANK_HEIGHT_CM` harus sama dengan tinggi tangki mesin itu di server. Nilai 30 cm dari CAD.
 - `VALVE_OPEN_MS` masih waktu tetap. Ganti dengan "berat kembali nol".
 - `CHAMBER_AREA_CM2` dan `WATER_RAW_MIN` masih asumsi. Ukur tabungnya dan kalibrasi sensor air. Skor mutu masih potensiometer.
 - Densitas sangat peka terhadap volume: pada isi 2 liter, salah baca 1 cm (100 ml) menggeser densitas sekitar 5%, lebih lebar dari jarak 0,91 ke ambang 0,94. HC-SR04 mungkin tidak cukup teliti untuk ini.

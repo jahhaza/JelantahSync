@@ -69,7 +69,7 @@ it('membuat DRAIN_NO_LEVEL_DROP saat drain tidak menurunkan level', function () 
     jsSend([jsDrain(1)])->assertOk(); // 90% -> 20%, penurunan 70%
     expect(Anomaly::query()->where('code', 'DRAIN_NO_LEVEL_DROP')->count())->toBe(0);
 
-    jsSend([jsDrain(2, ['level_before_cm' => 30, 'level_after_cm' => 31])])->assertOk();
+    jsSend([jsDrain(2, ['level_before_cm' => 15, 'level_after_cm' => 15.5])])->assertOk();
 
     $anomaly = Anomaly::query()->where('code', 'DRAIN_NO_LEVEL_DROP')->firstOrFail();
     expect($anomaly->severity)->toBe('medium')
@@ -79,15 +79,15 @@ it('membuat DRAIN_NO_LEVEL_DROP saat drain tidak menurunkan level', function () 
 it('membuat LEVEL_DROP_NO_DRAIN saat level turun >= 15% tanpa drain', function () {
     // Turun kecil -> aman.
     jsSend([
-        jsTelemetry(1, ['ts' => '2026-12-20T10:00:00+07:00', 'level_cm' => 6]),
-        jsTelemetry(2, ['ts' => '2026-12-20T11:00:00+07:00', 'level_cm' => 7.5]),
+        jsTelemetry(1, ['ts' => '2026-12-20T10:00:00+07:00', 'level_cm' => 3]),
+        jsTelemetry(2, ['ts' => '2026-12-20T11:00:00+07:00', 'level_cm' => 3.75]),
     ])->assertOk();
     expect(Anomaly::query()->where('code', 'LEVEL_DROP_NO_DRAIN')->count())->toBe(0);
 
     // Turun 90% -> 20% tanpa drain -> anomali.
     jsSend([
-        jsTelemetry(3, ['ts' => '2026-12-20T12:00:00+07:00', 'level_cm' => 6]),
-        jsTelemetry(4, ['ts' => '2026-12-20T13:00:00+07:00', 'level_cm' => 48]),
+        jsTelemetry(3, ['ts' => '2026-12-20T12:00:00+07:00', 'level_cm' => 3]),
+        jsTelemetry(4, ['ts' => '2026-12-20T13:00:00+07:00', 'level_cm' => 24]),
     ])->assertOk();
 
     $anomaly = Anomaly::query()->where('code', 'LEVEL_DROP_NO_DRAIN')->firstOrFail();
@@ -97,9 +97,9 @@ it('membuat LEVEL_DROP_NO_DRAIN saat level turun >= 15% tanpa drain', function (
 
 it('tidak membuat LEVEL_DROP_NO_DRAIN bila ada event drain di antaranya', function () {
     jsSend([
-        jsTelemetry(1, ['ts' => '2026-12-20T10:00:00+07:00', 'level_cm' => 6]),
+        jsTelemetry(1, ['ts' => '2026-12-20T10:00:00+07:00', 'level_cm' => 3]),
         jsDrain(2, ['ts' => '2026-12-20T10:30:00+07:00']),
-        jsTelemetry(3, ['ts' => '2026-12-20T11:00:00+07:00', 'level_cm' => 48]),
+        jsTelemetry(3, ['ts' => '2026-12-20T11:00:00+07:00', 'level_cm' => 24]),
     ])->assertOk();
 
     expect(Anomaly::query()->where('code', 'LEVEL_DROP_NO_DRAIN')->count())->toBe(0)
@@ -111,17 +111,17 @@ it('mengurutkan pengurasan menurut seq, bukan jam, untuk LEVEL_DROP_NO_DRAIN', f
 
     // Dikuras pada menit yang sama dengan laporan level sebelumnya: sah.
     jsSend([
-        jsTelemetry(1, ['ts' => '2026-12-20T19:30:00+07:00', 'level_cm' => 9.3]),
-        jsDrain(2, ['ts' => '2026-12-20T19:30:00+07:00', 'level_before_cm' => 9.3, 'level_after_cm' => 38.61]),
-        jsTelemetry(3, ['ts' => '2026-12-20T20:00:00+07:00', 'level_cm' => 36.61]),
+        jsTelemetry(1, ['ts' => '2026-12-20T19:30:00+07:00', 'level_cm' => 4.65]),
+        jsDrain(2, ['ts' => '2026-12-20T19:30:00+07:00', 'level_before_cm' => 4.65, 'level_after_cm' => 19.305]),
+        jsTelemetry(3, ['ts' => '2026-12-20T20:00:00+07:00', 'level_cm' => 18.305]),
     ])->assertOk();
     expect($ada())->toBe(0);
 
     // Diambil liar pada menit yang sama, sesudah pengurasan sah: tetap terdeteksi.
     jsSend([
-        jsDrain(4, ['ts' => '2026-12-20T20:30:00+07:00', 'level_before_cm' => 36.61, 'level_after_cm' => 40]),
-        jsTelemetry(5, ['ts' => '2026-12-20T20:30:00+07:00', 'level_cm' => 40]),
-        jsTelemetry(6, ['ts' => '2026-12-20T20:30:00+07:00', 'level_cm' => 52]),
+        jsDrain(4, ['ts' => '2026-12-20T20:30:00+07:00', 'level_before_cm' => 18.305, 'level_after_cm' => 20]),
+        jsTelemetry(5, ['ts' => '2026-12-20T20:30:00+07:00', 'level_cm' => 20]),
+        jsTelemetry(6, ['ts' => '2026-12-20T20:30:00+07:00', 'level_cm' => 26]),
     ])->assertOk();
     expect($ada())->toBe(1);
 });

@@ -30,7 +30,7 @@ Acuan: `docs/PRD_JelantahSync.md`, kontrak perangkat beku `docs/device-api-v1.ya
 
 ## Simulasi alat 3D
 
-`simulasi-3d/` menampilkan cara kerja mesin di browser: setoran diterima, ditolak, meluap, dan pengangkutan. Bentuknya dari render CAD tim, ukurannya masih asumsi. Halaman ini berdiri sendiri dan tidak mengirim data ke server, jadi bukan bukti uji T-08.
+`simulasi-3d/` menampilkan cara kerja mesin di browser: setoran diterima, ditolak, meluap, dan pengangkutan. Bentuk dan ukurannya dari CAD tim (`rvm.glb`, versi ringan dari berkas STEP yang tidak ikut di repo). Klik sensor untuk melihat fungsi, pin, dan jalur kabelnya; jalur kabel masih perkiraan. Halaman ini berdiri sendiri dan tidak mengirim data ke server, jadi bukan bukti uji T-08.
 
 ```bash
 python -m http.server 8130 --directory simulasi-3d   # buka http://127.0.0.1:8130, perlu internet untuk Three.js
@@ -87,15 +87,15 @@ cd analytics && .venv/bin/pytest                   # prediksi + rute + stub DSS
 .venv/bin/pytest simulator                           # dari root repo: protokol, klien, model, dry-run deterministik
 ```
 
-Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-reports/`. Tabel ini dari `2026-12-25-uji-pengambilan-liar.md`:
+Hasil uji skala penuh (data simulasi 48 mesin × 14 hari) ada di `docs/test-reports/`. Tabel ini dari `2026-12-26-tangki-60L.md`:
 
 | Uji | Hasil |
 |---|---|
-| T-01 Keandalan sync | 48.570 event/ack, 0 hilang, 0 duplikat, 0 ditolak, 267 respons 401 (disengaja), durasi 559 s |
+| T-01 Keandalan sync | 48.241 event/ack, 0 hilang, 0 duplikat, 0 ditolak, 243 respons 401 (disengaja) |
 | T-02 Integritas | 100/100 payload diubah → 401, 100/100 kunci salah → 401, 0 baris baru |
-| T-03 Anti-fraud | Pengambilan liar di atas ambang 15%: 64 dari 68 tertangkap (94,1%), 0 salah deteksi. Dari seluruh sisipan 64 dari 84 (76,2%). Aturan lain: lihat laporan |
-| T-04 Optimasi rute | 10 rencana dengan 48 lokasi SWK dari peta: hemat 43,16% dibanding urutan daftar, 19,23% dibanding selalu ke titik terdekat (OSRM, volume simulasi). Lihat `2026-12-26-T04-lokasi-asli.md` |
-| T-05 Prediksi | Waktu mencapai 70%: MAE 17,66 jam, median 4,58 jam (171 pasangan). Waktu penuh: MAE 24,50 jam, median 15,34 jam |
+| T-03 Anti-fraud | Pengambilan liar di atas ambang 15%: 65 dari 67 tertangkap (97,0%), 0 salah deteksi. Dari seluruh sisipan 65 dari 96 (67,7%). Aturan lain: lihat laporan |
+| T-04 Optimasi rute | 30 rencana dari 3 simulasi, 48 lokasi SWK dari peta: hemat rata-rata 15,4% dibanding urutan daftar, 12,3% dibanding selalu ke titik terdekat (OSRM, volume simulasi) |
+| T-05 Prediksi | Waktu mencapai 70%: MAE 21,28 jam, median 5,98 jam (155 pasangan). Waktu penuh: MAE 36,05 jam, median 20,15 jam |
 | T-06 Hak akses | 45 pemeriksaan peran, 0 gagal, 16 percobaan 403 tercatat di audit log |
 | T-07 Performa | Peta 48 marker 0,58–1,02 s (target ≤2 s); ingest 50 event median 332 ms, maks 432 ms (target ≤500 ms) |
 | T-08 Wokwi | Lulus 26 Desember: setoran 1,8 kg dari Wokwi masuk ke server demo, +18 poin, mesin muncul di peta (`2026-12-26-T08.md`). Lanjutan: antrean offline dan penolakan campuran air (`2026-12-26-T08-offline-air.md`) |

@@ -46,7 +46,7 @@
 
 const char* FIRMWARE = "1.1.0";
 const float COUNTS_PER_GRAM = 0.42;  // HX711 Wokwi: 21000 hitungan = 50 kg. Alat fisik WAJIB dikalibrasi ulang.
-const double TANK_HEIGHT_CM = 60;    // harus sama dengan "tinggi tangki" mesin ini di server
+const double TANK_HEIGHT_CM = 30;    // harus sama dengan "tinggi tangki" mesin ini di server
 const double CHAMBER_AREA_CM2 = 100;  // luas alas tabung timbang, asumsi. Ukur di alat fisik.
 const double MIN_WEIGHT_G = 50;
 

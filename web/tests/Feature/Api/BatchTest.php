@@ -18,7 +18,7 @@ it('membuat batch dari pickup yang belum masuk batch dengan volume jumlah pickup
 
     $batch = app(BatchService::class)->createFromUnbatched();
 
-    expect((float) $batch->volume_l)->toBe(56.0) // 28 L + 28 L
+    expect((float) $batch->volume_l)->toBe(84.0) // 42 L + 42 L
         ->and($batch->pickups)->toHaveCount(2)
         ->and($batch->status)->toBe('open');
 
@@ -55,7 +55,7 @@ it('menampilkan rantai batch -> pickup -> mesin/SWK -> setoran -> kode pedagang'
         ->and($last['swk_code'])->toBe('SWK-001')
         ->and($last['deposits_count'])->toBe(1)
         ->and($last['vendor_codes'])->toBe(['PDG-SWK-001'])
-        ->and($last['volume_l'])->toBe(28.0);
+        ->and($last['volume_l'])->toBe(42.0);
 
     // Rantai drain pertama tidak memuat setoran 19:00 (di luar rentangnya).
     $first = $chain->firstWhere('drained_at', '2026-12-20T11:00:00Z'); // 18:00 WIB

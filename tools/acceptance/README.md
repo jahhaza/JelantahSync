@@ -1,6 +1,6 @@
 # Skrip uji penerimaan T-01 s.d. T-09
 
-Hasil terakhir: `docs/test-reports/2026-12-25-uji-pengambilan-liar.md`.
+Hasil terakhir: `docs/test-reports/2026-12-26-tangki-60L.md`.
 
 ## Persiapan
 1. Siapkan database bersih, lalu ekspor kunci perangkat ke luar repo:

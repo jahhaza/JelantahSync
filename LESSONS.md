@@ -34,3 +34,12 @@
 ## 2026-12-26: Densitas tepat di ambang ditolak alat
 - **Akar masalah:** ArduinoJson membaca `0.94` sebagai float 0,93999, sehingga minyak dengan densitas 0,940 dianggap di atas ambang.
 - **Pencegahan:** bulatkan ambang dan hasil ukur ke 3 desimal sebelum dibandingkan (`threeDecimals()` di `logic.h`), dan selalu uji nilai tepat di ambang.
+
+## 2026-12-26: Kapasitas tangki diubah, hasil uji ikut berubah
+- **Kapasitas memengaruhi hampir semua angka uji:** dari 40 L ke 60 L, penghematan rute turun dari sekitar 43% ke 15% karena mesin lebih jarang penuh dan tiap rencana hanya 2-9 titik.
+- **Volume CAD:** jangan menghitung dari ukuran luar yang masih memuat leher dan sambungan. Ukur badan tangkinya saja.
+- **Pencegahan:** setelah mengubah kapasitas atau tinggi tangki, ulangi T-01 sampai T-05 sebelum memakai angkanya.
+
+## 2026-12-26: Tes web paralel saling merusak cache tampilan
+- **Akar masalah:** beberapa proses Pest menulis ke `storage/framework/views` yang sama.
+- **Pencegahan:** beri `VIEW_COMPILED_PATH` berbeda untuk tiap proses.

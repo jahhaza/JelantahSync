@@ -37,10 +37,10 @@ return [
         'per_kg' => (float) env('JS_POINTS_PER_KG', 10),
     ],
 
-    // Parameter tangki default (ASUMSI, PRD 13 no. 1).
+    // Tangki utama menurut CAD (Tangki_Utama_60L), tinggi isi 30 cm. Kapasitas final menunggu DISKOP (PRD 13 no. 1).
     'tank' => [
-        'capacity_l' => 40,
-        'height_cm' => 60,
+        'capacity_l' => 60,
+        'height_cm' => 30,
     ],
 
     // Kontrak Device API v1 (docs/device-api-v1.yaml, BEKU).

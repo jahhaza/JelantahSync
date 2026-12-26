@@ -92,7 +92,7 @@ def test_wild_take_mengosongkan_tangki(tmp_path):
             if s["scenario"] == "wild_take":
                 before = events[-2].get("level_after_cm", events[-2].get("level_cm")) if len(events) > 1 else sebelum[node.device_id]
                 assert events[-1]["type"] == "telemetry" and events[-1]["level_cm"] > before
-                assert abs((events[-1]["level_cm"] - before) / 60 * 100 - s["drop_pct"]) < 0.05
+                assert abs((events[-1]["level_cm"] - before) / node.tank_height_cm * 100 - s["drop_pct"]) < 0.05
         sebelum[node.device_id] = node.level_cm
         return events
 
@@ -237,7 +237,7 @@ def test_overlimit_deposit_accepted_outlier():
     # with fraud_rate=1.0, choose_fraud selalu pilih skenario acak; coba ulang sampai dapat overlimit
     found = False
     for _ in range(200):
-        node2 = NodeState(device_id="X", secret="s", swk_code="SWK-001", level_cm=30.0, seq=1)
+        node2 = NodeState(device_id="X", secret="s", swk_code="SWK-001", level_cm=15.0, seq=1)
         d = sa._deposit(node2, 0, 0)
         if d.get("volume_ml", 0) > 3000 and d["accepted"] is True and d["reject_reason"] is None:
             found = True

@@ -45,8 +45,8 @@ return new class extends Migration
             $table->foreignId('swk_id')->constrained('swk')->restrictOnDelete();
             $table->string('source', 16)->default('simulator');
             $table->string('protocol', 32)->default('esp-node-v1');
-            $table->decimal('tank_capacity_l', 6, 2)->default(40);
-            $table->decimal('tank_height_cm', 6, 2)->default(60);
+            $table->decimal('tank_capacity_l', 6, 2)->default(60);
+            $table->decimal('tank_height_cm', 6, 2)->default(30);
             $table->text('secret_encrypted');
             $table->string('status', 16)->default('active');
             $table->unsignedInteger('config_version')->default(1);

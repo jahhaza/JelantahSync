@@ -37,7 +37,7 @@ function jsTelemetry(int $seq, array $override = []): array
         'seq' => $seq,
         'type' => 'telemetry',
         'ts' => '2026-12-20T21:05:00+07:00',
-        'level_cm' => 58.4,
+        'level_cm' => 29.2,
         'rssi' => -82,
         'uptime_s' => 86400,
     ], $override);
@@ -68,8 +68,8 @@ function jsDrain(int $seq, array $override = []): array
         'type' => 'drain',
         'ts' => '2026-12-20T20:00:00+07:00',
         'card_uid' => '04FF0011',
-        'level_before_cm' => 6,   // 90%
-        'level_after_cm' => 48,   // 20%
+        'level_before_cm' => 3,   // 90%
+        'level_after_cm' => 24,   // 20%
         'button_pressed' => true,
     ], $override);
 }
@@ -95,7 +95,7 @@ function jsTelemetryRows(Device $device, array $points): void
         DB::table('telemetry')->insert([
             'device_id' => $device->id,
             'device_ts' => Carbon::parse($ts),
-            'level_cm' => round(60 * (1 - $levelPct / 100), 2),
+            'level_cm' => round($device->tank_height_cm * (1 - $levelPct / 100), 2),
             'level_pct' => $levelPct,
             'rssi' => -70,
             'door_open' => false,

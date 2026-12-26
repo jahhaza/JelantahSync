@@ -30,7 +30,7 @@ function jsRouteWithStop(string $date, int $deviceId, int $sequence = 1): RouteS
         'device_id' => $deviceId,
         'sequence' => $sequence,
         'predicted_level_pct' => 80,
-        'load_l' => 32,
+        'load_l' => 48,
         'status' => 'planned',
     ]);
 }
@@ -45,7 +45,7 @@ it('mencocokkan drain ke route_stop hari yang sama dan menandai picked_up', func
     expect($pickup->route_stop_id)->toBe($stop->id)
         ->and($stop->refresh()->status)->toBe('picked_up')
         ->and($pickup->confirmed_by)->toBe('device')
-        ->and((float) $pickup->volume_l)->toBe(28.0);
+        ->and((float) $pickup->volume_l)->toBe(42.0);
 });
 
 it('tidak mencocokkan drain ke stop di tanggal lain', function () {
@@ -68,7 +68,7 @@ it('mengonfirmasi pengangkutan manual dengan estimasi volume dan anomali MANUAL_
     expect($pickup->confirmed_by)->toBe('manual')
         ->and($pickup->collector_id)->toBe($collector->id)
         ->and($pickup->route_stop_id)->toBe($stop->id)
-        ->and((float) $pickup->volume_l)->toBe(20.0) // 50% x 40 L
+        ->and((float) $pickup->volume_l)->toBe(30.0) // 50% x 60 L
         ->and($stop->refresh()->status)->toBe('picked_up');
 
     $anomaly = Anomaly::query()->where('code', 'MANUAL_DRAIN')->firstOrFail();

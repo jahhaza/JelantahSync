@@ -38,7 +38,7 @@
       "id": "ultrasonic1",
       "top": 78.3,
       "left": 149.5,
-      "attrs": { "distance": "42" }
+      "attrs": { "distance": "21" }
     },
     { "type": "wokwi-servo", "id": "servo1", "top": 199.6, "left": 220.8, "attrs": {} },
     { "type": "wokwi-servo", "id": "servo2", "top": 295.6, "left": 211.2, "attrs": {} },

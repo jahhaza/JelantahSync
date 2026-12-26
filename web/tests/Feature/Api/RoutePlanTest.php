@@ -55,9 +55,9 @@ it('menyimpan urutan hasil analytics, load_l, dan hanya mesin >= ambang 70%', fu
         ->and($stops)->toHaveCount(2)
         ->and($stops[0]->device_id)->toBe($d2->id)
         ->and($stops[0]->sequence)->toBe(1)
-        ->and((float) $stops[0]->load_l)->toBe(30.0) // 75% x 40 L
+        ->and((float) $stops[0]->load_l)->toBe(45.0) // 75% x 60 L
         ->and($stops[1]->device_id)->toBe($d1->id)
-        ->and((float) $stops[1]->load_l)->toBe(34.0) // 85% x 40 L
+        ->and((float) $stops[1]->load_l)->toBe(51.0) // 85% x 60 L
         ->and($stops->pluck('device_id'))->not->toContain($d3->id);
 
     Http::assertSent(function ($request) {

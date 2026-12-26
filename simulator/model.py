@@ -6,9 +6,9 @@ import random
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-DEFAULT_TANK_CAPACITY_L = 40.0
-DEFAULT_TANK_HEIGHT_CM = 60.0
-LITERS_PER_CM = DEFAULT_TANK_CAPACITY_L / DEFAULT_TANK_HEIGHT_CM  # 0.666.. L/cm
+DEFAULT_TANK_CAPACITY_L = 60.0
+DEFAULT_TANK_HEIGHT_CM = 30.0
+LITERS_PER_CM = DEFAULT_TANK_CAPACITY_L / DEFAULT_TANK_HEIGHT_CM  # 2 L/cm, sesuai CAD
 PICKUP_THRESHOLD_PCT = 70.0
 
 START_SIM = datetime(2026, 12, 20, 0, 0, 0, tzinfo=timezone(timedelta(hours=7)))
@@ -112,7 +112,7 @@ class NodeState:
     swk_code: str
     tank_capacity_l: float = DEFAULT_TANK_CAPACITY_L
     tank_height_cm: float = DEFAULT_TANK_HEIGHT_CM
-    level_cm: float = 30.0
+    level_cm: float = 15.0
     seq: int = 1000
     queue: list[dict] = field(default_factory=list)
     last_sync_minute: int = -999

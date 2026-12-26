@@ -19,8 +19,8 @@ class DeviceForm extends Component
     public $code = '';
     public $source = 'simulator';
     public $protocol = 'esp-node-v1';
-    public $tank_capacity_l = 40;
-    public $tank_height_cm = 60;
+    public $tank_capacity_l;
+    public $tank_height_cm;
     public $status = 'active';
     public $firmware_version = null;
 
@@ -32,6 +32,8 @@ class DeviceForm extends Component
         $this->device = $device;
         $this->mode = $this->device ? 'edit' : 'create';
         $this->loadSwks();
+        $this->tank_capacity_l = config('jelantahsync.tank.capacity_l');
+        $this->tank_height_cm = config('jelantahsync.tank.height_cm');
 
         if ($this->device) {
             $this->swk_id = (string) $this->device->swk_id;

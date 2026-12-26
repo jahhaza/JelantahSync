@@ -31,7 +31,7 @@ def test_naik_10_persen_perhari_full_5_hari():
     machines = [
         {
             "id": "M-1",
-            "capacity_l": 40,
+            "capacity_l": 60,
             "series": _series(50.0, 10.0, 47),
         }
     ]
@@ -47,7 +47,7 @@ def test_naik_10_persen_perhari_full_5_hari():
 
 
 def test_lebih_dari_24_titik_linear():
-    machines = [{"id": "M-2", "capacity_l": 40, "series": _series(30.0, 5.0, 10)}]
+    machines = [{"id": "M-2", "capacity_l": 60, "series": _series(30.0, 5.0, 10)}]
     resp = client.post("/predict/fill", json={"machines": machines, "horizon_hours": 168})
     pred = resp.json()["predictions"][0]
     assert pred["method"] == "linear"
@@ -55,7 +55,7 @@ def test_lebih_dari_24_titik_linear():
 
 
 def test_laju_turun_full_null():
-    machines = [{"id": "M-3", "capacity_l": 40, "series": _series(80.0, -10.0, 47)}]
+    machines = [{"id": "M-3", "capacity_l": 60, "series": _series(80.0, -10.0, 47)}]
     resp = client.post("/predict/fill", json={"machines": machines, "horizon_hours": 168})
     pred = resp.json()["predictions"][0]
     assert pred["full_at"] is None
@@ -63,7 +63,7 @@ def test_laju_turun_full_null():
 
 
 def test_dua_titik_insufficient():
-    machines = [{"id": "M-4", "capacity_l": 40, "series": [{"ts": BASE.isoformat().replace("+00:00", "Z"), "level_pct": 50.0}]}]
+    machines = [{"id": "M-4", "capacity_l": 60, "series": [{"ts": BASE.isoformat().replace("+00:00", "Z"), "level_pct": 50.0}]}]
     resp = client.post("/predict/fill", json={"machines": machines, "horizon_hours": 168})
     pred = resp.json()["predictions"][0]
     assert pred["method"] == "insufficient"
@@ -72,7 +72,7 @@ def test_dua_titik_insufficient():
 
 
 def test_sudah_100_full_at_terakhir():
-    machines = [{"id": "M-5", "capacity_l": 40, "series": _series(100.0, 0.0, 47)}]
+    machines = [{"id": "M-5", "capacity_l": 60, "series": _series(100.0, 0.0, 47)}]
     resp = client.post("/predict/fill", json={"machines": machines, "horizon_hours": 168})
     pred = resp.json()["predictions"][0]
     assert pred["full_at"] == machines[0]["series"][-1]["ts"]

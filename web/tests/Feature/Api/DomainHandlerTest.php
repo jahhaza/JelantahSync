@@ -95,8 +95,8 @@ it('menyimpan deposit dengan kartu tak dikenal tanpa vendor dan tanpa crash', fu
 
 it('menghitung level_pct telemetry dengan clamp 0..100', function () {
     jsSend([
-        jsTelemetry(1, ['level_cm' => 58.4]),
-        jsTelemetry(2, ['level_cm' => 80]),   // di bawah dasar tangki -> 0
+        jsTelemetry(1, ['level_cm' => 29.2]),
+        jsTelemetry(2, ['level_cm' => 40]),   // di bawah dasar tangki -> 0
         jsTelemetry(3, ['level_cm' => -5]),   // di atas tangki -> 100
     ])->assertOk();
 
@@ -109,15 +109,15 @@ it('menghitung volume drain dari selisih level dan kartu collector', function ()
     jsSend([
         jsDrain(1),
         // Selisih negatif (level naik) -> volume 0.
-        jsDrain(2, ['level_before_cm' => 48, 'level_after_cm' => 6]),
+        jsDrain(2, ['level_before_cm' => 24, 'level_after_cm' => 3]),
     ])->assertOk();
 
     $pickups = Pickup::query()->orderBy('id')->get();
     $collector = Card::query()->where('uid_hash', Card::hashUid('04FF0011'))->firstOrFail();
 
     expect($pickups)->toHaveCount(2)
-        // 70% dari 40 L = 28 L.
-        ->and((float) $pickups[0]->volume_l)->toBe(28.0)
+        // 70% dari 60 L = 42 L.
+        ->and((float) $pickups[0]->volume_l)->toBe(42.0)
         ->and((float) $pickups[1]->volume_l)->toBe(0.0)
         ->and($pickups[0]->collector_id)->toBe($collector->holder_id)
         ->and($pickups[0]->confirmed_by)->toBe('device');

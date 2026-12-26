@@ -68,7 +68,7 @@ it('mengirim series sesudah drain terakhir ke analytics dan menyimpan prediksi',
         $series = $machine['series'];
 
         return $machine['id'] === $device->id
-            && (float) $machine['capacity_l'] === 40.0
+            && (float) $machine['capacity_l'] === 60.0
             && count($series) <= 336
             && count($series) === 24
             && collect($series)->every(fn ($p) => Carbon::parse($p['ts'])->gt($drainAt));

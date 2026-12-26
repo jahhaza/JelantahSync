@@ -481,7 +481,7 @@ Base URL internal: `http://analytics:8000`. Laravel memanggil dengan timeout [10
 ```json
 {
   "machines": [
-    { "id": 1, "capacity_l": 40, "series": [ { "ts": "2026-12-14T10:00:00Z", "level_pct": 12.5 } ] }
+    { "id": 1, "capacity_l": 60, "series": [ { "ts": "2026-12-14T10:00:00Z", "level_pct": 12.5 } ] }
   ],
   "horizon_hours": 72
 }

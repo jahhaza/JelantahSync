@@ -18,7 +18,7 @@ HOLT_ALPHA = 0.3
 HOLT_BETA = 0.1
 MIN_HOLT_POINTS = 24
 FULL_PCT = 100.0
-DEFAULT_CAPACITY_L = 40.0
+DEFAULT_CAPACITY_L = 60.0
 
 
 def _parse_ts(ts: str) -> datetime:
