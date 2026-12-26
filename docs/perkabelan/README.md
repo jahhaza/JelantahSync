@@ -2,59 +2,68 @@
 
 **Status: rancangan, belum diuji di alat fisik.** Komponennya mengikuti CAD, dan pinnya mengikuti firmware sejauh mungkin. Tim elektronik harus memeriksanya sebelum dirakit. Bagian 220 V hanya dikerjakan teknisi listrik.
 
-1. [Jalur daya](1-daya.svg)
-2. [ESP32](2-esp32.svg)
-3. [Penambah pin MCP23017](3-penambah-pin.svg)
+**[Skematik lengkap, PDF A3, 6 lembar](skematik-rvm.pdf)**
+
+| Lembar | Isi |
+|---|---|
+| [1](lembar-1.svg) | Catu daya |
+| [2](lembar-2.svg) | Pengendali dan komunikasi |
+| [3](lembar-3.svg) | Sensor |
+| [4](lembar-4.svg) | Masukan dan keluaran panel |
+| [5](lembar-5.svg) | Aktuator |
+| [6](lembar-6.svg) | Daftar komponen |
 
 ## Tabel pin
 <!-- tabel:awal -->
-### ESP32
+### ESP32 (U1)
 
-| Pin | Perangkat | Sinyal | Status |
+| Pin | Jalur | Disambung ke | Status |
 |---|---|---|---|
-| GPIO16 | Load cell 20 kg + HX711 | DT | Sama dengan firmware |
-| GPIO17 | Load cell 20 kg + HX711 | SCK | Sama dengan firmware |
-| GPIO39 | Pin konduktivitas M4 (2 buah) | Bacaan analog, maks 3,3 V | Sama dengan firmware |
-| GPIO14 | Pin konduktivitas M4 (2 buah) | Eksitasi lewat 10 kΩ | Usulan |
-| GPIO36 | Probe kapasitif + osilator NE555 | Frekuensi | Usulan |
-| GPIO34 | Sensor kekeruhan (mutu) | Analog | Sama dengan firmware |
-| GPIO27 | Ultrasonik A02YYUW, tangki utama | TX sensor (UART1, 9600) | Usulan |
-| GPIO33 | Suhu DS18B20 | Data 1-Wire | Usulan |
-| GPIO35 | Tombol Selesai 22 mm | Kontak NO | Sama dengan firmware |
-| GPIO21 | Jalur I2C | SDA | Sama dengan firmware |
-| GPIO22 | Jalur I2C | SCL | Sama dengan firmware |
-| GPIO13 | Jalur I2C | INT dari MCP23017 | Usulan |
-| GPIO18 | Jalur SPI | SCK, dipakai bersama | Sama dengan firmware |
-| GPIO23 | Jalur SPI | MOSI, dipakai bersama | Sama dengan firmware |
-| GPIO19 | Jalur SPI | MISO, dipakai bersama | Sama dengan firmware |
-| GPIO32 | Jalur SPI | SS PN532 | Sama dengan firmware |
-| GPIO4 | Jalur SPI | RST PN532 | Sama dengan firmware |
-| GPIO5 | Jalur SPI | CS microSD | Usulan |
-| GPIO26 | Modem 4G SIM7600 | RX modem (UART2) | Usulan |
-| GPIO15 | Modem 4G SIM7600 | TX modem (UART2) | Usulan |
-| GPIO25 | Servo diverter DS3218 | PWM | Sama dengan firmware |
-| GPIO2 | Relai kanal 1: katup CWX25S | IN1 | Sama dengan firmware |
+| IO36 | PROBE_F | R2 | Usulan |
+| IO39 | AIR | B2 | Sama dengan firmware |
+| IO34 | MUTU | R4 | Sama dengan firmware |
+| IO35 | BTN_SELESAI | S8 | Sama dengan firmware |
+| IO32 | RFID_SS | U6 | Sama dengan firmware |
+| IO33 | SUHU | B6 | Usulan |
+| IO25 | SERVO_PWM | M1 | Sama dengan firmware |
+| IO26 | MDM_RX | U8 | Usulan |
+| IO27 | TANGKI_RX | B5 | Usulan |
+| IO14 | AIR_EKS | R1 | Usulan |
+| IO13 | TABUNG_ECHO | R12 | Usulan |
+| IO23 | SPI_MOSI | U6, U7 | Sama dengan firmware |
+| IO22 | I2C_SCL | U11, U14, U9 | Sama dengan firmware |
+| IO21 | I2C_SDA | U11, U14, U9 | Sama dengan firmware |
+| IO19 | SPI_MISO | U6, U7 | Sama dengan firmware |
+| IO18 | SPI_SCK | U6, U7 | Sama dengan firmware |
+| IO5 | SD_CS | U7 | Usulan |
+| IO17 | HX_SCK | U12 | Sama dengan firmware |
+| IO16 | HX_DT | U12 | Sama dengan firmware |
+| IO4 | RFID_RST | U6 | Sama dengan firmware |
+| IO2 | K1_IN | K1-K4, R9 | Sama dengan firmware |
+| IO15 | MDM_TX | U8 | Usulan |
 
-### MCP23017
+### MCP23017 (U14)
 
-| Pin | Perangkat | Sinyal | Status |
+| Pin | Jalur | Disambung ke | Status |
 |---|---|---|---|
-| GPB0 | Pelampung tangki utama | Batas penuh | Usulan |
-| GPB1 | Pelampung tangki tolak | Batas penuh | Usulan |
-| GPB2 | Pelampung tabung uji | Batas luapan | Usulan |
-| GPB3 | Sensor bocor FSIR02 | Keluaran digital | Usulan |
-| GPB4 | Limit switch KW11 (2 buah) | Diverter posisi terima | Usulan |
-| GPB5 | Limit switch KW11 (2 buah) | Diverter posisi tolak | Usulan |
-| GPB6 | Reed switch MC38 | Tutup corong tertutup | Usulan |
-| GPA0 | Tombol Batal 22 mm | Kontak NO | Usulan |
-| GPA1 | Tiga lampu pilot 16 mm | Lampu 1: hijau | Usulan |
-| GPA2 | Tiga lampu pilot 16 mm | Lampu 2: kuning | Usulan |
-| GPA3 | Tiga lampu pilot 16 mm | Lampu 3: merah | Usulan |
-| GPA4 | Buzzer panel 22 mm | Bunyi | Usulan |
-| GPA5 | Relai kanal 2: kunci solenoid | IN2 | Usulan |
-| GPA6 | Relai kanal 3: daya modem | IN3 | Usulan |
-| GPA7 | Cadangan | - | Usulan |
-| GPB7 | Cadangan | - | Usulan |
+| SCL | I2C_SCL | U1, U11, U9 | Usulan |
+| SDA | I2C_SDA | U1, U11, U9 | Usulan |
+| RESET | MCP_RST | R7 | Usulan |
+| GPB0 | LVL_UTAMA | S1 | Usulan |
+| GPB1 | LVL_TOLAK | S2 | Usulan |
+| GPB2 | LVL_TABUNG | S3 | Usulan |
+| GPB3 | BOCOR | B7 | Usulan |
+| GPB4 | POS_TERIMA | S4 | Usulan |
+| GPB5 | POS_TOLAK | S5 | Usulan |
+| GPB6 | TUTUP | S6 | Usulan |
+| GPA0 | BTN_BATAL | S7 | Usulan |
+| GPA1 | LED_HIJAU | U15 | Usulan |
+| GPA2 | LED_KUNING | U15 | Usulan |
+| GPA3 | LED_MERAH | U15 | Usulan |
+| GPA4 | BUZZER | U15 | Usulan |
+| GPA5 | K2_IN | K1-K4, R10 | Usulan |
+| GPA6 | K3_IN | K1-K4, R11 | Usulan |
+| GPA7 | TABUNG_TRIG | B8 | Usulan |
 <!-- tabel:akhir -->
 
 ## Yang belum ada di CAD dan perlu ditambah
@@ -71,19 +80,21 @@
 |---|---|---|
 | RFID | MFRC522 | PN532, pin sama, pustaka berbeda |
 | Sensor tangki | HC-SR04 di GPIO26 dan 27 | A02YYUW, satu kabel data di GPIO27 |
-| Volume tabung uji | HC-SR04 di GPIO15 dan 36 | Tidak ada sensor jarak di CAD. GPIO36 membaca probe kapasitif |
+| Volume tabung uji | HC-SR04, TRIG di GPIO15 dan ECHO di GPIO36 | HC-SR04, TRIG di GPA7 (MCP23017) dan ECHO di GPIO13. GPIO36 membaca probe kapasitif |
 | LCD | 16x2 | 20x4, pin sama |
 | Pintu corong | Servo di GPIO14 | Kunci solenoid lewat relai kanal 2 |
 | Lampu | Dua LED di GPIO13 dan 33 | Tiga lampu pilot lewat MCP23017 |
 | GPIO5 | Saklar uji offline | CS microSD |
 
-**Yang harus diputuskan tim:** tanpa sensor jarak di tabung uji, firmware tidak bisa menghitung volume dan densitas seperti pada uji T-08. Tambahkan sensor volume di tabung, atau tentukan apakah probe kapasitif yang menggantikannya.
+**Dua sensor tambahan:** sensor kekeruhan (B4) dan sensor jarak tabung uji (B8) ada di RAB, tetapi belum ada di CAD asli. Tim CAD perlu menyetujuinya.
+
+**Yang harus diuji:** ketelitian B8. Diameter dalam tabung di CAD 19 cm, jadi selisih baca 3 mm berarti sekitar 85 ml. Pada setoran 2 liter itu sekitar 4%, sedangkan massa jenis minyak dan air hanya berbeda sekitar 9%. Untuk setoran kecil, densitas dari sensor ini tidak bisa diandalkan. Firmware sekarang juga masih memakai luas alas 100 cm2, sedangkan tabung di CAD sekitar 283 cm2.
 
 ## Urutan menyalakan pertama kali
-1. Tanpa beban: cek 12 V, lalu setel buck 1 dan 2 ke 5,0 V dan buck 3 ke 6,0 V.
+1. Tanpa beban: cek 12 V, lalu setel U2 dan U3 ke 5,0 V dan U4 ke 6,0 V.
 2. Sambungkan ESP32 saja, pastikan menyala.
 3. Sambungkan modul relai dan pastikan katup **tetap tertutup** saat ESP32 dinyalakan ulang. Modul aktif LOW akan membuka katup saat boot.
 4. Tambahkan sensor satu per satu, lalu servo, dan modem paling akhir.
 5. Uji tombol darurat dan tombol tes ELCB.
 
-Untuk mengubah diagram, sunting data di `buat.py`, lalu jalankan `python docs/perkabelan/buat.py`.
+Untuk mengubah gambar, sunting `buat.py`, jalankan `python docs/perkabelan/buat.py`, lalu buka `skematik.html` di browser dan cetak ke PDF ukuran A3. Skrip berhenti kalau ada jalur yang hanya punya satu ujung.
