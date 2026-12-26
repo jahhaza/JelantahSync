@@ -93,8 +93,8 @@ export function selesai(m, mutu) {
     accepted: terima, reject_reason: null, level_before_cm: sebelum, level_after_cm: jarak(m), device_points: poin,
   });
   return [
-    { nama: 'Timbang', ms: 1300, ket: `Load cell membaca ${koma(gram / 1000)} kg, setara ${koma(ml / 1000)} L.`, fokus: 'tabung', pakai: ['loadcell', 'hx711'] },
-    { nama: 'Cek mutu', ms: 1100, ket: `Skor mutu ${mutu}: ${kelas(mutu)}. Batas terima ${MUTU_MIN}.`, pakai: ['probe', 'air', 'suhu'] },
+    { nama: 'Timbang', ms: 1300, ket: `Load cell membaca ${koma(gram / 1000)} kg, sensor jarak membaca ${koma(ml / 1000)} L.`, fokus: 'tabung', pakai: ['loadcell', 'hx711', 'jarakTabung'] },
+    { nama: 'Cek mutu', ms: 1100, ket: `Skor mutu ${mutu}: ${kelas(mutu)}. Batas terima ${MUTU_MIN}.`, pakai: ['kekeruhan', 'probe', 'air', 'suhu'] },
     { nama: 'Putar talang', ms: 800, ket: terima ? 'Talang berputar ke tangki utama.' : 'Talang berputar ke tangki tolak.',
       set: { talang: terima ? 1 : -1 }, fokus: 'talang', pakai: ['servo', 'batas'] },
     { nama: 'Buka katup', ms: lama, ket: terima ? 'Katup terbuka, minyak turun ke tangki utama.' : 'Katup terbuka, minyak turun ke tangki tolak.',

@@ -6,6 +6,8 @@ export const BAGIAN = {
   loadcell: { n: ['LoadCell_CZL601_20kg'], nama: 'Load cell 20 kg', isi: 'Menimbang tabung ukur. Poin dihitung dari berat ini.', pin: 'Lewat HX711' },
   hx711: { n: ['HX711_Board', 'Boks_HX711_Shielded'], nama: 'Penguat HX711', isi: 'Mengubah sinyal kecil load cell menjadi angka.', pin: 'DT 16, SCK 17' },
   probe: { n: ['Probe_Kapasitif_PTFE'], nama: 'Probe kapasitif', isi: 'Membedakan minyak dan air dari sifat listriknya.', usul: 'GPIO36, lewat osilator' },
+  jarakTabung: { n: ['Sensor_Jarak_Tabung_HCSR04', 'Penutup_Sensor_Jarak'], nama: 'Sensor jarak tabung', isi: 'Mengukur tinggi minyak di tabung. Volume dan berat menghasilkan densitas, untuk mengenali campuran air.', pin: 'TRIG 15, ECHO 36', usul: 'TRIG di GPA7 MCP23017, ECHO di GPIO13', beda: 'Usulan tambahan, belum ada di CAD asli.' },
+  kekeruhan: { n: ['Sensor_Kekeruhan_SEN0189'], nama: 'Sensor kekeruhan', isi: 'Membaca kejernihan minyak untuk skor mutu.', pin: '34', beda: 'Usulan tambahan, belum ada di CAD asli. Di Wokwi diwakili potensiometer.' },
   air: { n: ['Pin_Konduktivitas_M4__1', 'Pin_Konduktivitas_M4__2'], nama: 'Pin konduktivitas', isi: 'Mendeteksi air di dasar tabung. Air menghantarkan listrik, minyak tidak.', pin: 'VN (39)', beda: 'Di Wokwi diwakili potensiometer.', usul: 'GPIO14 untuk eksitasi' },
   suhu: { n: ['Sensor_Suhu_DS18B20'], nama: 'Sensor suhu DS18B20', isi: 'Membaca suhu minyak. Densitas berubah kalau minyak masih panas.', usul: 'GPIO33' },
   pelampung: { n: ['Float_Switch_SS316__1'], nama: 'Pelampung tabung', isi: 'Memberi tanda saat tabung ukur hampir penuh.', usul: 'MCP23017 GPB2' },
@@ -44,7 +46,7 @@ export const JENIS = { sinyal: ['#2f7de1', 'Sinyal'], daya: ['#d23b2e', 'Daya 12
 // [dari, ke, jenis, pasti, bagian ke-]. pasti = 1 bila sambungannya ada di firmware dan rangkaian Wokwi; jalurnya sendiri selalu perkiraan.
 export const KABEL = [
   ['rfid', 'otak', 'sinyal', 1], ['lcd', 'otak', 'sinyal', 1], ['lampu', 'otak', 'sinyal', 1, 0], ['lampu', 'otak', 'sinyal', 1, 2], ['tombol', 'otak', 'sinyal', 1],
-  ['loadcell', 'hx711', 'sinyal', 1], ['hx711', 'otak', 'sinyal', 1], ['ultrasonik', 'otak', 'sinyal', 1], ['air', 'otak', 'sinyal', 1, 0], ['servo', 'otak', 'sinyal', 1],
+  ['loadcell', 'hx711', 'sinyal', 1], ['hx711', 'otak', 'sinyal', 1], ['ultrasonik', 'otak', 'sinyal', 1], ['air', 'otak', 'sinyal', 1, 0], ['jarakTabung', 'otak', 'sinyal', 1], ['kekeruhan', 'otak', 'sinyal', 1], ['servo', 'otak', 'sinyal', 1],
   ['relai', 'otak', 'sinyal', 1], ['katup', 'relai', 'daya', 1],
   ['probe', 'osilator', 'sinyal', 0], ['osilator', 'otak', 'sinyal', 0], ['suhu', 'otak', 'sinyal', 0], ['pelampung', 'otak', 'sinyal', 0], ['pelTangki', 'otak', 'sinyal', 0],
   ['pelTolak', 'otak', 'sinyal', 0], ['bocor', 'otak', 'sinyal', 0], ['batas', 'otak', 'sinyal', 0, 0], ['batas', 'otak', 'sinyal', 0, 1], ['tutup', 'otak', 'sinyal', 0],

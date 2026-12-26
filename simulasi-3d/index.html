@@ -199,7 +199,7 @@ aside{padding:16px}.bawah>section{padding:28px 16px}dl{gap:18px 20px}
   <section class="dasar">
     <h2>Yang dipakai simulasi ini</h2>
     <dl>
-      <div><dt>Bentuk dan ukuran</dt><dd>Dari CAD tim, 109 bagian. Detail kecil disederhanakan supaya ringan</dd></div>
+      <div><dt>Bentuk dan ukuran</dt><dd>Dari CAD tim, 109 bagian, ditambah usulan sensor jarak tabung dan sensor kekeruhan. Detail kecil disederhanakan supaya ringan</dd></div>
       <div><dt>Tangki utama</dt><dd>60 L, tinggi isi 30 cm, menurut CAD</dd></div>
       <div><dt>Tabung ukur dan tangki tolak</dt><dd>Sekitar 3 L sampai lubang luapan, dan 12 L</dd></div>
       <div><dt>Kabel</dt><dd>Nomor pin dari firmware, usulan pin dari rancangan perkabelan. Jalurnya perkiraan, karena CAD belum memuat kabel</dd></div>
@@ -259,7 +259,7 @@ render.domElement.addEventListener('keydown', (e) => {
   kamera.position.setFromSpherical(s).add(kendali.target); kotor = true;
 });
 
-const DALAM = ['loadcell', 'air', 'probe', 'suhu', 'pelampung', 'ultrasonik', 'pelTangki', 'pelTolak', 'bocor', 'batas'];
+const DALAM = ['jarakTabung', 'kekeruhan', 'loadcell', 'air', 'probe', 'suhu', 'pelampung', 'ultrasonik', 'pelTangki', 'pelTolak', 'bocor', 'batas'];
 const SUDUT = {
   dalam: { nama: 'Dalam', p: [-172, 132, 304], t: [0, 70, 2], potongan: true, label: ['rfid', 'lcd', 'corong', 'tabung', 'luapan', 'katup', 'talang', 'tangki', 'tolak'] },
   luar: { nama: 'Luar', p: [-184, 152, 300], t: [0, 70, 2], label: ['rfid', 'lcd', 'tombol', 'corong', 'darurat'] },
